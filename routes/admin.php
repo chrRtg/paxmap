@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\HasAccessAdmin;
+use App\Http\Controllers\PdlocationController;
 
 Route::group([
     'namespace' => 'App\Http\Controllers\Admin',
@@ -15,6 +16,7 @@ Route::group([
     Route::resource('role', 'RoleController');
     Route::resource('permission', 'PermissionController');
     Route::resource('media', 'MediaController');
+    Route::resource('pdlocation', 'PdlocationController');
     Route::resource('menu', 'MenuController')->except([
         'show',
     ]);
