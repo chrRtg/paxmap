@@ -2,18 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
-use Illuminate\Support\Facades\Log;
-
 use App\Http\Controllers\Controller;
-use App\Models\Pdlocation;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Http\Response;
-use Illuminate\View\View;
 use App\Http\Requests\Admin\PdlocationStoreRequest;
 use App\Http\Requests\Admin\PdlocationUpdateRequest;
+use App\Models\Pdlocation;
 use BalajiDharma\LaravelCategory\Models\Category;
-use BalajiDharma\LaravelCategory\Models\CategoryType;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class PdlocationController extends Controller
 {
@@ -26,10 +21,9 @@ class PdlocationController extends Controller
         //$pdlocations = Pdlocation::latest()->paginate(10);
         $pdlocations = Pdlocation::query()
             ->get();
-          
+
         return view('admin.pdlocation.index', compact('pdlocations'));
     }
-    
 
     /**
      * Show the form for creating a new resource.
@@ -42,9 +36,9 @@ class PdlocationController extends Controller
         $categories = Category::join('category_types', 'category_types.id', '=', 'categories.category_type_id')
             ->orderBy('category_types.name')
             ->orderBy('categories.name')
-            ->get(["categories.name", "categories.id","categories.category_type_id"]);
+            ->get(["categories.name", "categories.id", "categories.category_type_id"]);
 
-        return view('admin.pdlocation.create',compact('categories'));
+        return view('admin.pdlocation.create', compact('categories'));
     }
 
     /**
@@ -54,9 +48,9 @@ class PdlocationController extends Controller
     {
         $this->authorize('adminCreate', Pdlocation::class);
         Pdlocation::create($request->validated());
-           
+
         return redirect()->route('admin.pdlocation.index')
-                         ->with('success', 'Pdlocation created successfully.');
+            ->with('success', 'Pdlocation created successfully.');
     }
 
     /**
@@ -65,7 +59,7 @@ class PdlocationController extends Controller
     public function show(Pdlocation $pdlocation)
     {
         $this->authorize('adminView', $pdlocation);
-        return view('admin.pdlocation.show',compact('pdlocation'));
+        return view('admin.pdlocation.show', compact('pdlocation'));
     }
 
     /**
@@ -79,9 +73,9 @@ class PdlocationController extends Controller
         $categories = Category::join('category_types', 'category_types.id', '=', 'categories.category_type_id')
             ->orderBy('category_types.name')
             ->orderBy('categories.name')
-            ->get(["categories.name", "categories.id","categories.category_type_id"]);
+            ->get(["categories.name", "categories.id", "categories.category_type_id"]);
 
-        return view('admin.pdlocation.edit',compact('pdlocation','categories'));
+        return view('admin.pdlocation.edit', compact('pdlocation', 'categories'));
     }
 
     /**
@@ -91,9 +85,9 @@ class PdlocationController extends Controller
     {
         $this->authorize('adminUpdate', $pdlocation);
         $pdlocation->update($request->validated());
-           
+
         return redirect()->route('admin.pdlocation.index')
-                         ->with('success', 'Pdlocation updated successfully.');
+            ->with('success', 'Pdlocation updated successfully.');
     }
 
     /**
@@ -103,8 +97,8 @@ class PdlocationController extends Controller
     {
         $this->authorize('adminDelete', $pdlocation);
         $pdlocation->delete();
-           
+
         return redirect()->route('admin.pdlocation.index')
-                        ->with('success','PdLocation deleted successfully');
+            ->with('success', 'PdLocation deleted successfully');
     }
 }

@@ -26,16 +26,15 @@ class PdlocationStoreRequest extends FormRequest
             'lon' => 'required',
             'lat' => 'required',
             'user_id' => 'nullable', // It will overwritten by the below method
-            'category_id' => 'nullable' // It will overwritten by the below method
+            'category_id' => 'nullable', // It will overwritten by the below method
         ];
     }
-
 
     protected function prepareForValidation(): void
     {
         //Log::debug('user id is: ' . auth()->user()->id);
         $this->merge([
-            'user_id' => auth()->user()->id
+            'user_id' => auth()->user()->id,
         ]);
     }
 }
