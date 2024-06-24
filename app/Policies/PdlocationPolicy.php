@@ -49,6 +49,15 @@ class PdlocationPolicy
     {
         return $user->can('pdlocation edit');
     }
+    /**
+     * Determine whether the user can update a specific pdlocation.
+     *
+     * @return mixed
+     */
+    public function adminUpdateAny(User $user)
+    {
+        return $user->can('pdlocation edit');
+    }
 
     /**
      * Determine whether the user can delete a specific pdlocation.

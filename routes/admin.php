@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Middleware\HasAccessAdmin;
-use App\Http\Controllers\PdlocationController;
 
 Route::group([
     'namespace' => 'App\Http\Controllers\Admin',

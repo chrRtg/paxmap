@@ -71,4 +71,21 @@ class RegisterController extends BaseController
 
         return $this->sendResponse('Success', 'User logged out.');
     }
+
+        /*
+    */
+    public function profile(Request $request): JsonResponse
+    {
+        $user = auth()->user();
+
+        if (!$user) {
+            return response()->json([
+                'error' => 'user not found'],
+                404
+            );
+        }
+
+        return response()->json($user);
+    }
+
 }

@@ -35,12 +35,16 @@ class PdlocationApiController extends BaseController
      */
     public function create(PdlocationStoreRequest $request)
     {
+        $this->authorize('adminCreate', Pdlocation::class);
+
         $pdlocation = Pdlocation::create($request->validated());
         return response()->json($pdlocation, 201);
     }
 
     public function update(Request $request, $id)
     {
+        $this->authorize('adminUpdateAny', Pdlocation::class);
+
         // on update set userID of the updating user
         $request->merge([
             'user_id' => auth()->user()->id,

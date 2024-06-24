@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\API;
 
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use App\Http\Controllers\Controller as Controller;
 
 class BaseController extends Controller
 {
+    use AuthorizesRequests;
+
     /**
      * success response method.
      *
