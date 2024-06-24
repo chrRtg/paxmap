@@ -32,7 +32,6 @@ class PdlocationStoreRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        //Log::debug('user id is: ' . auth()->user()->id);
         $this->merge([
             'user_id' => auth()->user()->id,
         ]);

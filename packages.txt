@@ -1,0 +1,21 @@
+ii  php-common                        2:92ubuntu1                             all          Common files for PHP packages
+ii  php-composer-pcre                 1.0.1-1                                 all          PCRE wrapping library that offers type-safe preg_* replacements
+ii  php-composer-xdebug-handler       2.0.4-1build1                           all          Restarts a process without Xdebug
+ii  php-mbstring                      2:8.1+92ubuntu1                         all          MBSTRING module for PHP [default]
+ii  php-psr-container                 2.0.2-1                                 all          Common Container Interface (PHP FIG PSR-11)
+ii  php-psr-log                       3.0.0-1                                 all          common interface for logging libraries
+ii  php-symfony-config                5.4.4+dfsg-1ubuntu8                     all          load configurations from different data sources
+ii  php-symfony-dependency-injection  5.4.4+dfsg-1ubuntu8                     all          standardize and centralize construction of objects
+ii  php-symfony-deprecation-contracts 2.4.0-1ubuntu2                          all          A generic function and convention to trigger deprecation notices
+ii  php-symfony-filesystem            5.4.4+dfsg-1ubuntu8                     all          basic filesystem utilities
+ii  php-symfony-polyfill-php80        1.24.0-1ubuntu2                         all          Symfony polyfill backporting some PHP 8.0+ features to lower PHP versions
+ii  php-symfony-polyfill-php81        1.24.0-1ubuntu2                         all          Symfony polyfill backporting some PHP 8.1+ features to lower PHP versions
+ii  php-symfony-service-contracts     2.4.0-1ubuntu2                          all          Generic abstractions related to writing services
+ii  php-xml                           2:8.1+92ubuntu1                         all          DOM, SimpleXML, WDDX, XML, and XSL module for PHP [default]
+ii  php8.1-cli                        8.1.2-1ubuntu2.18                       amd64        command-line interpreter for the PHP scripting language
+ii  php8.1-common                     8.1.2-1ubuntu2.18                       amd64        documentation, examples and common module for PHP
+ii  php8.1-mbstring                   8.1.2-1ubuntu2.18                       amd64        MBSTRING module for PHP
+ii  php8.1-opcache                    8.1.2-1ubuntu2.18                       amd64        Zend OpCache module for PHP
+ii  php8.1-readline                   8.1.2-1ubuntu2.18                       amd64        readline module for PHP
+ii  php8.1-xml                        8.1.2-1ubuntu2.18                       amd64        DOM, SimpleXML, XML, and XSL module for PHP
+ii  phpmd                             2.11.1-1                                all          PHP Mess Detector
