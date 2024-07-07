@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('pdlocations', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
-            $table->decimal('lon', 10, 7);
-            $table->decimal('lat', 10, 7);
+            $table->float('lon', 5, 3);
+            $table->float('lat', 5, 3);
             $table->string('map'); 
             $table->unsignedBigInteger('user_id'); 
             $table->foreign('user_id')

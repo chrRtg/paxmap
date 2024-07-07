@@ -11,23 +11,44 @@ use Illuminate\Http\Request;
 class PdlocationApiController extends BaseController
 {
     /**
-     * Display a listing of the resource.
+     * Display a listing of the Pdlocation resources.
+     *
+     * This method retrieves a list of Pdlocations with their associated categories and category types.
+     * It allows filtering by map name and orders the results by category type name and category name.
+     *
+     * @param \Illuminate\Http\Request $request The HTTP request object.
+     * @return \Illuminate\Http\JsonResponse A JSON response containing the list of Pdlocations.
      */
     public function index(Request $request)
     {
+        // Get the 'mapname' query parameter from the request
         $mapname = $request->query('mapname');
-        $query = Pdlocation::query();
 
+        // Build the query to fetch Pdlocations with their associated categories and category types
+        $query = Pdlocation::join('categories', 'categories.id', '=', 'pdlocations.category_id')
+            ->join('category_types', 'category_types.id', '=', 'categories.category_type_id')
+            ->orderBy('category_types.name')
+            ->orderBy('categories.name');
+
+        // Apply map filter if 'mapname' is provided
         if ($mapname) {
             $query->where('map', '=', $mapname);
-
-            return response()->json($query->get());
         }
 
-        return response()->json([
-            'error' => 'Parameter missing'],
-            404
-        );
+        // Execute the query and retrieve the results
+        $locations = $query->get([
+            "pdlocations.map as pd_map",
+            "pdlocations.lon",
+            "pdlocations.lat",
+            "pdlocations.user_id",
+            "categories.id as cat_id",
+            "categories.slug as cat_slug",
+            "categories.category_type_id as cattype_id",
+            "category_types.machine_name as cattype_slug"
+        ]);
+
+        // Return the locations as a JSON response
+        return response()->json($locations);
     }
 
     /**
@@ -41,6 +62,19 @@ class PdlocationApiController extends BaseController
         return response()->json($pdlocation, 201);
     }
 
+    /**
+     * Update an existing Pdlocation resource.
+     *
+     * This method updates a Pdlocation resource with the provided data.
+     * It authorizes the user, sets the user_id to the current authenticated user,
+     * validates the input data, and updates the Pdlocation record in the database.
+     *
+     * @param \Illuminate\Http\Request $request The HTTP request object containing the update data.
+     * @param int $id The ID of the Pdlocation to be updated.
+     * @return \Illuminate\Http\JsonResponse A JSON response containing the updated Pdlocation.
+     * @throws \Illuminate\Auth\Access\AuthorizationException If the user is not authorized to update Pdlocations.
+     * @throws \Illuminate\Database\Eloquent\ModelNotFoundException If the Pdlocation with the given ID is not found.
+     */
     public function update(Request $request, $id)
     {
         $this->authorize('adminUpdateAny', Pdlocation::class);
@@ -70,7 +104,7 @@ class PdlocationApiController extends BaseController
         $categories = Category::join('category_types', 'category_types.id', '=', 'categories.category_type_id')
             ->orderBy('category_types.name')
             ->orderBy('categories.name')
-            ->get(["categories.id as catid", "categories.name as catname", "categories.category_type_id as ctid", "category_types.name as ctname"]);
+            ->get(["categories.id as cat_id", "categories.name as cat_name", "categories.slug as cat_slug", "categories.category_type_id as cattype_id", "category_types.name as cattype_name", "category_types.machine_name as cattype_slug"]);
 
         return response()->json($categories);
     }
