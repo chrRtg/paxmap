@@ -87,25 +87,6 @@
 
 
     <script>
-
-
-        var mapdata = new Object();
-        mapdata.maps = new Object();
-        mapdata.maps['kerry'] = new Object();
-        mapdata.maps['inis_gallia'] = new Object();
-        mapdata.maps['inis_gallia']['locations'] = new Object();
-        // mapdata.maps.inisgallia.locations = new Object();
-    // var mapdata = 
-    //         {'ancien' : 'categories'}, 
-    //         {'kerys' : 'categories'},   
-    //         {'lyonesse' : 'categories'},  
-    //         {'inis-gallia' : 'categories'},   
-    //         {'merrie' : 'categories'}
-    //         ;
-
-
-        console.log(mapdata);
-
         ////////////////////////////////////////////////////////////////////////////
         // BASE Source https://github.com/commenthol/leaflet-rastercoords
         //
@@ -154,10 +135,12 @@
             maxBounds: bounds,
             minZoom: minZoom,
             maxZoom: maxZoom
-        }).setView([2048, 2048], 1);
+        }).setView([1, 1], 2);
 
-        // https://github.com/clavijojuan/L.switchBasemap
-        new L.basemapsSwitcher([{
+
+        // array with basemaps is in the format understood by L.basemapsSwitcher
+        const basemaps = [
+            {
                 layer: L.tileLayer('map_tiles/ancien/{z}/{x}/{y}.png', {}).addTo(map), //DEFAULT MAP
                 icon: './map_tiles/64/pd_ancien.png',
                 name: 'Ancien'
@@ -182,12 +165,69 @@
                 icon: './map_tiles/64/pd_lyonesse.png',
                 name: 'Lyonesse'
             }
-        ], {
+        ];
+
+        // create object to store map  locations
+        var mapdata = new Object();
+
+        mapdata.maps = new Object();
+        basemaps.forEach((mapname) => {
+            mapdata.maps[mapname.name] = new Object();
+            mapdata.maps[mapname.name]['locations'] = new Object();
+        });
+        // console.log(mapdata);
+
+        // array with basemaps is in the format understood by L.basemapsSwitcher
+        // https://github.com/clavijojuan/L.switchBasemap
+        new L.basemapsSwitcher(basemaps, {
             position: 'bottomleft'
         }).addTo(map);
 
 
+        
+        // create object to store map  locations
+        var mapobjectcategories = new Object();
 
+        fetch('/api/categories')
+            .then(response => response.json())
+            .then(data => {
+                console.log(data);
+                for (let key in data) {
+                    var c_slug = reduceString(data[key].cat_slug);
+                    var ct_slug = reduceString(data[key].cattype_slug);
+
+                    // >>> create category and subcategories in mapobjectcategories
+                    // category type in object?
+                    if(! mapobjectcategories.hasOwnProperty(ct_slug)) {
+                        mapobjectcategories[ct_slug] = {slug: ct_slug, name: data[key].catype_name};
+                        mapobjectcategories[ct_slug]['categories'] = new Object();
+                    }
+                    if(! mapobjectcategories[ct_slug]['categories'].hasOwnProperty(c_slug)) {
+                        mapobjectcategories[ct_slug]['categories'][c_slug] = {slug: c_slug, name: data[key].cat_name};
+                    }
+
+                    // >>> create for each map object category-type and category and add layers for the locations
+                    // foreach(map)
+                    //     if(! mapobjectcategories.hasOwnProperty(ct_slug)) {
+                    //         mapobjectcategories[ct_slug] = new Object();
+                    //         mapobjectcategories[ct_slug]['categories'] = new Object();
+                    //         mapobjectcategories[ct_slug]['layer'] = L.layerGroup();
+                    //     }
+                    //     if(! mapobjectcategories[ct_slug]['categories'].hasOwnProperty(c_slug)) {
+                    //         mapobjectcategories[ct_slug]['categories'][c_slug] = new Object();
+                    //         mapobjectcategories[ct_slug]['categories']['layer'] = L.layerGroup();
+                    //     }
+                    // }
+
+                    //console.log(key, data[key]);
+                }   
+                console.log(mapobjectcategories);
+            })
+            .catch(error => {
+                console.error('Error fetching categories:', error);
+            });
+
+        
         ////////////////////////////////////////////////////////////////////////////
         // play araund
         ////////////////////////////////////////////////////////////////////////////
@@ -205,17 +245,6 @@
 
         var mk31 = new L.Marker([3000, 3000]);
         var mk32 = new L.Marker([3300, 3300]);
-
-
-        fetch('/api/categories')
-            .then(response => response.json())
-            .then(data => {
-                console.log(data);
-                // Process the fetched data here
-            })
-            .catch(error => {
-                console.error('Error fetching categories:', error);
-            });
 
 
         //
@@ -334,6 +363,11 @@
             markerType: L.marker, //optional default L.marker
             markerProps: {} //optional default {}
         }).addTo(map);
+
+
+        function reduceString(str) {
+            return (str.toLowerCase().replace(/[^a-z]/g, ''));
+        }
     </script>
 
 </body>
