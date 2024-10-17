@@ -33,6 +33,10 @@
             height: 100%;
             background-color: #292929;
         }
+        
+        .leaflet-control-coordinates {
+            color: #000000;
+        }
     </style>
 
     <!-- Custom styles for this template -->
@@ -55,29 +59,30 @@
 </head>
 
 <body class="d-flex h-100 text-center text-white bg-dark">
-
-    <div class="cover-container d-flex w-100 h-100 p-3 mx-auto flex-column gap-3">
-        <header class="mb-auto">
+    <div class="cover-container d-flex w-100 h-100 px-0 py-0 mx-auto flex-column gap-0">
+        <header class="mb-auto bg-primary px-3 py-0">
             <div>
                 <h3 class="float-md-start mb-0">Pax maP</h3>
-                <nav class="nav nav-masthead justify-content-center float-md-end">
-                    <a class="nav-link active" aria-current="page" href="#">Login</a>
+                <nav class="nav nav-masthead justify-content-center float-md-end py-0">
+                    <a class="nav-link active" aria-current="page" href="/admin">Login</a>
                 </nav>
             </div>
         </header>
 
         <div class="m-0 p-0" style="height: 100%; width: 100%; background-color: rgba(255,0,0,.1);">
             <div id="map"></div>
+            <!--
             <div id="container">
                 <button class="btn-mapgroup" data-map="ancien" data-item="layerGroup0">ALL</button>
                 <button class="btn-mapgroup" data-map="ancien" data-item="mySubGroup1">Gruppe 1</button>
                 <button class="btn-mapgroup" data-map="ancien" data-item="mySubGroup2">Gruppe 2</button>
                 <button class="btn-mapgroup" data-map="ancien" data-item="mySubGroup21">Gruppe 3</button>
             </div>
+            //-->
         </div>
 
-        <footer class="mt-1 text-secondary">
-            <p class="mb-0"><strong>&copy; 2024 by RtgQuack</strong> -<small>All intellectual property and assets
+        <footer class="mt-0 text-secondary">
+            <p class="mb-0"><small><strong>&copy; 2024 by RtgQuack</strong> -All intellectual property and assets
                     related to <a href="https://playpaxdei.com/en-us" target="_blank" class="text-secondary">Pax Dei
                         game</a> are reserved by <a href="https://themainframe.com/en/" target="_blank"
                         class="text-secondary">MAINFRAME INDUSTRIES</a>. This site is fan-made and not affiliated with
@@ -352,7 +357,7 @@
         });
 
         L.control.coordinates({
-            position: "bottomleft",
+            position: "topleft",
             decimals: 0, //optional default 4
             decimalSeperator: ".", //optional default "."
             labelTemplateLat: "Y: {y}", //optional default "Lat: {y}"
