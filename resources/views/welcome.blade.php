@@ -143,103 +143,12 @@
         }).setView([1, 1], 2);
 
 
-        // array with basemaps is in the format understood by L.basemapsSwitcher
-        const basemaps = [
-            {
-                layer: L.tileLayer('map_tiles/ancien/{z}/{x}/{y}.png', {}).addTo(map), //DEFAULT MAP
-                icon: './map_tiles/64/pd_ancien.png',
-                name: 'Ancien'
-            },
-            {
-                layer: L.tileLayer('map_tiles/kerys/{z}/{x}/{y}.png', {}),
-                icon: './map_tiles/64/pd_kerys.png',
-                name: 'Kerys'
-            },
-            {
-                layer: L.tileLayer('map_tiles/inis-gallia/{z}/{x}/{y}.png', {}),
-                icon: './map_tiles/64/pd_inis-gallia.png',
-                name: 'Inis Gallia'
-            },
-            {
-                layer: L.tileLayer('map_tiles/merrie/{z}/{x}/{y}.png', {}),
-                icon: './map_tiles/64/pd_merrie.png',
-                name: 'Merrie'
-            },
-            {
-                layer: L.tileLayer('map_tiles/lyonesse/{z}/{x}/{y}.png', {}),
-                icon: './map_tiles/64/pd_lyonesse.png',
-                name: 'Lyonesse'
-            }
-        ];
-
-        // create object to store map  locations
-        var mapdata = new Object();
-
-        mapdata.maps = new Object();
-        basemaps.forEach((mapname) => {
-            mapdata.maps[mapname.name] = new Object();
-            mapdata.maps[mapname.name]['locations'] = new Object();
-        });
-        // console.log(mapdata);
-
-        // array with basemaps is in the format understood by L.basemapsSwitcher
-        // https://github.com/clavijojuan/L.switchBasemap
-        new L.basemapsSwitcher(basemaps, {
-            position: 'bottomleft'
-        }).addTo(map);
 
 
-        
-        // create object to store map  locations
-        var mapobjectcategories = new Object();
 
-        fetch('/api/categories')
-            .then(response => response.json())
-            .then(data => {
-                console.log(data);
-                for (let key in data) {
-                    var c_slug = reduceString(data[key].cat_slug);
-                    var ct_slug = reduceString(data[key].cattype_slug);
-
-                    // >>> create category and subcategories in mapobjectcategories
-                    // category type in object?
-                    if(! mapobjectcategories.hasOwnProperty(ct_slug)) {
-                        mapobjectcategories[ct_slug] = {slug: ct_slug, name: data[key].catype_name};
-                        mapobjectcategories[ct_slug]['categories'] = new Object();
-                    }
-                    if(! mapobjectcategories[ct_slug]['categories'].hasOwnProperty(c_slug)) {
-                        mapobjectcategories[ct_slug]['categories'][c_slug] = {slug: c_slug, name: data[key].cat_name};
-                    }
-
-                    // >>> create for each map object category-type and category and add layers for the locations
-                    // foreach(map)
-                    //     if(! mapobjectcategories.hasOwnProperty(ct_slug)) {
-                    //         mapobjectcategories[ct_slug] = new Object();
-                    //         mapobjectcategories[ct_slug]['categories'] = new Object();
-                    //         mapobjectcategories[ct_slug]['layer'] = L.layerGroup();
-                    //     }
-                    //     if(! mapobjectcategories[ct_slug]['categories'].hasOwnProperty(c_slug)) {
-                    //         mapobjectcategories[ct_slug]['categories'][c_slug] = new Object();
-                    //         mapobjectcategories[ct_slug]['categories']['layer'] = L.layerGroup();
-                    //     }
-                    // }
-
-                    //console.log(key, data[key]);
-                }   
-                console.log(mapobjectcategories);
-            })
-            .catch(error => {
-                console.error('Error fetching categories:', error);
-            });
-
-        
-        ////////////////////////////////////////////////////////////////////////////
-        // play araund
-        ////////////////////////////////////////////////////////////////////////////
-        map.addEventListener("basemapChange", function(event) {
-            console.log('switched to another map');
-            console.log(event);
-        });
+////////////////////////////////////////////////////////////////////////////
+// play araund
+////////////////////////////////////////////////////////////////////////////
 
         // Creating markers
         var mk11 = new L.Marker([100, 100]);
@@ -274,10 +183,10 @@
         mySubGroup2 = L.featureGroup.subGroup(layerGroup0, [mk21, mk22]);
         mySubGroup21 = L.featureGroup.subGroup(mySubGroup2, [mk31, mk32]);
 
-        layerGroup0.addTo(map);
-        mySubGroup1.addTo(map);
-        mySubGroup2.addTo(map);
-        mySubGroup21.addTo(map);
+//        layerGroup0.addTo(map);
+//       mySubGroup1.addTo(map);
+//        mySubGroup2.addTo(map);
+//        mySubGroup21.addTo(map);
 
 
         const mapgroup_buttons = document.querySelectorAll(".btn-mapgroup");
@@ -370,10 +279,10 @@
         }).addTo(map);
 
 
-        function reduceString(str) {
-            return (str.toLowerCase().replace(/[^a-z]/g, ''));
-        }
+
+
     </script>
+    <script src='common/map.js'></script>
 
 </body>
 
