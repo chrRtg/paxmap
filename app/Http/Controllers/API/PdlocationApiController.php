@@ -37,6 +37,7 @@ class PdlocationApiController extends BaseController
 
         // Execute the query and retrieve the results
         $locations = $query->get([
+            "pdlocations.id as pd_id",
             "pdlocations.map as pd_map",
             "pdlocations.lon",
             "pdlocations.lat",
