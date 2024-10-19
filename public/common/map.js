@@ -2,6 +2,14 @@
 // array with basemaps is in the format understood by L.basemapsSwitcher
 var currentmapname = 'ancien';
 var prevmapname = '';
+
+// Butterup Toast Settings
+butterup.options.maxToasts = 5; // default 
+butterup.options.toastLife = 2500; // in ms
+
+// Check if user is logged in and set the navbar accordingly
+initLogin();
+
 const basemaps = [
     {
         layer: L.tileLayer('map_tiles/ancien/{z}/{x}/{y}.png', {}).addTo(map), //DEFAULT MAP
@@ -68,33 +76,98 @@ async function fetchCategoriesAndLocations() {
 fetchCategoriesAndLocations().then(([categories, locations]) => {
     // parse categories into data structure
     var mapobjectcategories = CreateMapCategorystorage(categories);
-    console.log('mapobjectcategories', mapobjectcategories);
-
-    /*
-    * parse locataions in data structures and map layers
-    */
-    FillMapdata(locations, mapdata);
     //console.log('mapobjectcategories', mapobjectcategories);
 
+    // parse locations in data structures and map layers
+    fillMapdata(locations, mapdata);
+    //console.log('mapobjectcategories', mapobjectcategories);
     ActivateMap(currentmapname, prevmapname);
-    
 }).catch(error => {
     console.error('Error fetching locations:', error);
 });
 
 
-// event listener for map changes
-map.addEventListener("basemapChange", function(event) {
+/**
+ * add Event Listeners 
+ */
+map.addEventListener("basemapChange", handleMapChange);
+
+/**
+ * Handles the basemap change event.
+ * @param {Object} event - The event object.
+ */
+function handleMapChange(event) {
     prevmapname = currentmapname;
     currentmapname = reduceString(event.name);
     console.log('switched map from ' + prevmapname + ' to ' + currentmapname);
     ActivateMap(currentmapname, prevmapname);
-});
+}
 
+/**
+ * This event handler is triggered when a marker has been doubleClicked
+ * It enables the user to move a existing marker
+ * @param {event} e - the event
+ */
+function onEventMarkerDblClick(e) {
+    //>>> check if user has right to edit
+    const cookie_token = Cookies.get('atok');
 
-/*
-    Parse the Categories from the API into a structured Object
-*/
+    // no token no edit
+    if(!cookie_token) {
+        return;
+    }
+
+    // Enable dragging for the target marker
+    const marker = e.target;
+    marker.dragging.enable();
+
+    // Add an event listener for dragend, which will trigger only once
+    marker.once('dragend', onEventMarkerDragged);
+}
+
+/**
+ * This method is triggered when a marker has been dragged
+ * @param {event} e - the event
+ */
+function onEventMarkerDragged(e) {
+    // Disable dragging for the marker
+    const marker = e.target;
+    marker.dragging.disable();
+
+    // Log the marker's custom ID and its new location
+    const { myCustomId } = marker.options;
+    const { lat, lng } = marker.getLatLng();
+    console.log(`Marker drag ended with location ID: ${myCustomId} to: ${lat.toFixed(3)} : ${lng.toFixed(3)}`);
+    //>>> update position
+
+    const myHeaders = new Headers();
+    myHeaders.append("Authorization", "Bearer " + Cookies.get('atok'));
+    myHeaders.append("Accept", "application/json");
+    myHeaders.append("Content-Type", "application/json");
+
+    const raw = JSON.stringify({
+        "lon": lng.toFixed(3),
+        "lat": lat.toFixed(3),
+        "map": currentmapname
+    });
+    const requestOptions = {
+        method: "PUT",
+        headers: myHeaders,
+        body: raw,
+        redirect: "follow"
+    };
+
+    fetch("/api/pdlocations/" + myCustomId , requestOptions)
+        .then((response) => response.text())
+        .then((result) => console.log(result))
+        .catch((error) => console.error(error));
+}
+
+/**
+ * Creates a structured object from API categories.
+ * @param {Array} categories - The API categories.
+ * @returns {Object} The structured category object.
+ */
 function CreateMapCategorystorage(categories) {
     //console.log('api/categories', categories);
 
@@ -106,8 +179,8 @@ function CreateMapCategorystorage(categories) {
 
         // create category and subcategories in mapobjectcategories
         // category type in object?
-        if(! mapobjectcategories.hasOwnProperty(ct_slug)) {
-            mapobjectcategories[ct_slug] = {slug: ct_slug, name: categories[key].catype_name};
+        if (!mapobjectcategories.hasOwnProperty(ct_slug)) {
+            mapobjectcategories[ct_slug] = { slug: ct_slug, name: categories[key].catype_name };
             mapobjectcategories[ct_slug]['categories'] = new Object();
             // add a map layer for this category into each map
             basemaps.forEach((mapval) => {
@@ -115,69 +188,208 @@ function CreateMapCategorystorage(categories) {
                 mapdata[mapname]['mapdatalayer'][ct_slug] = new Object();
             });
         }
-        if(! mapobjectcategories[ct_slug]['categories'].hasOwnProperty(c_slug)) {
-            mapobjectcategories[ct_slug]['categories'][c_slug] = {slug: c_slug, name: categories[key].cat_name};
+        if (!mapobjectcategories[ct_slug]['categories'].hasOwnProperty(c_slug)) {
+            mapobjectcategories[ct_slug]['categories'][c_slug] = { slug: c_slug, name: categories[key].cat_name };
             // add a map layer for this subcategory into each map
             basemaps.forEach((mapval) => {
                 mapname = reduceString(mapval.name);
-                mapdata[mapname]['mapdatalayer'][ct_slug][c_slug] = L.layerGroup(); 
+                mapdata[mapname]['mapdatalayer'][ct_slug][c_slug] = L.layerGroup();
                 // mapdata[mapname]['mapdatalayer'][ct_slug][c_slug].addTo(map);
             });
         }
     }
 
-    return(mapobjectcategories);  
+    return (mapobjectcategories);
 }
 
-/*
-* parse locations into data structure "Mapdata" and map markers to the layer
-*/
-function FillMapdata(locations, mapdata) {
+/**
+ * Fill map data with markers from locations.
+ * parse locations into data structure "Mapdata" and map markers to the layer
+ * 
+ * @param {Object[]} locations - Array of location objects.
+ * @param {Object} mapdata - Map data object.
+ */
+function fillMapdata(locations, mapdata) {
     console.log('api/pdlocations', locations);
-    for (let key in locations) {
-        var ct_slug = reduceString(locations[key].cattype_slug);
-        var c_slug = reduceString(locations[key].cat_slug);
-        // add marker
-        // console.log('in fillMpadata', mapdata[locations[key].pd_map]['mapdatalayer'][ct_slug][c_slug]);
-        var text = '('+locations[key].pd_id+')' + locations[key].pd_map + ' - ' + locations[key].cattype_slug + ' / ' + locations[key].cat_slug + '(' +[locations[key].lon + ' : '+ locations[key].lat]+ ')';
-        var Marker = new L.Marker([locations[key].lon, locations[key].lat], {
-            draggable: true,
-            myCustomId: locations[key].pd_id
-            }).bindPopup(text);
-        Marker.on('dragend', function(e) {
-            OnEventMarkerDragged(e)
+
+    locations.forEach((location) => {
+        const ctSlug = reduceString(location.cattype_slug);
+        const cSlug = reduceString(location.cat_slug);
+
+        // Create marker text
+        const text = `(${location.pd_id}) ${location.pd_map} - ${location.cattype_slug} / ${location.cat_slug} (${location.lon} : ${location.lat})`;
+        // Create a new marker
+        const marker = new L.Marker([location.lat, location.lon], {
+            draggable: false,
+            myCustomId: location.pd_id,
         });
-        mapdata[locations[key].pd_map]['mapdatalayer'][ct_slug][c_slug].addLayer(Marker);
-    }
+
+        // Bind popup text to marker
+        marker.bindPopup(text);
+
+        marker.on('dblclick', (e) => {
+            onEventMarkerDblClick(e);
+        });
+
+        // Add marker to map data layer
+        mapdata[location.pd_map]['mapdatalayer'][ctSlug][cSlug].addLayer(marker);
+    });
 }
 
-/*
-* Methode feuert, wenn ein Marker verschoben wurde
-*/
-function OnEventMarkerDragged(e) {
-    console.log('marker drag End with location ID: ', e.target.options.myCustomId + ' to: ' +  e.target.getLatLng().lat.toFixed(0) + ' : ' +  e.target.getLatLng().lng.toFixed(0));
-}
+
 
 function ActivateMap(newmap, oldmap) {
     // remove old map
-    if(oldmap) {
-        for(let ct_slug in mapdata[oldmap]['mapdatalayer']) {
-            for(let c_slug in mapdata[oldmap]['mapdatalayer'][ct_slug]) {
+    if (oldmap) {
+        for (let ct_slug in mapdata[oldmap]['mapdatalayer']) {
+            for (let c_slug in mapdata[oldmap]['mapdatalayer'][ct_slug]) {
                 map.removeLayer(mapdata[oldmap]['mapdatalayer'][ct_slug][c_slug]);
             }
-        } 
+        }
     }
     // activate newmap
-    if(newmap) {
-        for(let ct_slug in mapdata[newmap]['mapdatalayer']) {
-            for(let c_slug in mapdata[newmap]['mapdatalayer'][ct_slug]) {
+    if (newmap) {
+        for (let ct_slug in mapdata[newmap]['mapdatalayer']) {
+            for (let c_slug in mapdata[newmap]['mapdatalayer'][ct_slug]) {
                 mapdata[newmap]['mapdatalayer'][ct_slug][c_slug].addTo(map);
             }
         }
     }
 }
 
+
+// ################################################
+// 
+// LOGIN / LOGOUT Handling
+
+document.getElementById("loginform").addEventListener("submit", onEventSubmitLoginForm);
+document.getElementById('logoutLink').addEventListener('click', function() { Logout(); });
+
+/**
+ * Event Handler for LoginForm
+ * Fires  when the form is submitted
+ * 
+ * @param {*} e 
+ */
+function onEventSubmitLoginForm(e) {
+    e.preventDefault();
+
+    const formData = new FormData(e.target);
+
+    if (formData.get("loginusername") == '' || formData.get("loginpassword") == '') {
+        butterup.toast({
+            message: 'Playername and Password are required',
+            icon: true,
+            type: 'warning',
+        });
+        console.log('### fetch login x1');
+        return;
+    }
+
+    closeModalById('loginModal');
+
+    const myHeaders = new Headers();
+    myHeaders.append("Content-Type", "application/json");
+
+    const raw = JSON.stringify({
+        "name": formData.get("loginusername"),
+        "password": formData.get("loginpassword")
+    });
+
+    const requestOptions = {
+        method: "POST",
+        headers: myHeaders,
+        body: raw,
+        redirect: "follow"
+    };
+
+    fetch("/api/login", requestOptions)
+        .then((response) => response.text())
+        .then((result) => LoginHandler(result))
+        .catch((error) => butterup.toast({ message: 'Login Error: ' + error, icon: true, type: 'error' }));
+}
+
+/**
+ * Called if /api/login answers
+ * Function handles Login
+ * 
+ * @param {*} result 
+ */
+function LoginHandler(result) {
+    result_obj = JSON.parse(result);
+    if (!result_obj.success) {
+        butterup.toast({ message: 'Login Error: ' + result_obj.message, icon: true, type: 'warning' });
+        return;
+    }
+
+    showUserLoggedIn(result_obj.data.name);
+
+    Cookies.set('atok', result_obj.data.token);
+    Cookies.set('username', result_obj.data.name);
+
+    butterup.toast({ message: 'Willkommen ' + result_obj.data.name, icon: true, type: 'success', toastLife: 2500 });
+}
+
+/**
+ * Hides in the Navbar the Logout Link and clears the Username
+ * Shows instead the Login Link
+ */
+function showLogin() {
+    const elem_loginlink = document.getElementById("loginLink");
+    const elem_username = document.getElementById("navUsername");
+    const elem_logoutlink = document.getElementById("logoutLink");
+
+    elem_loginlink.classList.remove("d-none");
+    elem_username.classList.add("d-none");
+    elem_username.innerText = '';
+    elem_logoutlink.classList.add("d-none");
+}
+
+/**
+ * Hides in the Navbar the Login Link
+ * Shows instead the Logout Link and clears the Username
+ * @param {*} username 
+ */
+function showUserLoggedIn(username) {
+    const elem_loginlink = document.getElementById("loginLink");
+    const elem_username = document.getElementById("navUsername");
+    const elem_logoutlink = document.getElementById("logoutLink");
+
+    elem_loginlink.classList.add("d-none");
+    elem_username.classList.remove("d-none");
+    elem_username.innerText = username + ' | ';
+    elem_logoutlink.classList.remove("d-none");
+}
+
+function Logout() {
+    Cookies.remove('atok');
+    Cookies.remove('username');
+    showLogin();
+}
+
+/**
+ * Check if user is logged in and set the navbar accordingly
+ */
+function initLogin() {
+    const cookie_token = Cookies.get('atok');
+    const cookie_user = Cookies.get('username');
+
+    if(cookie_token && cookie_user) {
+        showUserLoggedIn(cookie_user);
+    }
+}
+
+// ################################################
+//
+// Helper Functions
+
 // Helper Function to simplify strings
 function reduceString(str) {
     return (str.toLowerCase().replace(/[^a-z]/g, ''));
+}
+
+function closeModalById(id) {
+    var myModalEl = document.getElementById(id);
+    var modal = bootstrap.Modal.getInstance(myModalEl)
+    modal.hide();
 }
