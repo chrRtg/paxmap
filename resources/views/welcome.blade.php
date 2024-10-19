@@ -5,14 +5,32 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="">
-    <meta name="author" content="Mark Otto, Jacob Thornton, and Bootstrap contributors">
-    <meta name="generator" content="Hugo 0.84.0">
+    <meta name="author" content="RtgQUack">
     <title>PaxmaP - interactive map for Pax Dei</title>
 
 
     <!-- Bootstrap core CSS -->
-    <link href="/common/bootstrap_slate.min.css" rel="stylesheet">
-    <meta name="theme-color" content="#7952b3">
+    <link href="/common/bootstrap.min.css" rel="stylesheet">
+    <script src="/common/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom styles for this template -->
+    <link href="/common/bs_custom.css" rel="stylesheet">
+
+    <!-- Leaflet's CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@latest/dist/leaflet.css" crossorigin="" />
+
+    <!-- Make sure you put this AFTER Leaflet's CSS -->
+    <script src="https://unpkg.com/leaflet@latest/dist/leaflet.js"></script>
+    <script src="https://mrmufflon.github.io/Leaflet.Coordinates/dist/Leaflet.Coordinates-0.1.3.src.js" charset="utf-8">
+    </script>
+    <link rel="stylesheet" href="https://mrmufflon.github.io/Leaflet.Coordinates/dist/Leaflet.Coordinates-0.1.3.css" />
+    <script src='https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/Leaflet.fullscreen.min.js'></script>
+    <link href='https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/leaflet.fullscreen.css'
+        rel='stylesheet' />
+    <script src='https://unpkg.com/leaflet.featuregroup.subgroup@1.0.2/dist/leaflet.featuregroup.subgroup-src.js'></script>
+    <link href='common/butterup.min.css' rel='stylesheet' />
+    <script src='common/L.switchBasemap.js'></script>
+    <link href='common/L.switchBasemap.css' rel='stylesheet' />
     <style>
         .bd-placeholder-img {
             font-size: 1.125rem;
@@ -33,41 +51,45 @@
             height: 100%;
             background-color: #292929;
         }
-        
+
         .leaflet-control-coordinates {
             color: #000000;
         }
     </style>
-
-    <!-- Custom styles for this template -->
-    <link href="/common/bs_custom.css" rel="stylesheet">
-
-    <!-- Leaflet's CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@latest/dist/leaflet.css" crossorigin="" />
-
-    <!-- Make sure you put this AFTER Leaflet's CSS -->
-    <script src="https://unpkg.com/leaflet@latest/dist/leaflet.js"></script>
-    <script src="https://mrmufflon.github.io/Leaflet.Coordinates/dist/Leaflet.Coordinates-0.1.3.src.js" charset="utf-8">
-    </script>
-    <link rel="stylesheet" href="https://mrmufflon.github.io/Leaflet.Coordinates/dist/Leaflet.Coordinates-0.1.3.css" />
-    <script src='https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/Leaflet.fullscreen.min.js'></script>
-    <link href='https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/leaflet.fullscreen.css'
-        rel='stylesheet' />
-    <script src='https://unpkg.com/leaflet.featuregroup.subgroup@1.0.2/dist/leaflet.featuregroup.subgroup-src.js'></script>
-    <script src='common/L.switchBasemap.js'></script>
-    <link href='common/L.switchBasemap.css' rel='stylesheet' />
 </head>
 
-<body class="d-flex h-100 text-center text-white bg-dark">
+<body class="d-flex h-100 bg-dark">
     <div class="cover-container d-flex w-100 h-100 px-0 py-0 mx-auto flex-column gap-0">
-        <header class="mb-auto bg-primary px-3 py-0">
-            <div>
-                <h3 class="float-md-start mb-0">Pax maP</h3>
-                <nav class="nav nav-masthead justify-content-center float-md-end py-0">
-                    <a class="nav-link active" aria-current="page" href="/admin">Login</a>
-                </nav>
-            </div>
-        </header>
+        <div class="bs-component">
+            <nav class="navbar navbar-expand-lg bg-primary">
+                <a class="navbar-brand" href="#">PaxmaP</a>
+                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarColor01"
+                    aria-controls="navbarColor01" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarColor01">
+                    <ul class="navbar-nav mr-auto">
+                        <!--
+                        <li class="nav-item active">
+                            <a class="nav-link" href="#">Home <span class="sr-only">(current)</span></a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">Features</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">Pricing</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">About</a>
+                        </li>
+                        //-->
+                    </ul>
+                    <a class="nav-link active" href="#" id="loginLink"">Login</a>
+                    <span id="navUsername" class="d-none"></span>
+                    <a class="nav-link active d-none" href="#" id="logoutLink"">Logout</a>
+                </div>
+            </nav>
+        </div>
 
         <div class="m-0 p-0" style="height: 100%; width: 100%; background-color: rgba(255,0,0,.1);">
             <div id="map"></div>
@@ -90,6 +112,45 @@
         </footer>
     </div>
 
+    <!-- Bootstrap Modal -->
+    <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <form id="loginform" action="#">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="loginModalLabel">Login</h5>
+                        <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal"
+                            aria-label="Close">X</button>
+                    </div>
+                    <div class="modal-body text-start bg-secondary">
+                        <div>
+                            <label for="loginusername" class="form-label mt-4">User Name</label>
+                            <input type="text" class="form-control" name="loginusername" aria-describedby="emailHelp" placeholder="Enter username" required >
+                        </div>
+                        <div>
+                            <label for="loginpassword" class="form-label mt-4">Password</label>
+                            <input type="password" class="form-control" name="loginpassword" placeholder="Password" autocomplete="off" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <div class="checkbox">
+                            <label><input type="checkbox" name="rememberme" value="" unchecked>Remember me</label>
+                        </div>
+                        <button type="submit" id="submit-login" class="btn btn-primary">Login</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+  
+
+    <script>
+        // Open the modal on click of the Login link
+        document.getElementById('loginLink').addEventListener('click', function() {
+            var loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+            loginModal.show();
+        });
+    </script>
 
     <script>
         ////////////////////////////////////////////////////////////////////////////
@@ -146,9 +207,9 @@
 
 
 
-////////////////////////////////////////////////////////////////////////////
-// play araund
-////////////////////////////////////////////////////////////////////////////
+        ////////////////////////////////////////////////////////////////////////////
+        // play araund
+        ////////////////////////////////////////////////////////////////////////////
 
         // Creating markers
         var mk11 = new L.Marker([100, 100]);
@@ -183,10 +244,10 @@
         mySubGroup2 = L.featureGroup.subGroup(layerGroup0, [mk21, mk22]);
         mySubGroup21 = L.featureGroup.subGroup(mySubGroup2, [mk31, mk32]);
 
-//        layerGroup0.addTo(map);
-//       mySubGroup1.addTo(map);
-//        mySubGroup2.addTo(map);
-//        mySubGroup21.addTo(map);
+        //        layerGroup0.addTo(map);
+        //       mySubGroup1.addTo(map);
+        //        mySubGroup2.addTo(map);
+        //        mySubGroup21.addTo(map);
 
 
         const mapgroup_buttons = document.querySelectorAll(".btn-mapgroup");
@@ -277,11 +338,9 @@
             markerType: L.marker, //optional default L.marker
             markerProps: {} //optional default {}
         }).addTo(map);
-
-
-
-
     </script>
+    <script src='common/butterup.min.js'></script>
+    <script src=" https://cdn.jsdelivr.net/npm/js-cookie@3.0.5/dist/js.cookie.min.js "></script>
     <script src='common/map.js'></script>
 
 </body>

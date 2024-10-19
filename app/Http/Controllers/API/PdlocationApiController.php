@@ -89,8 +89,7 @@ class PdlocationApiController extends BaseController
             'map' => 'required',
             'lon' => 'required',
             'lat' => 'required',
-            'user_id' => 'nullable',
-            'category_id' => 'nullable',
+            'user_id' => 'nullable'
         ]);
 
         $pdlocation = Pdlocation::findOrFail($id);
