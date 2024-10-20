@@ -40,6 +40,7 @@ const basemaps = [
 
 // create mapdata object to store map locations in layers
 var mapdata = new Object();
+var catalog = new Object();
 
 basemaps.forEach((mapval) => {
     mapname = reduceString(mapval.name);
@@ -76,12 +77,16 @@ async function fetchCategoriesAndLocations() {
 fetchCategoriesAndLocations().then(([categories, locations]) => {
     // parse categories into data structure
     var mapobjectcategories = CreateMapCategorystorage(categories);
-    //console.log('mapobjectcategories', mapobjectcategories);
 
     // parse locations in data structures and map layers
     fillMapdata(locations, mapdata);
-    //console.log('mapobjectcategories', mapobjectcategories);
+
     ActivateMap(currentmapname, prevmapname);
+
+    BuildCategorySelection(mapobjectcategories);
+
+    console.log('mapobjectcategories', mapobjectcategories);
+    console.log('mapdata', mapdata);
 }).catch(error => {
     console.error('Error fetching locations:', error);
 });
@@ -113,7 +118,7 @@ function onEventMarkerDblClick(e) {
     const cookie_token = Cookies.get('atok');
 
     // no token no edit
-    if(!cookie_token) {
+    if (!cookie_token) {
         return;
     }
 
@@ -157,7 +162,7 @@ function onEventMarkerDragged(e) {
         redirect: "follow"
     };
 
-    fetch("/api/pdlocations/" + myCustomId , requestOptions)
+    fetch("/api/pdlocations/" + myCustomId, requestOptions)
         .then((response) => response.text())
         .then((result) => console.log(result))
         .catch((error) => console.error(error));
@@ -169,7 +174,7 @@ function onEventMarkerDragged(e) {
  * @returns {Object} The structured category object.
  */
 function CreateMapCategorystorage(categories) {
-    //console.log('api/categories', categories);
+    console.log('api/categories', categories);
 
     var mapobjectcategories = new Object();
 
@@ -178,9 +183,10 @@ function CreateMapCategorystorage(categories) {
         var ct_slug = reduceString(categories[key].cattype_slug);
 
         // create category and subcategories in mapobjectcategories
-        // category type in object?
+
+        // category type in object? Otherwise add him
         if (!mapobjectcategories.hasOwnProperty(ct_slug)) {
-            mapobjectcategories[ct_slug] = { slug: ct_slug, name: categories[key].catype_name };
+            mapobjectcategories[ct_slug] = { slug: ct_slug, name: categories[key].cattype_name };
             mapobjectcategories[ct_slug]['categories'] = new Object();
             // add a map layer for this category into each map
             basemaps.forEach((mapval) => {
@@ -188,18 +194,46 @@ function CreateMapCategorystorage(categories) {
                 mapdata[mapname]['mapdatalayer'][ct_slug] = new Object();
             });
         }
+        // add category entry
         if (!mapobjectcategories[ct_slug]['categories'].hasOwnProperty(c_slug)) {
             mapobjectcategories[ct_slug]['categories'][c_slug] = { slug: c_slug, name: categories[key].cat_name };
             // add a map layer for this subcategory into each map
             basemaps.forEach((mapval) => {
                 mapname = reduceString(mapval.name);
                 mapdata[mapname]['mapdatalayer'][ct_slug][c_slug] = L.layerGroup();
-                // mapdata[mapname]['mapdatalayer'][ct_slug][c_slug].addTo(map);
             });
         }
     }
 
     return (mapobjectcategories);
+}
+
+function BuildCategorySelection(mapobjectcategories) {
+    // iterate over object "mapobjectcategories" and iterate over each child in "Categories"
+    const tpl_sidebar_outer = document.querySelector("#tplsidebarouter")
+    const tpl_sidebar_inner = document.querySelector("#tplsidebarinner")
+
+    for (const [key, value] of Object.entries(mapobjectcategories)) {
+        console.log(`${key}: ${value.name}: ${value.slug}`);
+
+        let tplouter_clone = tpl_sidebar_outer.content.cloneNode(true);
+        tplouter_clone.querySelector(".sidebartext").textContent = value.name;
+        tplouter_clone.querySelector('[aria-controls="ctslug"]').setAttribute('aria-controls', 'ctslug-' + value.slug);
+        tplouter_clone.querySelector('[data-bs-target="ctslug"]').setAttribute('data-bs-target', '#ctslug-' + value.slug);
+        tplouter_clone.querySelector("#ctslug").setAttribute('id', 'ctslug-' + value.slug);
+        tplouter_clone.querySelector('[data-pmap-slug=""]').setAttribute('data-pmap-slug', value.slug);
+        document.querySelector("#sidebarfilter").append(tplouter_clone);
+
+        for (const [ckey, cvalue] of Object.entries(mapobjectcategories[key]['categories'])) {
+            let tplinner_clone = tpl_sidebar_inner.content.cloneNode(true);
+            tplinner_clone.querySelector(".sidebartext").textContent = cvalue.name;
+            tplinner_clone.querySelector('[data-pmap-slug=""]').setAttribute('data-pmap-slug', value.slug + '-' +  cvalue.slug);
+            document.querySelector('#ctslug-' + value.slug).append(tplinner_clone);
+            console.log(`${ckey}: ${cvalue.name}: ${cvalue.slug}`);
+        }
+    }
+
+
 }
 
 /**
@@ -263,7 +297,7 @@ function ActivateMap(newmap, oldmap) {
 // LOGIN / LOGOUT Handling
 
 document.getElementById("loginform").addEventListener("submit", onEventSubmitLoginForm);
-document.getElementById('logoutLink').addEventListener('click', function() { Logout(); });
+document.getElementById('logoutLink').addEventListener('click', function () { Logout(); });
 
 /**
  * Event Handler for LoginForm
@@ -374,7 +408,7 @@ function initLogin() {
     const cookie_token = Cookies.get('atok');
     const cookie_user = Cookies.get('username');
 
-    if(cookie_token && cookie_user) {
+    if (cookie_token && cookie_user) {
         showUserLoggedIn(cookie_user);
     }
 }

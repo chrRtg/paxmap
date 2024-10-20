@@ -13,6 +13,8 @@
     <link href="/common/bootstrap.min.css" rel="stylesheet">
     <script src="/common/bootstrap.bundle.min.js"></script>
 
+    <script src="https://kit.fontawesome.com/ae360af17e.js" crossorigin="anonymous"></script>
+
     <!-- Custom styles for this template -->
     <link href="/common/bs_custom.css" rel="stylesheet">
 
@@ -21,12 +23,10 @@
 
     <!-- Make sure you put this AFTER Leaflet's CSS -->
     <script src="https://unpkg.com/leaflet@latest/dist/leaflet.js"></script>
-    <script src="https://mrmufflon.github.io/Leaflet.Coordinates/dist/Leaflet.Coordinates-0.1.3.src.js" charset="utf-8">
-    </script>
+    <script src="https://mrmufflon.github.io/Leaflet.Coordinates/dist/Leaflet.Coordinates-0.1.3.src.js" charset="utf-8"></script>
     <link rel="stylesheet" href="https://mrmufflon.github.io/Leaflet.Coordinates/dist/Leaflet.Coordinates-0.1.3.css" />
     <script src='https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/Leaflet.fullscreen.min.js'></script>
-    <link href='https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/leaflet.fullscreen.css'
-        rel='stylesheet' />
+    <link href='https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/leaflet.fullscreen.css' rel='stylesheet' />
     <script src='https://unpkg.com/leaflet.featuregroup.subgroup@1.0.2/dist/leaflet.featuregroup.subgroup-src.js'></script>
     <link href='common/butterup.min.css' rel='stylesheet' />
     <script src='common/L.switchBasemap.js'></script>
@@ -58,51 +58,73 @@
     </style>
 </head>
 
-<body class="d-flex h-100 bg-dark">
-    <div class="cover-container d-flex w-100 h-100 px-0 py-0 mx-auto flex-column gap-0">
-        <div class="bs-component">
-            <nav class="navbar navbar-expand-lg bg-primary">
-                <a class="navbar-brand" href="#">PaxmaP</a>
-                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarColor01"
-                    aria-controls="navbarColor01" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
+<div class="wrapper">
+    <!-- Sidebar -->
+    <aside id="sidebar">
+        <div class="h-100">
+            <nav class="navbar navbar-expand px-3 bg-secondary">
+                <button class="btn  btn-sm" type="button" data-bs-theme="dark">
+                    <i class="fa-solid fa-hammer pe-2"></i>
                 </button>
-                <div class="collapse navbar-collapse" id="navbarColor01">
-                    <ul class="navbar-nav mr-auto">
-                        <!--
-                        <li class="nav-item active">
-                            <a class="nav-link" href="#">Home <span class="sr-only">(current)</span></a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="#">Features</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="#">Pricing</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="#">About</a>
-                        </li>
-                        //-->
-                    </ul>
-                    <a class="nav-link active" href="#" id="loginLink"">Login</a>
-                    <span id="navUsername" class="d-none"></span>
-                    <a class="nav-link active d-none" href="#" id="logoutLink"">Logout</a>
-                </div>
-            </nav>
+                <p>&nbsp;</p>
+            </nav> <!-- Sidebar Navigation -->
+            <ul class="sidebar-nav">
+                <li class="sidebar-header">
+                    <i class="fa-sharp fa-solid fa-clock-rotate-left"></i>
+                    History
+                </li>
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link  sidebar-link-small">Starcase</a>
+                </li>                
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link  sidebar-link-small">Pure Iron</a>
+                </li>                
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link  sidebar-link-small">Reed</a>
+                </li>                
+                <li class="sidebar-header">
+                    <i class="fa-sharp fa-solid fa-filter"></i>
+                    Filter
+                </li>
+                <li class="sidebar-item" id="sidebarfilter">
+                </li>
+            </ul>
         </div>
-
-        <div class="m-0 p-0" style="height: 100%; width: 100%; background-color: rgba(255,0,0,.1);">
-            <div id="map"></div>
-            <!--
-            <div id="container">
-                <button class="btn-mapgroup" data-map="ancien" data-item="layerGroup0">ALL</button>
-                <button class="btn-mapgroup" data-map="ancien" data-item="mySubGroup1">Gruppe 1</button>
-                <button class="btn-mapgroup" data-map="ancien" data-item="mySubGroup2">Gruppe 2</button>
-                <button class="btn-mapgroup" data-map="ancien" data-item="mySubGroup21">Gruppe 3</button>
+    </aside>
+    <!-- Main Component -->
+    <div class="main">
+        <nav class="navbar navbar-expand px-1 bg-primary">
+            <!-- Button for sidebar toggle -->
+            <button class="btn btn-sm" type="button" data-bs-theme="dark" id="asidetoggle">
+                <i class="fa-solid fa-bars pe-2"></i>
+            </button>
+            <a class="navbar-brand" href="#" id="asidetoggle2">PaxmaP</a>
+            <div class="collapse navbar-collapse" id="navbarColor01">
+                <ul class="navbar-nav mr-auto">
+                    <!--
+                    <li class="nav-item active">
+                        <a class="nav-link" href="#">Home <span class="sr-only">(current)</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Features</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Pricing</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">About</a>
+                    </li>
+                    //-->
+                </ul>
+                <a class="nav-link active" href="#" id="loginLink"">Login</a>
+                <span id="navUsername" class="d-none"></span>
+                <a class="nav-link active d-none" href="#" id="logoutLink"">Logout</a>
             </div>
-            //-->
-        </div>
 
+        </nav>
+        <main class="content">
+            <div id="map"></div>
+        </main>
         <footer class="mt-0 text-secondary">
             <p class="mb-0"><small><strong>&copy; 2024 by RtgQuack</strong> -All intellectual property and assets
                     related to <a href="https://playpaxdei.com/en-us" target="_blank" class="text-secondary">Pax Dei
@@ -111,237 +133,265 @@
                     Pax Dei game or MAINFRAME.</small></p>
         </footer>
     </div>
+</div>
 
-    <!-- Bootstrap Modal -->
-    <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <form id="loginform" action="#">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="loginModalLabel">Login</h5>
-                        <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal"
-                            aria-label="Close">X</button>
+
+
+<!-- Bootstrap Modal -->
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <form id="loginform" action="#">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="loginModalLabel">Login</h5>
+                    <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal"
+                        aria-label="Close">X</button>
+                </div>
+                <div class="modal-body text-start bg-secondary">
+                    <div>
+                        <label for="loginusername" class="form-label mt-4">User Name</label>
+                        <input type="text" class="form-control" name="loginusername" aria-describedby="emailHelp"
+                            placeholder="Enter username" required>
                     </div>
-                    <div class="modal-body text-start bg-secondary">
-                        <div>
-                            <label for="loginusername" class="form-label mt-4">User Name</label>
-                            <input type="text" class="form-control" name="loginusername" aria-describedby="emailHelp" placeholder="Enter username" required >
-                        </div>
-                        <div>
-                            <label for="loginpassword" class="form-label mt-4">Password</label>
-                            <input type="password" class="form-control" name="loginpassword" placeholder="Password" autocomplete="off" required>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <div class="checkbox">
-                            <label><input type="checkbox" name="rememberme" value="" unchecked>Remember me</label>
-                        </div>
-                        <button type="submit" id="submit-login" class="btn btn-primary">Login</button>
+                    <div>
+                        <label for="loginpassword" class="form-label mt-4">Password</label>
+                        <input type="password" class="form-control" name="loginpassword" placeholder="Password"
+                            autocomplete="off" required>
                     </div>
                 </div>
-            </form>
-        </div>
+                <div class="modal-footer">
+                    <div class="checkbox">
+                        <label><input type="checkbox" name="rememberme" value="" unchecked>Remember me</label>
+                    </div>
+                    <button type="submit" id="submit-login" class="btn btn-primary">Login</button>
+                </div>
+            </div>
+        </form>
     </div>
-  
+</div>
 
-    <script>
-        // Open the modal on click of the Login link
-        document.getElementById('loginLink').addEventListener('click', function() {
-            var loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
-            loginModal.show();
-        });
-    </script>
+<template id="tplsidebarinner">
+    <li class="sidebar-item">
+        <a href="#" class="sidebar-link sidebar-link-small"><i class="fa-regular fa-circle" data-pmap-slug=""></i>&nbsp;<span class="sidebartext">Dungeon</span></a>
+    </li>
+</template>
 
-    <script>
-        ////////////////////////////////////////////////////////////////////////////
-        // BASE Source https://github.com/commenthol/leaflet-rastercoords
-        //
-        // Conversion from (x, y) raster image coordinates to equivalent of latLng
-        // Taken from Leaflet tutorial "Non-geographical maps"
-        // http://leafletjs.com/examples/crs-simple/crs-simple.html
-        ////////////////////////////////////////////////////////////////////////////
-        var yx = L.latLng;
+<template id="tplsidebarouter">
+    <li class="sidebar-item">
+        <a href="#" class="sidebar-link collapsed" data-bs-toggle="collapse" data-bs-target="ctslug" aria-expanded="false" aria-controls="ctslug">
+            <span class="sidebartext">Dungeons</span>&nbsp;
+            <i class="fa-regular fa-circle" data-pmap-slug=""></i>
+        </a>
+        <ul id="ctslug" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
+        </ul>
+    </li>    
+</template>
 
-        var xy = function(x, y) {
-            if (L.Util.isArray(x)) { // When doing xy([x, y]);
-                return yx(x[1], x[0]);
-            }
-            return yx(y, x); // When doing xy(x, y);
-        };
+<script>
+    // Open the modal on click of the Login link
+    document.getElementById('loginLink').addEventListener('click', function() {
+        var loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+        loginModal.show();
+    });
 
+    document.getElementById('asidetoggle').addEventListener('click', function() {
+        document.querySelector("#sidebar").classList.toggle("collapsed");
+    });
+    document.getElementById('asidetoggle2').addEventListener('click', function() {
+        document.querySelector("#sidebar").classList.toggle("collapsed");
+    });
+</script>
 
-        var minZoom = 1;
-        var maxZoom = 6;
-        var img = [
-            4096,
-            4096
-        ];
+<script>
+    ////////////////////////////////////////////////////////////////////////////
+    // BASE Source https://github.com/commenthol/leaflet-rastercoords
+    //
+    // Conversion from (x, y) raster image coordinates to equivalent of latLng
+    // Taken from Leaflet tutorial "Non-geographical maps"
+    // http://leafletjs.com/examples/crs-simple/crs-simple.html
+    ////////////////////////////////////////////////////////////////////////////
+    var yx = L.latLng;
 
-        /**
-         * Tile 0/0/0 is 256 x 256 px, and so are all other tiles.
-         * See https://stackoverflow.com/questions/34638887/leaflet-custom-coordinates-on-image
-         * http://leafletjs.com/reference-1.0.3.html#transformation
-         * 256 px * 2^4 = 4096 px
-         */
-
-        L.CRS.MySimple = L.extend({}, L.CRS.Simple, {
-            //                      coefficients: a      b    c     d
-            transformation: new L.Transformation(1 / 16, 0, 1 / 16,
-                0) // Compute a and c coefficients so that  tile 0/0/0 is from [0, 0] to [4096, 4096]
-        });
-
-        var bounds = L.latLngBounds([
-            xy(0, 0),
-            xy(img)
-        ]);
-
-        var map = L.map("map", {
-            crs: L.CRS.MySimple, // http://leafletjs.com/reference-1.0.3.html#map-crs
-            fullscreenControl: true,
-            maxBounds: bounds,
-            minZoom: minZoom,
-            maxZoom: maxZoom
-        }).setView([1, 1], 2);
+    var xy = function(x, y) {
+        if (L.Util.isArray(x)) { // When doing xy([x, y]);
+            return yx(x[1], x[0]);
+        }
+        return yx(y, x); // When doing xy(x, y);
+    };
 
 
+    var minZoom = 1;
+    var maxZoom = 6;
+    var img = [
+        4096,
+        4096
+    ];
+
+    /**
+     * Tile 0/0/0 is 256 x 256 px, and so are all other tiles.
+     * See https://stackoverflow.com/questions/34638887/leaflet-custom-coordinates-on-image
+     * http://leafletjs.com/reference-1.0.3.html#transformation
+     * 256 px * 2^4 = 4096 px
+     */
+
+    L.CRS.MySimple = L.extend({}, L.CRS.Simple, {
+        //                      coefficients: a      b    c     d
+        transformation: new L.Transformation(1 / 16, 0, 1 / 16,
+            0) // Compute a and c coefficients so that  tile 0/0/0 is from [0, 0] to [4096, 4096]
+    });
+
+    var bounds = L.latLngBounds([
+        xy(0, 0),
+        xy(img)
+    ]);
+
+    var map = L.map("map", {
+        crs: L.CRS.MySimple, // http://leafletjs.com/reference-1.0.3.html#map-crs
+        fullscreenControl: true,
+        maxBounds: bounds,
+        minZoom: minZoom,
+        maxZoom: maxZoom
+    }).setView([1, 1], 2);
 
 
 
-        ////////////////////////////////////////////////////////////////////////////
-        // play araund
-        ////////////////////////////////////////////////////////////////////////////
-
-        // Creating markers
-        var mk11 = new L.Marker([100, 100]);
-        var mk12 = new L.Marker([130, 130]);
-
-        var mk21 = new L.Marker([1000, 1000]);
-        var mk22 = new L.Marker([1300, 1300]);
-
-        var mk31 = new L.Marker([3000, 3000]);
-        var mk32 = new L.Marker([3300, 3300]);
 
 
-        //
-        // Layers
-        //  1. map
-        //  2. Category Groups (minables, dungeons, fruits)
-        //  3. Categorys (datura, lv2 dungeon, iron ore)
-        //  4. Items
-        //
+    ////////////////////////////////////////////////////////////////////////////
+    // play araund
+    ////////////////////////////////////////////////////////////////////////////
 
-        // Creating layer group
-        var layerGroup0 = L.layerGroup();
+    // Creating markers
+    var mk11 = new L.Marker([100, 100]);
+    var mk12 = new L.Marker([130, 130]);
 
-        var layerGroup1 = L.layerGroup();
-        layerGroup1.id = 'layerGroup1';
-        var layerGroup2 = L.layerGroup();
-        layerGroup2.id = 'layerGroup2';
-        var layerGroup3 = L.layerGroup();
-        layerGroup3.id = 'layerGroup3';
+    var mk21 = new L.Marker([1000, 1000]);
+    var mk22 = new L.Marker([1300, 1300]);
 
-        mySubGroup1 = L.featureGroup.subGroup(layerGroup0, [mk11, mk12]);
-        mySubGroup2 = L.featureGroup.subGroup(layerGroup0, [mk21, mk22]);
-        mySubGroup21 = L.featureGroup.subGroup(mySubGroup2, [mk31, mk32]);
-
-        //        layerGroup0.addTo(map);
-        //       mySubGroup1.addTo(map);
-        //        mySubGroup2.addTo(map);
-        //        mySubGroup21.addTo(map);
+    var mk31 = new L.Marker([3000, 3000]);
+    var mk32 = new L.Marker([3300, 3300]);
 
 
-        const mapgroup_buttons = document.querySelectorAll(".btn-mapgroup");
-        mapgroup_buttons.forEach(function(button) {
-            button.addEventListener("click", function(evt) {
-                var layername = evt.target.getAttribute("data-item");
-                var layerobj = window[evt.target.getAttribute("data-item")];
-                if (map.hasLayer(layerobj)) {
-                    evt.target.classList.remove('selected');
-                    map.removeLayer(layerobj);
-                } else {
-                    map.addLayer(layerobj);
-                    evt.target.classList.add('selected');
-                }
-            });
-        });
+    //
+    // Layers
+    //  1. map
+    //  2. Category Groups (minables, dungeons, fruits)
+    //  3. Categorys (datura, lv2 dungeon, iron ore)
+    //  4. Items
+    //
 
-        ////////////////////////////////////////////////////////////////////////////
-        // Adapted from leaflet-rastercoords example
-        // https://commenthol.github.io/leaflet-rastercoords/
-        ////////////////////////////////////////////////////////////////////////////
+    // Creating layer group
+    var layerGroup0 = L.layerGroup();
 
-        // add layer control object
-        // L.control.layers({}, {
-        // 	'Polygon': layerPolygon(map), // no longer need for rc, using xy conversion instead
-        // 	'Countries': layerCountries(map),
-        // 	'Bounds': layerBounds(map, img),
-        // 	'Info': layerGeo(map)
-        // }, {
-        // 	collapsed: false
-        // }).addTo(map)
+    var layerGroup1 = L.layerGroup();
+    layerGroup1.id = 'layerGroup1';
+    var layerGroup2 = L.layerGroup();
+    layerGroup2.id = 'layerGroup2';
+    var layerGroup3 = L.layerGroup();
+    layerGroup3.id = 'layerGroup3';
 
-        // /**
-        //  * layer with markers
-        //  */
-        // function layerBounds(map, img) {
-        // 	// set marker at the image bound edges
-        // 	var layerBounds = L.layerGroup([
-        // 		L.marker(xy([0, 0])).bindPopup('[0,0]'), // Just use xy conversion instead of rc.unproject
-        // 		L.marker(xy(img)).bindPopup(JSON.stringify(img)) // Just use xy conversion instead of rc.unproject
-        // 	])
-        // 	map.addLayer(layerBounds)
+    mySubGroup1 = L.featureGroup.subGroup(layerGroup0, [mk11, mk12]);
+    mySubGroup2 = L.featureGroup.subGroup(layerGroup0, [mk21, mk22]);
+    mySubGroup21 = L.featureGroup.subGroup(mySubGroup2, [mk31, mk32]);
 
-        // 	// set markers on click events in the map
-        // 	map.on('click', function (event) {
-        // 		// to obtain raster coordinates from the map use `project` => no longer needed!
-        // 		var coord = event.latlng;
-        // 		// to set a marker, ... in raster coordinates in the map use `unproject` => no longer needed!
-        // 		var marker = L.marker(coord)
-        // 			.addTo(layerBounds)
-        // 		marker.bindPopup(coord.toString() + "<br />x: " + coord.lng + "<br />y: " + coord.lat)
-        // 			.openPopup()
-        // 	})
-
-        // 	return layerBounds
-        // }
+    //        layerGroup0.addTo(map);
+    //       mySubGroup1.addTo(map);
+    //        mySubGroup2.addTo(map);
+    //        mySubGroup21.addTo(map);
 
 
-        ////////////////////////////////////////////////////////////////////////////
-        // Using Leaflet.Coordinates plugin at https://github.com/MrMufflon/Leaflet.Coordinates
-        // As done in https://stackoverflow.com/questions/34638887/leaflet-custom-coordinates-on-image
-        ////////////////////////////////////////////////////////////////////////////
-
-        // Patch first to avoid longitude wrapping.
-        L.Control.Coordinates.include({
-            _update: function(evt) {
-                var pos = evt.latlng,
-                    opts = this.options;
-                if (pos) {
-                    //pos = pos.wrap(); // Remove that instruction.
-                    this._currentPos = pos;
-                    this._inputY.value = L.NumberFormatter.round(pos.lat, opts.decimals, opts.decimalSeperator);
-                    this._inputX.value = L.NumberFormatter.round(pos.lng, opts.decimals, opts.decimalSeperator);
-                    this._label.innerHTML = this._createCoordinateLabel(pos);
-                }
+    const mapgroup_buttons = document.querySelectorAll(".btn-mapgroup");
+    mapgroup_buttons.forEach(function(button) {
+        button.addEventListener("click", function(evt) {
+            var layername = evt.target.getAttribute("data-item");
+            var layerobj = window[evt.target.getAttribute("data-item")];
+            if (map.hasLayer(layerobj)) {
+                evt.target.classList.remove('selected');
+                map.removeLayer(layerobj);
+            } else {
+                map.addLayer(layerobj);
+                evt.target.classList.add('selected');
             }
         });
+    });
 
-        L.control.coordinates({
-            position: "topleft",
-            decimals: 0, //optional default 4
-            decimalSeperator: ".", //optional default "."
-            labelTemplateLat: "Y: {y}", //optional default "Lat: {y}"
-            labelTemplateLng: "X: {x}", //optional default "Lng: {x}"
-            enableUserInput: true, //optional default true
-            useDMS: false, //optional default false
-            useLatLngOrder: false, //ordering of labels, default false-> lng-lat
-            markerType: L.marker, //optional default L.marker
-            markerProps: {} //optional default {}
-        }).addTo(map);
-    </script>
-    <script src='common/butterup.min.js'></script>
-    <script src=" https://cdn.jsdelivr.net/npm/js-cookie@3.0.5/dist/js.cookie.min.js "></script>
-    <script src='common/map.js'></script>
+    ////////////////////////////////////////////////////////////////////////////
+    // Adapted from leaflet-rastercoords example
+    // https://commenthol.github.io/leaflet-rastercoords/
+    ////////////////////////////////////////////////////////////////////////////
+
+    // add layer control object
+    // L.control.layers({}, {
+    // 	'Polygon': layerPolygon(map), // no longer need for rc, using xy conversion instead
+    // 	'Countries': layerCountries(map),
+    // 	'Bounds': layerBounds(map, img),
+    // 	'Info': layerGeo(map)
+    // }, {
+    // 	collapsed: false
+    // }).addTo(map)
+
+    // /**
+    //  * layer with markers
+    //  */
+    // function layerBounds(map, img) {
+    // 	// set marker at the image bound edges
+    // 	var layerBounds = L.layerGroup([
+    // 		L.marker(xy([0, 0])).bindPopup('[0,0]'), // Just use xy conversion instead of rc.unproject
+    // 		L.marker(xy(img)).bindPopup(JSON.stringify(img)) // Just use xy conversion instead of rc.unproject
+    // 	])
+    // 	map.addLayer(layerBounds)
+
+    // 	// set markers on click events in the map
+    // 	map.on('click', function (event) {
+    // 		// to obtain raster coordinates from the map use `project` => no longer needed!
+    // 		var coord = event.latlng;
+    // 		// to set a marker, ... in raster coordinates in the map use `unproject` => no longer needed!
+    // 		var marker = L.marker(coord)
+    // 			.addTo(layerBounds)
+    // 		marker.bindPopup(coord.toString() + "<br />x: " + coord.lng + "<br />y: " + coord.lat)
+    // 			.openPopup()
+    // 	})
+
+    // 	return layerBounds
+    // }
+
+
+    ////////////////////////////////////////////////////////////////////////////
+    // Using Leaflet.Coordinates plugin at https://github.com/MrMufflon/Leaflet.Coordinates
+    // As done in https://stackoverflow.com/questions/34638887/leaflet-custom-coordinates-on-image
+    ////////////////////////////////////////////////////////////////////////////
+
+    // Patch first to avoid longitude wrapping.
+    L.Control.Coordinates.include({
+        _update: function(evt) {
+            var pos = evt.latlng,
+                opts = this.options;
+            if (pos) {
+                //pos = pos.wrap(); // Remove that instruction.
+                this._currentPos = pos;
+                this._inputY.value = L.NumberFormatter.round(pos.lat, opts.decimals, opts.decimalSeperator);
+                this._inputX.value = L.NumberFormatter.round(pos.lng, opts.decimals, opts.decimalSeperator);
+                this._label.innerHTML = this._createCoordinateLabel(pos);
+            }
+        }
+    });
+
+    L.control.coordinates({
+        position: "topcenter",
+        decimals: 0, //optional default 4
+        decimalSeperator: ".", //optional default "."
+        labelTemplateLat: "Y: {y}", //optional default "Lat: {y}"
+        labelTemplateLng: "X: {x}", //optional default "Lng: {x}"
+        enableUserInput: true, //optional default true
+        useDMS: false, //optional default false
+        useLatLngOrder: false, //ordering of labels, default false-> lng-lat
+        markerType: L.marker, //optional default L.marker
+        markerProps: {} //optional default {}
+    }).addTo(map);
+</script>
+<script src='common/butterup.min.js'></script>
+<script src=" https://cdn.jsdelivr.net/npm/js-cookie@3.0.5/dist/js.cookie.min.js "></script>
+<script src='common/map.js'></script>
 
 </body>
 
