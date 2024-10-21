@@ -10,7 +10,6 @@
   max-width: 100%;
 }
 
-
 .wrapper {
   align-items: stretch;
   display: flex;
@@ -56,7 +55,7 @@ a.sidebar-link {
   position: relative;
   display: block;
   font-size: 1rem;
-  line-height: 0.9rem;
+  line-height: 1rem;
 }
 
 a.sidebar-link i {
@@ -66,7 +65,7 @@ a.sidebar-link i {
 
 a.sidebar-link.sidebar-link-small {
   font-size: 0.9rem;
-  padding: .525rem .225rem .525rem 2rem ;
+  padding: .225rem .225rem .225rem 2rem ;
 }
 
 
@@ -93,3 +92,17 @@ a.sidebar-link.sidebar-link-small {
   max-width: 100vw;
   width: 100vw;
 }
+
+
+/*
+ * Map
+ */
+.leaflet-tooltip.my-labels {
+  background-color: #fff;
+  border: transparent;
+  box-shadow: none;
+  font-weight: bold;
+  font-size: 12px;
+  margin: 0;
+  padding: 0;
+  }

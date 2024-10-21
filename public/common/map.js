@@ -4,7 +4,7 @@ var currentmapname = 'ancien';
 var prevmapname = '';
 
 // Butterup Toast Settings
-butterup.options.maxToasts = 5; // default 
+butterup.options.maxToasts = 5; // default
 butterup.options.toastLife = 2500; // in ms
 
 // Check if user is logged in and set the navbar accordingly
@@ -93,7 +93,7 @@ fetchCategoriesAndLocations().then(([categories, locations]) => {
 
 
 /**
- * add Event Listeners 
+ * add Event Listeners
  */
 map.addEventListener("basemapChange", handleMapChange);
 
@@ -239,7 +239,7 @@ function BuildCategorySelection(mapobjectcategories) {
 /**
  * Fill map data with markers from locations.
  * parse locations into data structure "Mapdata" and map markers to the layer
- * 
+ *
  * @param {Object[]} locations - Array of location objects.
  * @param {Object} mapdata - Map data object.
  */
@@ -257,6 +257,12 @@ function fillMapdata(locations, mapdata) {
             draggable: false,
             myCustomId: location.pd_id,
         });
+
+        marker.bindTooltip(cSlug, {
+            permanent: true,
+            direction: 'center',
+            className: "my-labels"
+         });
 
         // Bind popup text to marker
         marker.bindPopup(text);
@@ -293,7 +299,7 @@ function ActivateMap(newmap, oldmap) {
 
 
 // ################################################
-// 
+//
 // LOGIN / LOGOUT Handling
 
 document.getElementById("loginform").addEventListener("submit", onEventSubmitLoginForm);
@@ -302,8 +308,8 @@ document.getElementById('logoutLink').addEventListener('click', function () { Lo
 /**
  * Event Handler for LoginForm
  * Fires  when the form is submitted
- * 
- * @param {*} e 
+ *
+ * @param {*} e
  */
 function onEventSubmitLoginForm(e) {
     e.preventDefault();
@@ -346,8 +352,8 @@ function onEventSubmitLoginForm(e) {
 /**
  * Called if /api/login answers
  * Function handles Login
- * 
- * @param {*} result 
+ *
+ * @param {*} result
  */
 function LoginHandler(result) {
     result_obj = JSON.parse(result);
@@ -382,7 +388,7 @@ function showLogin() {
 /**
  * Hides in the Navbar the Login Link
  * Shows instead the Logout Link and clears the Username
- * @param {*} username 
+ * @param {*} username
  */
 function showUserLoggedIn(username) {
     const elem_loginlink = document.getElementById("loginLink");
