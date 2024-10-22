@@ -84,6 +84,7 @@ fetchCategoriesAndLocations().then(([categories, locations]) => {
     ActivateMap(currentmapname, prevmapname);
 
     BuildCategorySelection(mapobjectcategories);
+    AddFiltersToCategorySelection();
 
     LoginFromHTML();
 
@@ -127,6 +128,7 @@ function onEventMarkerDblClick(e) {
     // Enable dragging for the target marker
     const marker = e.target;
     marker.dragging.enable();
+    marker._icon.classList.add("drag_marker");
 
     // Add an event listener for dragend, which will trigger only once
     marker.once('dragend', onEventMarkerDragged);
@@ -140,6 +142,8 @@ function onEventMarkerDragged(e) {
     // Disable dragging for the marker
     const marker = e.target;
     marker.dragging.disable();
+    marker._icon.classList.remove("drag_marker");
+
 
     // Log the marker's custom ID and its new location
     const { myCustomId } = marker.options;
@@ -229,7 +233,7 @@ function BuildCategorySelection(mapobjectcategories) {
         for (const [ckey, cvalue] of Object.entries(mapobjectcategories[key]['categories'])) {
             let tplinner_clone = tpl_sidebar_inner.content.cloneNode(true);
             tplinner_clone.querySelector(".sidebartext").textContent = cvalue.name;
-            tplinner_clone.querySelector('[data-pmap-slug=""]').setAttribute('data-pmap-slug', value.slug + '-' +  cvalue.slug);
+            tplinner_clone.querySelector('[data-pmap-slug=""]').setAttribute('data-pmap-slug', value.slug + '-' + cvalue.slug);
             document.querySelector('#ctslug-' + value.slug).append(tplinner_clone);
             //console.log(`${ckey}: ${cvalue.name}: ${cvalue.slug}`);
         }
@@ -264,7 +268,7 @@ function fillMapdata(locations, mapdata) {
             permanent: true,
             direction: 'center',
             className: "my-labels"
-         });
+        });
 
         // Bind popup text to marker
         marker.bindPopup(text);
@@ -277,8 +281,6 @@ function fillMapdata(locations, mapdata) {
         mapdata[location.pd_map]['mapdatalayer'][ctSlug][cSlug].addLayer(marker);
     });
 }
-
-
 
 function ActivateMap(newmap, oldmap) {
     // remove old map
@@ -299,6 +301,45 @@ function ActivateMap(newmap, oldmap) {
     }
 }
 
+// ################################################
+//
+// filter Handling
+function AddFiltersToCategorySelection() {
+    document.getElementById('filter-show-all').addEventListener('click', function () { filterShowAll(); });
+    document.getElementById('filter-hide-all').addEventListener('click', function () { filterHideAll(); });
+
+    const filtergroup_elems = document.getElementsByClassName("filtergroup");
+    for (let element of filtergroup_elems) {
+        element.addEventListener('click', filterToggleGroup);
+    };
+
+    const filter_elems = document.getElementsByClassName("filterelem");
+    for (let element of filter_elems) {
+        element.addEventListener('click', filterToggleOne);
+    };
+}  
+
+function filterShowAll(evt) {
+    console.log('show all');
+}
+
+function filterHideAll(evt) {
+    console.log('hide all');
+}
+
+function filterToggleGroup(evt) {
+    if(evt.target.tagName === 'I') {
+        console.log('toggle group', evt.currentTarget.getAttribute('data-pmap-slug'));
+    }
+}
+
+function filterToggleOne(evt) {
+    console.log('toggle one', evt.currentTarget.getAttribute('data-pmap-slug'));
+    // .getAttribute('data-pmap-slug')
+}
+
+
+// l
 
 // ################################################
 //
@@ -351,6 +392,7 @@ function onEventSubmitLoginForm(e) {
         .catch((error) => butterup.toast({ message: 'Login Error: ' + error, icon: true, type: 'error' }));
 }
 
+
 /**
  * Called if /api/login answers
  * Function handles Login
@@ -368,8 +410,7 @@ function LoginHandler(result) {
 
 function LoginFromHTML() {
     var msg = null;
-    if(loginmessage) {
-        
+    if (loginmessage) {
         try {
             msg = JSON.parse(loginmessage);
         } catch (e) {
@@ -422,7 +463,7 @@ function showUserLoggedIn(username, avatar) {
     elem_username.innerText = username + ' | ';
     elem_logoutlink.classList.remove("d-none");
 
-    if(avatar) {
+    if (avatar) {
         const elem_avatar = document.getElementById("avatar");
         elem_avatar.classList.remove("d-none");
     }

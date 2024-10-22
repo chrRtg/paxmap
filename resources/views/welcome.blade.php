@@ -12,22 +12,26 @@
     <!-- Bootstrap core CSS -->
     <link href="/common/bootstrap.min.css" rel="stylesheet">
     <script src="/common/bootstrap.bundle.min.js"></script>
+    
 
     <script src="https://kit.fontawesome.com/ae360af17e.js" crossorigin="anonymous"></script>
 
     <!-- Custom styles for this template -->
     <link href="/common/bs_custom.css" rel="stylesheet">
 
-    <!-- Leaflet's CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@latest/dist/leaflet.css" crossorigin="" />
+    <!-- Leaflet itself -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
     <!-- Make sure you put this AFTER Leaflet's CSS -->
-    <script src="https://unpkg.com/leaflet@latest/dist/leaflet.js"></script>
-    <script src="https://mrmufflon.github.io/Leaflet.Coordinates/dist/Leaflet.Coordinates-0.1.3.src.js" charset="utf-8"></script>
-    <link rel="stylesheet" href="https://mrmufflon.github.io/Leaflet.Coordinates/dist/Leaflet.Coordinates-0.1.3.css" />
-    <script src='https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/Leaflet.fullscreen.min.js'></script>
-    <link href='https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/leaflet.fullscreen.css' rel='stylesheet' />
-    <script src='https://unpkg.com/leaflet.featuregroup.subgroup@1.0.2/dist/leaflet.featuregroup.subgroup-src.js'></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.coordinates@0.1.5/dist/Leaflet.Coordinates-0.1.5.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/leaflet.coordinates@0.1.5/dist/Leaflet.Coordinates-0.1.5.min.js" integrity="sha256-Jaj2z55V+5gSK7xYQC11oBfo4rM3SZcGKbTl9AItl9A=" crossorigin="anonymous"></script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.fullscreen/3.0.2/Control.FullScreen.min.css" integrity="sha512-icRYRbqvwyLFADCizHy+7d4vVNnzF92F0ADsgIlPU2eegXZJ9iHtF1BMi7xdgo1lSyd0nsyI5Lvxhhlxx7WxZg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.fullscreen/3.0.2/Control.FullScreen.min.js" integrity="sha512-G3uVfdWq1gdYQ0tfaN8APmD3UBQCv0Am3csZtRdaNbCBzNgh57yu7MhgrXozjeflGsRapDpBVdrKCQahT99p0Q==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/leaflet.featuregroup.subgroup@1.0.2/dist/leaflet.featuregroup.subgroup.min.js"></script>
+
     <link href='common/butterup.min.css' rel='stylesheet' />
     <script src='common/L.switchBasemap.js'></script>
     <link href='common/L.switchBasemap.css' rel='stylesheet' />
@@ -87,8 +91,11 @@
                     <a href="#" class="sidebar-link  sidebar-link-small">Reed</a>
                 </li>                
                 <li class="sidebar-header">
-                    <i class="fa-sharp fa-solid fa-filter"></i>
-                    Filter
+                    <div class="d-flex justify-content-between">
+                        <span><i class="fa-solid fa-filter"></i> Filter</span>
+                        <span><a href="#" id="filter-show-all" class="active-links"><i class="fa-solid fa-circle"></i> show all</a></span>
+                        <span><a href="#" id="filter-hide-all" class="active-links"><i class="fa-regular fa-circle"></i> hide all</a></span>
+                    </div>
                 </li>
                 <li class="sidebar-item" id="sidebarfilter">
                 </li>
@@ -176,15 +183,15 @@
 
 <template id="tplsidebarinner">
     <li class="sidebar-item">
-        <a href="#" class="sidebar-link sidebar-link-small"><i class="fa-regular fa-circle" data-pmap-slug=""></i>&nbsp;<span class="sidebartext">Dungeon</span></a>
+        <a href="#" class="sidebar-link sidebar-link-small filterelem" data-pmap-slug=""><i class="fa-regular fa-circle filtericon"></i>&nbsp;<span class="sidebartext">Dungeon</span></a>
     </li>
 </template>
 
 <template id="tplsidebarouter">
     <li class="sidebar-item">
-        <a href="#" class="sidebar-link collapsed" data-bs-toggle="collapse" data-bs-target="ctslug" aria-expanded="false" aria-controls="ctslug">
+        <a href="#" class="sidebar-link collapsed filtergroup" data-pmap-slug="" data-bs-toggle="collapse" data-bs-target="ctslug" aria-expanded="false" aria-controls="ctslug">
             <span class="sidebartext">Dungeons</span>&nbsp;
-            <i class="fa-regular fa-circle" data-pmap-slug=""></i>
+            <i class="fa-regular fa-circle filtericon"></i>
         </a>
         <ul id="ctslug" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
         </ul>

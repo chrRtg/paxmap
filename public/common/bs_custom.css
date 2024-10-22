@@ -58,7 +58,7 @@ ul.sidebar-nav {
 
 .sidebar-header {
   color: #e9ecef;
-  font-size: .75rem;
+  font-size: .85rem;
   padding: 1.5rem 1.5rem .375rem;
 }
 
@@ -69,11 +69,21 @@ a.sidebar-link {
   display: block;
   font-size: 1rem;
   line-height: 1rem;
+  text-decoration: none;
+}
+
+a.sidebar-link:hover {
+  text-decoration: underline dotted #dd751e;
+}
+
+.active-links {
+  color:  #dd751e;
 }
 
 a.sidebar-link i {
   color: #999;
-  font-size: 12px;
+  font-size: 16px;
+  padding: 0px 5px;
 }
 
 a.sidebar-link.sidebar-link-small {
@@ -105,6 +115,28 @@ a.sidebar-link.sidebar-link-small {
   height: 36px;
   border-radius: 50%;
   margin-right: 8px;
+}
+
+.drag_marker {
+  background-color: rgb(255 255 255 50%); 
+  width: 3rem;
+  height: 3rem;
+  display: block;
+  left: -1.5rem;
+  top: -1.5rem;
+  position: relative;
+  border-radius: 3rem 3rem;
+  border: 1px solid #000000;
+  animation: pulse-animation 1s infinite;
+}
+
+@keyframes pulse-animation {
+  0% {
+    box-shadow: 0 0 0 0px rgba(255, 0, 0, 0.6);
+  }
+  100% {
+    box-shadow: 0 0 0 20px rgba(0, 0, 0, 0);
+  }
 }
 
 /*
