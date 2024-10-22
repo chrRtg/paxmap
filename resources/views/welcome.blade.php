@@ -31,6 +31,9 @@
     <link href='common/butterup.min.css' rel='stylesheet' />
     <script src='common/L.switchBasemap.js'></script>
     <link href='common/L.switchBasemap.css' rel='stylesheet' />
+    <script>
+            let loginmessage = '{!! Session::get('loginmessage') !!} ';
+    </script>
     <style>
         .bd-placeholder-img {
             font-size: 1.125rem;
@@ -68,6 +71,7 @@
                 </button>
                 <p>&nbsp;</p>
             </nav> <!-- Sidebar Navigation -->
+            <div id="sidebar-content">
             <ul class="sidebar-nav">
                 <li class="sidebar-header">
                     <i class="fa-sharp fa-solid fa-clock-rotate-left"></i>
@@ -89,6 +93,7 @@
                 <li class="sidebar-item" id="sidebarfilter">
                 </li>
             </ul>
+            </div>
         </div>
     </aside>
     <!-- Main Component -->
@@ -117,6 +122,7 @@
                     //-->
                 </ul>
                 <a class="nav-link active" href="#" id="loginLink"">Login</a>
+                <img src="https://cdn.discordapp.com/avatars/282246894787493889/016a09c75cc8d73a2b3d8e2ac6eef43b.png" alt="Avatar" id="avatar" class="avatar d-none">
                 <span id="navUsername" class="d-none"></span>
                 <a class="nav-link active d-none" href="#" id="logoutLink"">Logout</a>
             </div>
@@ -159,10 +165,8 @@
                             autocomplete="off" required>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <div class="checkbox">
-                        <label><input type="checkbox" name="rememberme" value="" unchecked>Remember me</label>
-                    </div>
+                <div class="modal-footer justify-content-between">
+                    <a href="/api/auth/discord" id="discord-login" class="btn" style="background-color: #5865F2"><i class="fa-brands fa-discord"></i> Login with Discord</a>
                     <button type="submit" id="submit-login" class="btn btn-primary">Login</button>
                 </div>
             </div>

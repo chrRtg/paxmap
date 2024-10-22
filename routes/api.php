@@ -1,9 +1,10 @@
 <?php
 
-use App\Http\Controllers\API\RegisterController;
-use App\Http\Controllers\API\PdlocationApiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\API\RegisterController;
+use App\Http\Controllers\SocialiteController;
+use App\Http\Controllers\API\PdlocationApiController;
 
 // Route::get('/user', function (Request $request) {
 //     return $request->user();
@@ -12,6 +13,11 @@ use Illuminate\Support\Facades\Route;
 Route::controller(RegisterController::class)->group(function () {
     Route::post('register', 'register');
     Route::post('login', 'login');
+});
+
+Route::controller(SocialiteController::class)->group(function(){
+    Route::get('/auth/discord', 'redirectToDiscord')->name('auth.discord');
+    Route::get('/auth/dicord/callback', [SocialiteController::class, 'handleProviderCallback']);
 });
 
 Route::get('pdlocations', [PdlocationApiController::class, 'index']);

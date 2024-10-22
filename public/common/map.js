@@ -85,6 +85,8 @@ fetchCategoriesAndLocations().then(([categories, locations]) => {
 
     BuildCategorySelection(mapobjectcategories);
 
+    LoginFromHTML();
+
     console.log('mapobjectcategories', mapobjectcategories);
     console.log('mapdata', mapdata);
 }).catch(error => {
@@ -214,7 +216,7 @@ function BuildCategorySelection(mapobjectcategories) {
     const tpl_sidebar_inner = document.querySelector("#tplsidebarinner")
 
     for (const [key, value] of Object.entries(mapobjectcategories)) {
-        console.log(`${key}: ${value.name}: ${value.slug}`);
+        // console.log(`${key}: ${value.name}: ${value.slug}`);
 
         let tplouter_clone = tpl_sidebar_outer.content.cloneNode(true);
         tplouter_clone.querySelector(".sidebartext").textContent = value.name;
@@ -229,7 +231,7 @@ function BuildCategorySelection(mapobjectcategories) {
             tplinner_clone.querySelector(".sidebartext").textContent = cvalue.name;
             tplinner_clone.querySelector('[data-pmap-slug=""]').setAttribute('data-pmap-slug', value.slug + '-' +  cvalue.slug);
             document.querySelector('#ctslug-' + value.slug).append(tplinner_clone);
-            console.log(`${ckey}: ${cvalue.name}: ${cvalue.slug}`);
+            //console.log(`${ckey}: ${cvalue.name}: ${cvalue.slug}`);
         }
     }
 
@@ -361,13 +363,31 @@ function LoginHandler(result) {
         butterup.toast({ message: 'Login Error: ' + result_obj.message, icon: true, type: 'warning' });
         return;
     }
+    logInUser(result_obj.data.name, result_obj.data.token, null);
+}
 
-    showUserLoggedIn(result_obj.data.name);
+function LoginFromHTML() {
+    var msg = null;
+    if(loginmessage) {
+        
+        try {
+            msg = JSON.parse(loginmessage);
+        } catch (e) {
+            return false;
+        }
+        logInUser(msg.name, msg.token, msg.avatar);
+    }
+}
 
-    Cookies.set('atok', result_obj.data.token);
-    Cookies.set('username', result_obj.data.name);
+function logInUser(name, token, avatar) {
+    showUserLoggedIn(name, avatar);
 
-    butterup.toast({ message: 'Willkommen ' + result_obj.data.name, icon: true, type: 'success', toastLife: 2500 });
+    Cookies.set('atok', token);
+    Cookies.set('username', name);
+    Cookies.set('useravatar', avatar);
+
+    butterup.toast({ message: 'Willkommen ' + name, icon: true, type: 'success', toastLife: 2500 });
+
 }
 
 /**
@@ -378,7 +398,9 @@ function showLogin() {
     const elem_loginlink = document.getElementById("loginLink");
     const elem_username = document.getElementById("navUsername");
     const elem_logoutlink = document.getElementById("logoutLink");
+    const elem_avatar = document.getElementById("avatar");
 
+    elem_avatar.classList.add("d-none");
     elem_loginlink.classList.remove("d-none");
     elem_username.classList.add("d-none");
     elem_username.innerText = '';
@@ -390,7 +412,7 @@ function showLogin() {
  * Shows instead the Logout Link and clears the Username
  * @param {*} username
  */
-function showUserLoggedIn(username) {
+function showUserLoggedIn(username, avatar) {
     const elem_loginlink = document.getElementById("loginLink");
     const elem_username = document.getElementById("navUsername");
     const elem_logoutlink = document.getElementById("logoutLink");
@@ -399,11 +421,17 @@ function showUserLoggedIn(username) {
     elem_username.classList.remove("d-none");
     elem_username.innerText = username + ' | ';
     elem_logoutlink.classList.remove("d-none");
+
+    if(avatar) {
+        const elem_avatar = document.getElementById("avatar");
+        elem_avatar.classList.remove("d-none");
+    }
 }
 
 function Logout() {
     Cookies.remove('atok');
     Cookies.remove('username');
+    Cookies.remove('avatar');
     showLogin();
 }
 

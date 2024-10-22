@@ -4,12 +4,20 @@
     "description": "The Baic Laravel Admin Panel - Laravel Admin Boilerplate",
     "keywords": ["framework", "laravel", "boilerplate", "admin panel"],
     "license": "MIT",
+    "repositories": [
+    {
+        "type": "vcs",
+        "url": "https://github.com/chrRtg/socialiteproviders-discord"
+    }
+    ],
     "require": {
         "php": "^8.2",
         "balajidharma/laravel-admin-core": "^2.0",
         "laravel/framework": "^11.0",
         "laravel/sanctum": "^4.0",
-        "laravel/tinker": "^2.9"
+        "laravel/socialite": "^5.16",
+        "laravel/tinker": "^2.9",
+        "socialiteproviders/discord": "dev-chr"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.7",
