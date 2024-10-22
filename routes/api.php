@@ -15,10 +15,11 @@ Route::controller(RegisterController::class)->group(function () {
     Route::post('login', 'login');
 });
 
-Route::controller(SocialiteController::class)->group(function(){
-    Route::get('/auth/discord', 'redirectToDiscord')->name('auth.discord');
+Route::group(['middleware' => ['web']], function () {
+    Route::get('/auth/discord', [SocialiteController::class, 'redirectToDiscord']);
     Route::get('/auth/dicord/callback', [SocialiteController::class, 'handleProviderCallback']);
 });
+
 
 Route::get('pdlocations', [PdlocationApiController::class, 'index']);
 Route::get('categories', [PdlocationApiController::class, 'categories']);

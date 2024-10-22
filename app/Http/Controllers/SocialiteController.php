@@ -23,7 +23,7 @@ class SocialiteController extends Controller
 
     public function handleProviderCallback(Request $request)
     {
-        $dcUser = Socialite::driver('discord')->statefull()->user();
+        $dcUser = Socialite::driver('discord')->user();
         if (!$dcUser->id || !$dcUser->name) {
             return $this->sendError('Unauthorised.', ['error' => 'Unauthorised']);
         }
@@ -40,6 +40,7 @@ class SocialiteController extends Controller
         $success['token'] = $user->createToken('MyApp')->plainTextToken;
         $success['name'] = $dcUser->name;
         $success['avatar'] = $dcUser->avatar;
+        $user->assignRole('guest');
 
         return redirect('/')->with('loginmessage', json_encode($success));
     }
