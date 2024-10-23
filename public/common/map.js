@@ -7,6 +7,10 @@ var prevmapname = '';
 butterup.options.maxToasts = 5; // default
 butterup.options.toastLife = 2500; // in ms
 
+
+var history = [];
+var category_lookuptable = [];
+
 // Check if user is logged in and set the navbar accordingly
 initLogin();
 
@@ -84,12 +88,13 @@ fetchCategoriesAndLocations().then(([categories, locations]) => {
     ActivateMap(currentmapname, prevmapname);
 
     BuildCategorySelection(mapobjectcategories);
-    AddFiltersToCategorySelection();
+    ActivateFilterEvents();
 
     LoginFromHTML();
 
     console.log('mapobjectcategories', mapobjectcategories);
     console.log('mapdata', mapdata);
+    console.log('category_lookuptable', category_lookuptable);
 }).catch(error => {
     console.error('Error fetching locations:', error);
 });
@@ -203,6 +208,7 @@ function CreateMapCategorystorage(categories) {
         // add category entry
         if (!mapobjectcategories[ct_slug]['categories'].hasOwnProperty(c_slug)) {
             mapobjectcategories[ct_slug]['categories'][c_slug] = { slug: c_slug, name: categories[key].cat_name };
+            category_lookuptable[c_slug] = {name: categories[key].cat_name, ct:  ct_slug};
             // add a map layer for this subcategory into each map
             basemaps.forEach((mapval) => {
                 mapname = reduceString(mapval.name);
@@ -227,13 +233,13 @@ function BuildCategorySelection(mapobjectcategories) {
         tplouter_clone.querySelector('[aria-controls="ctslug"]').setAttribute('aria-controls', 'ctslug-' + value.slug);
         tplouter_clone.querySelector('[data-bs-target="ctslug"]').setAttribute('data-bs-target', '#ctslug-' + value.slug);
         tplouter_clone.querySelector("#ctslug").setAttribute('id', 'ctslug-' + value.slug);
-        tplouter_clone.querySelector('[data-pmap-slug=""]').setAttribute('data-pmap-slug', value.slug);
+        tplouter_clone.querySelector('[data-pmap-slugt=""]').setAttribute('data-pmap-slugt', value.slug);
         document.querySelector("#sidebarfilter").append(tplouter_clone);
 
         for (const [ckey, cvalue] of Object.entries(mapobjectcategories[key]['categories'])) {
             let tplinner_clone = tpl_sidebar_inner.content.cloneNode(true);
             tplinner_clone.querySelector(".sidebartext").textContent = cvalue.name;
-            tplinner_clone.querySelector('[data-pmap-slug=""]').setAttribute('data-pmap-slug', value.slug + '-' + cvalue.slug);
+            setMultipleAttributesonElement(tplinner_clone.querySelector('[data-pmap-slug=""]'), { "data-pmap-slug": cvalue.slug, "data-pmap-slugt": value.slug });
             document.querySelector('#ctslug-' + value.slug).append(tplinner_clone);
             //console.log(`${ckey}: ${cvalue.name}: ${cvalue.slug}`);
         }
@@ -295,7 +301,8 @@ function ActivateMap(newmap, oldmap) {
     if (newmap) {
         for (let ct_slug in mapdata[newmap]['mapdatalayer']) {
             for (let c_slug in mapdata[newmap]['mapdatalayer'][ct_slug]) {
-                mapdata[newmap]['mapdatalayer'][ct_slug][c_slug].addTo(map);
+                // >>> activate last setting for map from user session
+                //mapdata[newmap]['mapdatalayer'][ct_slug][c_slug].addTo(map);
             }
         }
     }
@@ -304,42 +311,184 @@ function ActivateMap(newmap, oldmap) {
 // ################################################
 //
 // filter Handling
-function AddFiltersToCategorySelection() {
-    document.getElementById('filter-show-all').addEventListener('click', function () { filterShowAll(); });
-    document.getElementById('filter-hide-all').addEventListener('click', function () { filterHideAll(); });
+
+/**
+ * Initialize Filter by adding neccessary EventListener
+ */
+function ActivateFilterEvents() {
+    document.getElementById('filter-show-all').addEventListener('click', function () { onFilterShowAll(); });
+    document.getElementById('filter-hide-all').addEventListener('click', function () { onFilterHideAll(); });
 
     const filtergroup_elems = document.getElementsByClassName("filtergroup");
     for (let element of filtergroup_elems) {
-        element.addEventListener('click', filterToggleGroup);
+        element.addEventListener('click', onFilterGroupClick);
     };
 
     const filter_elems = document.getElementsByClassName("filterelem");
     for (let element of filter_elems) {
-        element.addEventListener('click', filterToggleOne);
+        element.addEventListener('click', onFilterElemClick);
     };
-}  
-
-function filterShowAll(evt) {
-    console.log('show all');
 }
 
-function filterHideAll(evt) {
-    console.log('hide all');
-}
-
-function filterToggleGroup(evt) {
-    if(evt.target.tagName === 'I') {
-        console.log('toggle group', evt.currentTarget.getAttribute('data-pmap-slug'));
+/**
+ *  Event Hander for Show-All Link or button
+ * 
+ * @param {*} evt 
+ */
+function onFilterShowAll(evt) {
+    for (let ct_slug in mapdata[currentmapname]['mapdatalayer']) {
+        activateFilterCategoryType(ct_slug);
     }
 }
 
-function filterToggleOne(evt) {
-    console.log('toggle one', evt.currentTarget.getAttribute('data-pmap-slug'));
-    // .getAttribute('data-pmap-slug')
+/**
+ * Event Hander for Hide-All Link or button
+ * 
+ * @param {*} evt 
+ */
+function onFilterHideAll(evt) {
+    for (let ct_slug in mapdata[currentmapname]['mapdatalayer']) {
+        deActivateFilterCategoryType(ct_slug);
+    }
 }
 
+/**
+ * Event Handler for Click on Category Group Icon
+ * @param {*} evt 
+ */
+function onFilterGroupClick(evt) {
+    if (evt.target.tagName === 'I') {
+        let ct_slug = evt.currentTarget.getAttribute('data-pmap-slugt');
+        if(evt.target.classList.contains("active")){
+            deActivateFilterCategoryType(ct_slug);
+        } else {
+            activateFilterCategoryType(ct_slug);
+        }
+    }
+}
 
-// l
+/**
+ * Event Handler on Category Click
+ * 
+ * @param {*} evt 
+ */
+function onFilterElemClick(evt) {
+    let ct_slug = evt.currentTarget.getAttribute('data-pmap-slugt');
+    let c_slug = evt.currentTarget.getAttribute('data-pmap-slug');
+    filterToggleCategory(ct_slug, c_slug, evt.currentTarget);
+}
+
+/**
+ * Show or hide a category layer on the current map#
+ * 
+ * @param {*} ct_slug 
+ * @param {*} c_slug 
+ */
+function filterToggleCategory(ct_slug, c_slug, icon) {
+    if (map.hasLayer(mapdata[currentmapname]['mapdatalayer'][ct_slug][c_slug])) {
+        deActivateFilterCategory(ct_slug, c_slug, icon);
+    } else {
+        activateFilterCategory(ct_slug, c_slug, icon);
+        addHistory(ct_slug, c_slug, category_lookuptable[c_slug].name);
+    }
+
+}
+
+/**
+ *  Show a category type and all child categories on the map
+ * set proper filter UI
+
+ * @param {*} ct_slug 
+ */
+function activateFilterCategoryType(ct_slug) {
+    // activate all elements inside
+    for (let c_slug in mapdata[currentmapname]['mapdatalayer'][ct_slug]) {
+        let elem = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-slug=' + CSS.escape(c_slug) + ']')
+        activateFilterCategory(ct_slug, c_slug, elem);
+    }
+    // activate category type
+    let elem_t = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-type="category"]');
+    if (elem_t) {
+        let icon = elem_t.querySelector('i');
+        icon.classList.remove("fa-regular");
+        icon.classList.remove("notactive");
+        icon.classList.add("fa-solid");
+        icon.classList.add("active");
+    }
+}
+
+/**
+ *  hide a category type and all child categories on the map
+ * set proper filter UI
+ * 
+ * @param {*} ct_slug 
+ */
+function deActivateFilterCategoryType(ct_slug) {
+    // activate all elements inside
+    for (let c_slug in mapdata[currentmapname]['mapdatalayer'][ct_slug]) {
+        let elem = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-slug=' + CSS.escape(c_slug) + ']')
+        deActivateFilterCategory(ct_slug, c_slug, elem);
+    }
+    // deactivate category type
+    let elem_t = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-type="category"]')
+    if (elem_t) {
+        let icon = elem_t.querySelector('i');
+        icon.classList.remove("fa-solid");
+        icon.classList.remove("active");
+        icon.classList.add("fa-regular");
+        icon.classList.add("notactive");
+    }
+}
+
+/**
+ * show a category on the map
+ * set proper filter UI
+ * 
+ * @param {*} ct_slug 
+ * @param {*} c_slug 
+ * @param {*} elem 
+ */
+function activateFilterCategory(ct_slug, c_slug, elem) {
+    map.addLayer(mapdata[currentmapname]['mapdatalayer'][ct_slug][c_slug]);
+    if (elem) {
+        let icon = elem.querySelector('i');
+        icon.classList.remove("fa-regular");
+        icon.classList.remove("notactive");
+        icon.classList.add("fa-solid");
+        icon.classList.add("active");
+    }
+}
+
+/**
+ * hide a category on the map
+ * set proper filter UI
+ * 
+ * @param {*} ct_slug 
+ * @param {*} c_slug 
+ * @param {*} elem 
+ */
+function deActivateFilterCategory(ct_slug, c_slug, elem) {
+    map.removeLayer(mapdata[currentmapname]['mapdatalayer'][ct_slug][c_slug]);
+    if (elem) {
+        let icon = elem.querySelector('i');
+        icon.classList.remove("fa-solid");
+        icon.classList.remove("active");
+        icon.classList.add("fa-regular");
+        icon.classList.add("notactive");
+    }
+}
+
+// ################################################
+//
+// HISTORY
+
+function addHistory(ct_slug, c_slug, name) {
+    console.log('add to history', ct_slug, c_slug, name);
+    // check if already in history, if yes pull to 1st position
+    // if not in history, put it on top and remove last element if length >= maxLength
+    // render History
+    console.log('History updated', history);
+}
 
 // ################################################
 //
@@ -502,3 +651,16 @@ function closeModalById(id) {
     var modal = bootstrap.Modal.getInstance(myModalEl)
     modal.hide();
 }
+
+/**
+ * A function to set multiple attributes.
+ * elmnt is the element.
+ * attributesToSet is/are the attribute(s).
+ * Example Call: setMultipleAttributes(elem, {disabled: '', style: 'color:white; background-color:blue;'});
+ */
+function setMultipleAttributesonElement(elem, elemAttributes) {
+    Object.keys(elemAttributes).forEach(attribute => {
+        elem.setAttribute(attribute, elemAttributes[attribute]);
+    });
+}
+

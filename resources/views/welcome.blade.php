@@ -183,15 +183,15 @@
 
 <template id="tplsidebarinner">
     <li class="sidebar-item">
-        <a href="#" class="sidebar-link sidebar-link-small filterelem" data-pmap-slug=""><i class="fa-regular fa-circle filtericon"></i>&nbsp;<span class="sidebartext">Dungeon</span></a>
+        <a href="#" class="sidebar-link sidebar-link-small filterelem" data-pmap-slugt="" data-pmap-slug="" data-pmap-type="item"><i class="fa-regular fa-circle filtericon notactive"></i>&nbsp;<span class="sidebartext">Dungeon</span></a>
     </li>
 </template>
 
 <template id="tplsidebarouter">
     <li class="sidebar-item">
-        <a href="#" class="sidebar-link collapsed filtergroup" data-pmap-slug="" data-bs-toggle="collapse" data-bs-target="ctslug" aria-expanded="false" aria-controls="ctslug">
+        <a href="#" class="sidebar-link collapsed filtergroup" data-pmap-slugt="" data-pmap-type="category" data-bs-toggle="collapse" data-bs-target="ctslug" aria-expanded="false" aria-controls="ctslug">
             <span class="sidebartext">Dungeons</span>&nbsp;
-            <i class="fa-regular fa-circle filtericon"></i>
+            <i class="fa-regular fa-circle filtericon notactive"></i>
         </a>
         <ul id="ctslug" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
         </ul>

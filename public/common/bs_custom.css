@@ -81,14 +81,24 @@ a.sidebar-link:hover {
 }
 
 a.sidebar-link i {
-  color: #999;
   font-size: 16px;
   padding: 0px 5px;
+}
+
+a.sidebar-link i.notactive {
+  color: #dd741e7c;
+}
+a.sidebar-link i.active,
+a.non-collapsing i.active {
+  color: #dd751e;
 }
 
 a.sidebar-link.sidebar-link-small {
   font-size: 0.9rem;
   padding: .225rem .225rem .225rem 2rem ;
+}
+a.sidebar-link.sidebar-link-small i {
+  font-size: 0.7rem;
 }
 
 .sidebar-link[data-bs-toggle="collapse"]::after {
