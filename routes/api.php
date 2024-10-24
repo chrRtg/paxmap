@@ -17,7 +17,7 @@ Route::controller(RegisterController::class)->group(function () {
 
 Route::group(['middleware' => ['web']], function () {
     Route::get('/auth/discord', [SocialiteController::class, 'redirectToDiscord']);
-    Route::get('/auth/dicord/callback', [SocialiteController::class, 'handleProviderCallback']);
+    Route::get('/auth/discord/callback', [SocialiteController::class, 'handleProviderCallback']);
 });
 
 
