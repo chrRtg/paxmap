@@ -12,7 +12,7 @@
     <!-- Bootstrap core CSS -->
     <link href="/common/bootstrap.min.css" rel="stylesheet">
     <script src="/common/bootstrap.bundle.min.js"></script>
-    
+
 
     <script src="https://kit.fontawesome.com/ae360af17e.js" crossorigin="anonymous"></script>
 
@@ -20,23 +20,36 @@
     <link href="/common/bs_custom.css" rel="stylesheet">
 
     <!-- Leaflet itself -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
+        integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"
+        integrity="sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
     <!-- Make sure you put this AFTER Leaflet's CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.coordinates@0.1.5/dist/Leaflet.Coordinates-0.1.5.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/leaflet.coordinates@0.1.5/dist/Leaflet.Coordinates-0.1.5.min.js" integrity="sha256-Jaj2z55V+5gSK7xYQC11oBfo4rM3SZcGKbTl9AItl9A=" crossorigin="anonymous"></script>
-    
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.fullscreen/3.0.2/Control.FullScreen.min.css" integrity="sha512-icRYRbqvwyLFADCizHy+7d4vVNnzF92F0ADsgIlPU2eegXZJ9iHtF1BMi7xdgo1lSyd0nsyI5Lvxhhlxx7WxZg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.fullscreen/3.0.2/Control.FullScreen.min.js" integrity="sha512-G3uVfdWq1gdYQ0tfaN8APmD3UBQCv0Am3csZtRdaNbCBzNgh57yu7MhgrXozjeflGsRapDpBVdrKCQahT99p0Q==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    
-    <script src="https://cdn.jsdelivr.net/npm/leaflet.featuregroup.subgroup@1.0.2/dist/leaflet.featuregroup.subgroup.min.js"></script>
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/leaflet.coordinates@0.1.5/dist/Leaflet.Coordinates-0.1.5.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/leaflet.coordinates@0.1.5/dist/Leaflet.Coordinates-0.1.5.min.js"
+        integrity="sha256-Jaj2z55V+5gSK7xYQC11oBfo4rM3SZcGKbTl9AItl9A=" crossorigin="anonymous"></script>
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.fullscreen/3.0.2/Control.FullScreen.min.css"
+        integrity="sha512-icRYRbqvwyLFADCizHy+7d4vVNnzF92F0ADsgIlPU2eegXZJ9iHtF1BMi7xdgo1lSyd0nsyI5Lvxhhlxx7WxZg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.fullscreen/3.0.2/Control.FullScreen.min.js"
+        integrity="sha512-G3uVfdWq1gdYQ0tfaN8APmD3UBQCv0Am3csZtRdaNbCBzNgh57yu7MhgrXozjeflGsRapDpBVdrKCQahT99p0Q=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/leaflet.featuregroup.subgroup@1.0.2/dist/leaflet.featuregroup.subgroup.min.js">
+    </script>
 
     <link href='common/butterup.min.css' rel='stylesheet' />
     <script src='common/L.switchBasemap.js'></script>
     <link href='common/L.switchBasemap.css' rel='stylesheet' />
     <script>
-            let loginmessage = '{!! Session::get('loginmessage') !!} ';
+        let loginmessage = '{!! Session::get('loginmessage') !!} ';
     </script>
     <style>
         .bd-placeholder-img {
@@ -69,37 +82,33 @@
     <!-- Sidebar -->
     <aside id="sidebar">
         <div class="h-100">
-            <nav class="navbar navbar-expand px-3 bg-secondary">
+            <nav class="navbar navbar-expand px-3 bg-secondary sticky-top">
                 <button class="btn  btn-sm" type="button" data-bs-theme="dark">
                     <i class="fa-solid fa-hammer pe-2"></i>
                 </button>
                 <p>&nbsp;</p>
             </nav> <!-- Sidebar Navigation -->
             <div id="sidebar-content">
-            <ul class="sidebar-nav">
-                <li class="sidebar-header">
-                    <i class="fa-sharp fa-solid fa-clock-rotate-left"></i>
-                    History
-                </li>
-                <li class="sidebar-item">
-                    <a href="#" class="sidebar-link  sidebar-link-small">Starcase</a>
-                </li>                
-                <li class="sidebar-item">
-                    <a href="#" class="sidebar-link  sidebar-link-small">Pure Iron</a>
-                </li>                
-                <li class="sidebar-item">
-                    <a href="#" class="sidebar-link  sidebar-link-small">Reed</a>
-                </li>                
-                <li class="sidebar-header">
-                    <div class="d-flex justify-content-between">
-                        <span><i class="fa-solid fa-filter"></i> Filter</span>
-                        <span><a href="#" id="filter-show-all" class="active-links"><i class="fa-solid fa-circle"></i> show all</a></span>
-                        <span><a href="#" id="filter-hide-all" class="active-links"><i class="fa-regular fa-circle"></i> hide all</a></span>
-                    </div>
-                </li>
-                <li class="sidebar-item" id="sidebarfilter">
-                </li>
-            </ul>
+                <ul class="sidebar-nav" id="sidebarhistory">
+                    <li class="sidebar-header">
+                        <i class="fa-sharp fa-solid fa-clock-rotate-left"></i>
+                        History
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="#" class="sidebar-link  sidebar-link-small">---</a>
+                    </li>
+                </ul>
+                <ul class="sidebar-nav" id="sidebarfilter">
+                    <li class="sidebar-header">
+                        <div class="d-flex justify-content-between">
+                            <span><i class="fa-solid fa-filter"></i> Filter</span>
+                            <span><a href="#" id="filter-show-all" class="active-links"><i
+                                        class="fa-solid fa-circle"></i> show all</a></span>
+                            <span><a href="#" id="filter-hide-all" class="active-links"><i
+                                        class="fa-regular fa-circle"></i> hide all</a></span>
+                        </div>
+                    </li>
+                </ul>
             </div>
         </div>
     </aside>
@@ -129,7 +138,8 @@
                     //-->
                 </ul>
                 <a class="nav-link active" href="#" id="loginLink"">Login</a>
-                <img src="https://cdn.discordapp.com/avatars/282246894787493889/016a09c75cc8d73a2b3d8e2ac6eef43b.png" alt="Avatar" id="avatar" class="avatar d-none">
+                <img src="https://cdn.discordapp.com/avatars/282246894787493889/016a09c75cc8d73a2b3d8e2ac6eef43b.png"
+                    alt="Avatar" id="avatar" class="avatar d-none">
                 <span id="navUsername" class="d-none"></span>
                 <a class="nav-link active d-none" href="#" id="logoutLink"">Logout</a>
             </div>
@@ -173,7 +183,8 @@
                     </div>
                 </div>
                 <div class="modal-footer justify-content-between">
-                    <a href="/api/auth/discord" id="discord-login" class="btn" style="background-color: #5865F2"><i class="fa-brands fa-discord"></i> Login with Discord</a>
+                    <a href="/api/auth/discord" id="discord-login" class="btn"
+                        style="background-color: #5865F2"><i class="fa-brands fa-discord"></i> Login with Discord</a>
                     <button type="submit" id="submit-login" class="btn btn-primary">Login</button>
                 </div>
             </div>
@@ -181,21 +192,42 @@
     </div>
 </div>
 
-<template id="tplsidebarinner">
-    <li class="sidebar-item">
-        <a href="#" class="sidebar-link sidebar-link-small filterelem" data-pmap-slugt="" data-pmap-slug="" data-pmap-type="item"><i class="fa-regular fa-circle filtericon notactive"></i>&nbsp;<span class="sidebartext">Dungeon</span></a>
+<template id="tplhistoryheader">
+    <li class="sidebar-header">
+        <i class="fa-sharp fa-solid fa-clock-rotate-left"></i>
+        History
     </li>
 </template>
 
+<template id="tplhistory">
+    <li class="sidebar-item">
+        <div class="d-flex justify-content-start">
+            <a href="#" class="sidebar-link sidebar-link-small" data-pmap-slugt="" data-pmap-slug="" onClick="onFilterElemClick(event); return false;">Starcase</a>
+            <a href="#" class="history-action active-links d-none" data-pmap-slugt="" data-pmap-slug="" onClick="onCreateMarker(event); return false;">
+                <i class="fa-regular fa-plus filtericon"></i> new</a>
+        </div>
+    </li>
+</template>
+
+<template id="tplsidebarinner">
+    <li class="sidebar-item">
+        <a href="#" class="sidebar-link sidebar-link-small filterelem" data-pmap-slugt="" data-pmap-slug=""
+            data-pmap-type="item"><i class="fa-regular fa-circle filtericon notactive"></i>&nbsp;<span
+                class="sidebartext">Dungeon</span></a>
+    </li>
+</template>
+
+
 <template id="tplsidebarouter">
     <li class="sidebar-item">
-        <a href="#" class="sidebar-link collapsed filtergroup" data-pmap-slugt="" data-pmap-type="category" data-bs-toggle="collapse" data-bs-target="ctslug" aria-expanded="false" aria-controls="ctslug">
+        <a href="#" class="sidebar-link collapsed filtergroup" data-pmap-slugt="" data-pmap-type="category"
+            data-bs-toggle="collapse" data-bs-target="ctslug" aria-expanded="false" aria-controls="ctslug">
             <span class="sidebartext">Dungeons</span>&nbsp;
             <i class="fa-regular fa-circle filtericon notactive"></i>
         </a>
         <ul id="ctslug" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
         </ul>
-    </li>    
+    </li>
 </template>
 
 <script>

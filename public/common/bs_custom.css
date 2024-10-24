@@ -43,7 +43,7 @@
   overflow: scroll;
 }
 
-ul.sidebar-nav {
+#sidebar-content {
   max-height: 0;
 }
 
@@ -74,6 +74,14 @@ a.sidebar-link {
 
 a.sidebar-link:hover {
   text-decoration: underline dotted #dd751e;
+}
+
+a.history-action {
+  padding: 0rem 0.2rem;
+  color: #dd741e7c;
+}
+a.history-action:hover {
+  color: #dd741eff;
 }
 
 .active-links {

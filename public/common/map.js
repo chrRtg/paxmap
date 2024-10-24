@@ -2,14 +2,15 @@
 // array with basemaps is in the format understood by L.basemapsSwitcher
 var currentmapname = 'ancien';
 var prevmapname = '';
+let user_is_loggedin = false;
 
 // Butterup Toast Settings
 butterup.options.maxToasts = 5; // default
 butterup.options.toastLife = 2500; // in ms
 
-
-var history = [];
-var category_lookuptable = [];
+let history = new Array();
+let category_lookuptable = [];
+const MAX_HISTORY_LEN = 5;
 
 // Check if user is logged in and set the navbar accordingly
 initLogin();
@@ -79,6 +80,9 @@ async function fetchCategoriesAndLocations() {
 
 // resolves the promise from the multiple fetch(), categories and locatoins were fetched and ready for further processing
 fetchCategoriesAndLocations().then(([categories, locations]) => {
+
+    LoginFromHTML();
+
     // parse categories into data structure
     var mapobjectcategories = CreateMapCategorystorage(categories);
 
@@ -90,11 +94,10 @@ fetchCategoriesAndLocations().then(([categories, locations]) => {
     BuildCategorySelection(mapobjectcategories);
     ActivateFilterEvents();
 
-    LoginFromHTML();
-
     console.log('mapobjectcategories', mapobjectcategories);
     console.log('mapdata', mapdata);
     console.log('category_lookuptable', category_lookuptable);
+    console.log('logged in (init)? ', user_is_loggedin);
 }).catch(error => {
     console.error('Error fetching locations:', error);
 });
@@ -179,6 +182,25 @@ function onEventMarkerDragged(e) {
         .catch((error) => console.error(error));
 }
 
+function onCreateMarker(evt) {
+    let ct_slug = evt.currentTarget.getAttribute('data-pmap-slugt');
+    let c_slug = evt.currentTarget.getAttribute('data-pmap-slug');
+    let name = category_lookuptable[c_slug].name;
+    let id = category_lookuptable[c_slug].id;
+    
+    let msg = `### you are about to set ${name} with id ${id} as a new marker: ${ct_slug} -> ${c_slug}`;
+    console.log(msg);
+    butterup.toast({
+        title: '🎉 Hooray!',
+        message: msg,
+        icon: true,
+        type: 'info',
+        location: 'bottom-center'
+    });
+
+}
+
+
 /**
  * Creates a structured object from API categories.
  * @param {Array} categories - The API categories.
@@ -197,7 +219,7 @@ function CreateMapCategorystorage(categories) {
 
         // category type in object? Otherwise add him
         if (!mapobjectcategories.hasOwnProperty(ct_slug)) {
-            mapobjectcategories[ct_slug] = { slug: ct_slug, name: categories[key].cattype_name };
+            mapobjectcategories[ct_slug] = { tid: categories[key].cattype_id, slug: ct_slug, name: categories[key].cattype_name };
             mapobjectcategories[ct_slug]['categories'] = new Object();
             // add a map layer for this category into each map
             basemaps.forEach((mapval) => {
@@ -207,8 +229,8 @@ function CreateMapCategorystorage(categories) {
         }
         // add category entry
         if (!mapobjectcategories[ct_slug]['categories'].hasOwnProperty(c_slug)) {
-            mapobjectcategories[ct_slug]['categories'][c_slug] = { slug: c_slug, name: categories[key].cat_name };
-            category_lookuptable[c_slug] = {name: categories[key].cat_name, ct:  ct_slug};
+            mapobjectcategories[ct_slug]['categories'][c_slug] = { tid: categories[key].cattype_id, id: categories[key].cat_id, slug: c_slug, name: categories[key].cat_name };
+            category_lookuptable[c_slug] = { id: categories[key].cat_id, name: categories[key].cat_name, ct: ct_slug };
             // add a map layer for this subcategory into each map
             basemaps.forEach((mapval) => {
                 mapname = reduceString(mapval.name);
@@ -359,7 +381,7 @@ function onFilterHideAll(evt) {
 function onFilterGroupClick(evt) {
     if (evt.target.tagName === 'I') {
         let ct_slug = evt.currentTarget.getAttribute('data-pmap-slugt');
-        if(evt.target.classList.contains("active")){
+        if (evt.target.classList.contains("active")) {
             deActivateFilterCategoryType(ct_slug);
         } else {
             activateFilterCategoryType(ct_slug);
@@ -375,8 +397,9 @@ function onFilterGroupClick(evt) {
 function onFilterElemClick(evt) {
     let ct_slug = evt.currentTarget.getAttribute('data-pmap-slugt');
     let c_slug = evt.currentTarget.getAttribute('data-pmap-slug');
-    filterToggleCategory(ct_slug, c_slug, evt.currentTarget);
+    filterToggleCategory(ct_slug, c_slug);
 }
+
 
 /**
  * Show or hide a category layer on the current map#
@@ -384,11 +407,11 @@ function onFilterElemClick(evt) {
  * @param {*} ct_slug 
  * @param {*} c_slug 
  */
-function filterToggleCategory(ct_slug, c_slug, icon) {
+function filterToggleCategory(ct_slug, c_slug) {
     if (map.hasLayer(mapdata[currentmapname]['mapdatalayer'][ct_slug][c_slug])) {
-        deActivateFilterCategory(ct_slug, c_slug, icon);
+        deActivateFilterCategory(ct_slug, c_slug);
     } else {
-        activateFilterCategory(ct_slug, c_slug, icon);
+        activateFilterCategory(ct_slug, c_slug);
         addHistory(ct_slug, c_slug, category_lookuptable[c_slug].name);
     }
 
@@ -403,11 +426,11 @@ function filterToggleCategory(ct_slug, c_slug, icon) {
 function activateFilterCategoryType(ct_slug) {
     // activate all elements inside
     for (let c_slug in mapdata[currentmapname]['mapdatalayer'][ct_slug]) {
-        let elem = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-slug=' + CSS.escape(c_slug) + ']')
-        activateFilterCategory(ct_slug, c_slug, elem);
+        let elem = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-slug=' + CSS.escape(c_slug) + '][data-pmap-type="item"]')
+        activateFilterCategory(ct_slug, c_slug);
     }
     // activate category type
-    let elem_t = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-type="category"]');
+    let elem_t = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-type="category"][data-pmap-type="category"]');
     if (elem_t) {
         let icon = elem_t.querySelector('i');
         icon.classList.remove("fa-regular");
@@ -426,7 +449,7 @@ function activateFilterCategoryType(ct_slug) {
 function deActivateFilterCategoryType(ct_slug) {
     // activate all elements inside
     for (let c_slug in mapdata[currentmapname]['mapdatalayer'][ct_slug]) {
-        let elem = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-slug=' + CSS.escape(c_slug) + ']')
+        let elem = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-slug=' + CSS.escape(c_slug) + '][data-pmap-type="item"]')
         deActivateFilterCategory(ct_slug, c_slug, elem);
     }
     // deactivate category type
@@ -446,16 +469,21 @@ function deActivateFilterCategoryType(ct_slug) {
  * 
  * @param {*} ct_slug 
  * @param {*} c_slug 
- * @param {*} elem 
  */
-function activateFilterCategory(ct_slug, c_slug, elem) {
+function activateFilterCategory(ct_slug, c_slug) {
     map.addLayer(mapdata[currentmapname]['mapdatalayer'][ct_slug][c_slug]);
+
+    // if no icon the event does not come from the filter. Therefore fetch the filter to properly set visual state
+    let elem = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-slug=' + CSS.escape(c_slug) + '][data-pmap-type="item"]')
+
     if (elem) {
         let icon = elem.querySelector('i');
-        icon.classList.remove("fa-regular");
-        icon.classList.remove("notactive");
-        icon.classList.add("fa-solid");
-        icon.classList.add("active");
+        if (icon) {
+            icon.classList.remove("fa-regular");
+            icon.classList.remove("notactive");
+            icon.classList.add("fa-solid");
+            icon.classList.add("active");
+        }
     }
 }
 
@@ -465,16 +493,21 @@ function activateFilterCategory(ct_slug, c_slug, elem) {
  * 
  * @param {*} ct_slug 
  * @param {*} c_slug 
- * @param {*} elem 
  */
-function deActivateFilterCategory(ct_slug, c_slug, elem) {
+function deActivateFilterCategory(ct_slug, c_slug) {
     map.removeLayer(mapdata[currentmapname]['mapdatalayer'][ct_slug][c_slug]);
+
+    // if no icon the event does not come from the filter. Therefore fetch the filter to properly set visual state
+    let elem = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-slug=' + CSS.escape(c_slug) + '][data-pmap-type="item"]')
+
     if (elem) {
         let icon = elem.querySelector('i');
-        icon.classList.remove("fa-solid");
-        icon.classList.remove("active");
-        icon.classList.add("fa-regular");
-        icon.classList.add("notactive");
+        if (icon) {
+            icon.classList.remove("fa-solid");
+            icon.classList.remove("active");
+            icon.classList.add("fa-regular");
+            icon.classList.add("notactive");
+        }
     }
 }
 
@@ -482,12 +515,80 @@ function deActivateFilterCategory(ct_slug, c_slug, elem) {
 //
 // HISTORY
 
+/**
+ * Add element to the history on the topmost position.
+ * Takes care the history never excced MAX_HISTORY_LEN elements
+ * Renders the history
+ * 
+ * @param {*} ct_slug 
+ * @param {*} c_slug 
+ * @param {*} name 
+ */
 function addHistory(ct_slug, c_slug, name) {
-    console.log('add to history', ct_slug, c_slug, name);
-    // check if already in history, if yes pull to 1st position
-    // if not in history, put it on top and remove last element if length >= maxLength
-    // render History
-    console.log('History updated', history);
+    // check if already in history, if remove it from array
+    let pos = findElemInHistory(history, ct_slug, c_slug);
+    if (pos !== false) {
+        history.splice(pos, 1);
+    }
+
+    // add element to topmost position
+    let data_push = { ct_slug: ct_slug, c_slug: c_slug, name: name };
+    history.unshift(data_push);
+
+    // limit length of history
+    history = history.slice(0, MAX_HISTORY_LEN);
+
+    renderHistory();
+}
+
+/**
+ * render the history from the history array into the sidebar
+ */
+function renderHistory() {
+    const history_dom = document.querySelector("#sidebarhistory");
+    const tpl_historyhead = document.querySelector("#tplhistoryheader")
+    const tpl_history = document.querySelector("#tplhistory")
+
+    // remove  all history items
+    while (history_dom.firstChild) {
+        history_dom.removeChild(history_dom.firstChild);
+    }
+    // add history header
+    history_dom.append(tpl_historyhead.content.cloneNode(true));
+
+    // add history elem
+    for (const hitem of history) {
+        let tpl_history_clone = tpl_history.content.cloneNode(true);
+        tpl_history_clone.querySelector(".sidebar-link").textContent = hitem.name;
+        tpl_history_clone.querySelector('[data-pmap-slugt=""]').setAttribute('data-pmap-slugt', hitem.ct_slug);
+        tpl_history_clone.querySelector('[data-pmap-slug=""]').setAttribute('data-pmap-slug', hitem.c_slug);
+        if(user_is_loggedin) {
+            let action_link = tpl_history_clone.querySelector(".history-action");
+            action_link.classList.remove("d-none");
+            action_link.setAttribute('data-pmap-slugt', hitem.ct_slug);
+            action_link.setAttribute('data-pmap-slug', hitem.c_slug);
+        }
+
+        history_dom.append(tpl_history_clone);
+    }
+}
+
+/**
+ * Find an element in the history
+ * 
+ * @param {*} arr 
+ * @param {*} ct_slug 
+ * @param {*} c_slug 
+ * @returns index number or false 
+ */
+function findElemInHistory(arr, ct_slug, c_slug) {
+    for (let i = 0; i < arr.length; i++) {
+        // console.log(arr[i]['ct_slug'], ct_slug, arr[i]['c_slug'], c_slug);
+        if (arr[i]['ct_slug'] == ct_slug && arr[i]['c_slug'] == c_slug) {
+            return (i);
+        }
+    }
+    return false;
 }
 
 // ################################################
@@ -514,7 +615,6 @@ function onEventSubmitLoginForm(e) {
             icon: true,
             type: 'warning',
         });
-        console.log('### fetch login x1');
         return;
     }
 
@@ -595,6 +695,10 @@ function showLogin() {
     elem_username.classList.add("d-none");
     elem_username.innerText = '';
     elem_logoutlink.classList.add("d-none");
+
+    // set user to logged out
+    user_is_loggedin = false;
+    renderHistory();
 }
 
 /**
@@ -616,12 +720,17 @@ function showUserLoggedIn(username, avatar) {
         const elem_avatar = document.getElementById("avatar");
         elem_avatar.classList.remove("d-none");
     }
+
+    // set user to loggedIn    
+    user_is_loggedin = true;
+    renderHistory();
 }
 
 function Logout() {
     Cookies.remove('atok');
     Cookies.remove('username');
     Cookies.remove('avatar');
+    renderHistory();
     showLogin();
 }
 
