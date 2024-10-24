@@ -81,7 +81,7 @@
 <div class="wrapper">
     <!-- Sidebar -->
     <aside id="sidebar">
-        <div class="h-100">
+        <div class="h-100" id="sidebardiv">
             <nav class="navbar navbar-expand px-3 bg-secondary sticky-top">
                 <button class="btn  btn-sm" type="button" data-bs-theme="dark">
                     <i class="fa-solid fa-hammer pe-2"></i>
