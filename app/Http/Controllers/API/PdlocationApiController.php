@@ -42,6 +42,7 @@ class PdlocationApiController extends BaseController
             "pdlocations.lon",
             "pdlocations.lat",
             "pdlocations.user_id",
+            "pdlocations.description",
             "categories.id as cat_id",
             "categories.slug as cat_slug",
             "categories.category_type_id as cattype_id",

@@ -27,6 +27,7 @@ class PdlocationUpdateRequest extends FormRequest
             'lat' => 'required',
             'user_id' => 'nullable', // It will overwritten by the below method
             'category_id' => 'nullable', // It will overwritten by the below method
+            'description' => 'nullable',
         ];
     }
 

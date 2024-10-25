@@ -18,6 +18,7 @@ class Pdlocation extends Model
         'lat',
         'user_id',
         'category_id',
+        'description',
     ];
 
     /**

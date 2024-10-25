@@ -51,6 +51,14 @@
                 </select>
             </div>
 
+            <div class="py-2">
+                <x-admin.form.label for="description"
+                    class="{{ $errors->has('description') ? 'text-red-400' : '' }}">{{ __('description') }}</x-admin.form.label>
+
+                <x-admin.form.input id="description" class="{{ $errors->has('description') ? 'border-red-400' : '' }}"
+                    type="text" name="description" value="{{ old('description') }}" />
+            </div>
+
             <!-- see permissions in role -->
 
 
