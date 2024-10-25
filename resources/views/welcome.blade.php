@@ -83,10 +83,16 @@
     <aside id="sidebar">
         <div class="h-100" id="sidebardiv">
             <nav class="navbar navbar-expand px-3 bg-secondary sticky-top">
-                <button class="btn  btn-sm" type="button" data-bs-theme="dark">
+                <button class="btn btn-sm" type="button" data-bs-theme="dark">
                     <i class="fa-solid fa-hammer pe-2"></i>
                 </button>
                 <p>&nbsp;</p>
+                <div class="ml-auto">
+                    <button class="btn btn-info btn-sm" type="button" data-bs-theme="dark" data-bs-toggle="modal"
+                        data-bs-target="#helpModal">
+                        <i class="fa-solid fa-circle-info"></i> Help</button>
+
+                </div>
             </nav> <!-- Sidebar Navigation -->
             <div id="sidebar-content">
                 <ul class="sidebar-nav" id="sidebarhistory">
@@ -95,9 +101,26 @@
                         History
                     </li>
                     <li class="sidebar-item">
-                        <a href="#" class="sidebar-link  sidebar-link-small">---</a>
+                        <a href="#" class="sidebar-link sidebar-link-small">---</a>
                     </li>
                 </ul>
+                <div id="addmarkerpane" class="addmarkerpane collapse">
+                    <div class="panehead"><i class="fa-solid fa-location-dot"></i> <span class="mytext">add new
+                            Bluebalibaf</span></div>
+                    <div class="">
+                        <form action="">
+                            <textarea id="inputdescription" name="description" rows="2" placeholder="Optional description"></textarea>
+                        </form>
+                    </div>
+                    <div class="panebottom d-flex justify-content-between">
+                        <a href="#" class="active-links addmarkerpaneclose"><i class="fa-solid fa-xmark"></i>
+                            cancel</a>
+                        <a href="#" class="active-links addmarkerpanesave"><i class="fa-solid fa-plus"></i> save
+                            marker</a>
+                    </div>
+                    <div class="panehelp">Click into the map, drag marker to his position, then click 'save marker'
+                    </div>
+                </div>
                 <ul class="sidebar-nav" id="sidebarfilter">
                     <li class="sidebar-header">
                         <div class="d-flex justify-content-between">
@@ -192,6 +215,27 @@
     </div>
 </div>
 
+<!-- Modal -->
+<div class="modal fade" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">PaxmaP Help</h5>
+                <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal" aria-label="Close">X</button>
+            </div>
+            <div class="modal-body bg-light text-dark">
+                <h1>Map</h1>
+                <p>Mouse to move map, Mousewheel to zoom-in and -out. Left side Fullscren-Switch, at the left bottom the map-switch.</p>
+                <h1>Filter / History</h1>
+                <p>Orange circles to toggle visibility of items. Last enabled item is added to the history. Click element in History to show it on map.</p>
+                <h1>Add / Edit Marker</h1>
+                <p>Add and Edit is available only if you're logged in. Then you may add markers by click the "+new" link right to a history item, to add a new location of this item.</p>
+                <p>Doubleclick on item acitvates drag mode for repositioning. After releasing the mouse button, new location is stored.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
 <template id="tplhistoryheader">
     <li class="sidebar-header">
         <i class="fa-sharp fa-solid fa-clock-rotate-left"></i>
@@ -202,8 +246,10 @@
 <template id="tplhistory">
     <li class="sidebar-item">
         <div class="d-flex justify-content-start">
-            <a href="#" class="sidebar-link sidebar-link-small" data-pmap-slugt="" data-pmap-slug="" onClick="onFilterElemClick(event); return false;">Starcase</a>
-            <a href="#" class="history-action active-links d-none" data-pmap-slugt="" data-pmap-slug="" onClick="onCreateMarker(event); return false;">
+            <a href="#" class="sidebar-link sidebar-link-small" data-pmap-slugt="" data-pmap-slug=""
+                onClick="onFilterElemClick(event); return false;">Starcase</a>
+            <a href="#" class="history-action active-links d-none" data-pmap-slugt="" data-pmap-slug=""
+                onClick="onCreateMarker(event); return false;">
                 <i class="fa-regular fa-plus filtericon"></i> new</a>
         </div>
     </li>

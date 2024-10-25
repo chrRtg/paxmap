@@ -176,6 +176,56 @@ a.sidebar-link.sidebar-link-small i {
 }
 
 /*
+ * Add Marker
+ */
+.addmarkerpane {
+  border:  1px solid #dd751e;
+  background-color: #333333;
+  margin: 5px;
+}
+
+.panehead {
+  font-size: 0.9rem;
+  font-weight: bold;
+  background-color: #231407;
+  padding: 0.3rem 0.3rem;
+}
+
+.panehelp {
+  font-size: 0.7rem;
+  padding: 0.3rem 0.3rem;
+}
+
+.panebottom {
+  font-size: 0.9rem;
+  background-color: #231407;
+  padding: 0.3rem 0.3rem;
+}
+
+.addmarkerpane textarea {
+  width: 100%;  
+  padding: 0.3rem 0.3rem;
+  background-color: #391e07;
+  color: #ffffff;
+  border: none;
+}
+
+::placeholder {
+  color: #CCCCCC;
+  font-style: italic;
+}
+
+
+.modal-body h1 {
+  font-size: 1.4rem;
+  font-weight: bold;
+}
+
+.modal-body h2 {
+  font-size: 1.3rem;
+}
+
+/*
  * Map
  */
 .leaflet-tooltip.my-labels {

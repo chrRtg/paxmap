@@ -2,7 +2,12 @@
 // array with basemaps is in the format understood by L.basemapsSwitcher
 var currentmapname = 'ancien';
 var prevmapname = '';
+
 let user_is_loggedin = false;
+
+let collapse_addmarkerpane = null;
+let obj_newmarker = null // object which helds information about a marker to be set
+let arr_newmarkerlist = []; // array with all markers added in this session
 
 // Butterup Toast Settings
 butterup.options.maxToasts = 5; // default
@@ -13,7 +18,7 @@ let category_lookuptable = [];
 const MAX_HISTORY_LEN = 5;
 
 // Check if user is logged in and set the navbar accordingly
-initLogin();
+init();
 
 const basemaps = [
     {
@@ -187,6 +192,14 @@ function onCreateMarker(evt) {
     let c_slug = evt.currentTarget.getAttribute('data-pmap-slug');
     let name = category_lookuptable[c_slug].name;
     let id = category_lookuptable[c_slug].id;
+
+console.log('check newmarker empty', obj_newmarker);
+    obj_newmarker = {
+        name: name,
+        ct_slug: ct_slug,
+        c_slug: c_slug,
+        c_id: id
+    };
     
     let msg = `### you are about to set ${name} with id ${id} as a new marker: ${ct_slug} -> ${c_slug}`;
     console.log(msg);
@@ -198,8 +211,98 @@ function onCreateMarker(evt) {
         location: 'bottom-center'
     });
 
+    // show add form
+    const elem_createpane = document.querySelector(".addmarkerpane");
+    elem_createpane.querySelector(".mytext").textContent = 'add ' + name;
+    collapse_addmarkerpane.show();
+
+    // receive click from map
+    map.on('click', onMapClickNewMarker);
+
 }
 
+/**
+ * initialize Add Marker Pane and make it collapsible
+ */
+function initAddMarkerPane() {
+    // make addmarkerpane collapsible
+    const addmarkerpane_elem = document.getElementById('addmarkerpane');
+    collapse_addmarkerpane = new bootstrap.Collapse(addmarkerpane_elem, {
+        toggle: false // This prevents the collapse from toggling immediately
+    });
+
+    // add Event handler to Cancel Form link
+    document.querySelector(".addmarkerpane .addmarkerpaneclose").addEventListener('click', function () { onCancelAddMarker(); });
+    // add Event handler to Save Form link
+    document.querySelector(".addmarkerpane .addmarkerpanesave").addEventListener('click', function () { onSaveAddMarker(); });
+}
+
+
+function onMapClickNewMarker(event) {
+
+    // click done - remove click event from map
+    map.removeEventListener('click', onMapClickNewMarker);
+    const uuid = uuidv4();
+
+    const marker = new L.Marker(event.latlng, {
+        draggable: true,
+        myCustomId: uuid,
+    });
+
+    // add new marker to data structure
+    obj_newmarker.uuid = uuid;
+    arr_newmarkerlist[uuid] = marker;
+    // Add marker to map data layer
+    mapdata[currentmapname]['mapdatalayer'][obj_newmarker.ct_slug][obj_newmarker.c_slug].addLayer(marker);
+
+    // after marker is added we can access his _icon
+    marker._icon.classList.add("drag_marker");
+
+}
+
+/**
+ * Event handler for Add Marker Save Link
+ * @param {*} event 
+ */
+function onSaveAddMarker(event) {
+
+    console.log('save marker', obj_newmarker);
+    console.log('marker', arr_newmarkerlist[obj_newmarker.uuid].getLatLng());
+
+    // clean up
+    if(obj_newmarker) {
+        arr_newmarkerlist[obj_newmarker.uuid].dragging.disable();
+        arr_newmarkerlist[obj_newmarker.uuid]._icon.classList.remove("drag_marker");
+    }
+
+    obj_newmarker = {}; // clean object (after adding to db)
+    collapse_addmarkerpane.hide();
+
+}
+
+/**
+ * Event handler for Add Marker Cancel link
+ * @param {*} event 
+ */
+function onCancelAddMarker(event) {
+
+    // remove the event listener here as well in case someone has not set a icon
+    map.removeEventListener('click', onMapClickNewMarker);
+
+    if(obj_newmarker.uuid) {
+        if (map.hasLayer(arr_newmarkerlist[obj_newmarker.uuid])) {
+            map.removeLayer(arr_newmarkerlist[obj_newmarker.uuid]);
+        }
+    }
+
+    obj_newmarker = {}; // clean object
+    collapse_addmarkerpane.hide();
+}
+
+
+// ############################################################
+// Category Structures
+//
 
 /**
  * Creates a structured object from API categories.
@@ -734,6 +837,12 @@ function Logout() {
     showLogin();
 }
 
+function init() {
+    initLogin();
+
+    initAddMarkerPane();
+}
+
 /**
  * Check if user is logged in and set the navbar accordingly
  */
@@ -759,6 +868,12 @@ function closeModalById(id) {
     var myModalEl = document.getElementById(id);
     var modal = bootstrap.Modal.getInstance(myModalEl)
     modal.hide();
+}
+
+function uuidv4() {
+    return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c =>
+      (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16)
+    );
 }
 
 /**
