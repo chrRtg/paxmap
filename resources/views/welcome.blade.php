@@ -105,10 +105,9 @@
                     </li>
                 </ul>
                 <div id="addmarkerpane" class="addmarkerpane collapse">
-                    <div class="panehead"><i class="fa-solid fa-location-dot"></i> <span class="mytext">add new
-                            Bluebalibaf</span></div>
+                    <div class="panehead"><i class="fa-solid fa-location-dot"></i> <span class="mytext">add new </span></div>
                     <div class="">
-                        <form action="">
+                        <form action="" id="addmarkerform">
                             <textarea id="inputdescription" name="description" rows="2" placeholder="Optional description"></textarea>
                         </form>
                     </div>

@@ -99,14 +99,13 @@ fetchCategoriesAndLocations().then(([categories, locations]) => {
     BuildCategorySelection(mapobjectcategories);
     ActivateFilterEvents();
 
-    console.log('mapobjectcategories', mapobjectcategories);
-    console.log('mapdata', mapdata);
-    console.log('category_lookuptable', category_lookuptable);
-    console.log('logged in (init)? ', user_is_loggedin);
+    // console.log('mapobjectcategories', mapobjectcategories);
+    // console.log('mapdata', mapdata);
+    // console.log('category_lookuptable', category_lookuptable);
+    // console.log('logged in (init)? ', user_is_loggedin);
 }).catch(error => {
-    console.error('Error fetching locations:', error);
+    toastError(error, 'Error while saving your marker');
 });
-
 
 /**
  * add Event Listeners
@@ -161,9 +160,9 @@ function onEventMarkerDragged(e) {
     // Log the marker's custom ID and its new location
     const { myCustomId } = marker.options;
     const { lat, lng } = marker.getLatLng();
-    console.log(`Marker drag ended with location ID: ${myCustomId} to: ${lat.toFixed(3)} : ${lng.toFixed(3)}`);
-    //>>> update position
+    //console.log(`Marker drag ended with location ID: ${myCustomId} to: ${lat.toFixed(3)} : ${lng.toFixed(3)}`);
 
+    // update position in DB
     const myHeaders = new Headers();
     myHeaders.append("Authorization", "Bearer " + Cookies.get('atok'));
     myHeaders.append("Accept", "application/json");
@@ -183,8 +182,8 @@ function onEventMarkerDragged(e) {
 
     fetch("/api/pdlocations/" + myCustomId, requestOptions)
         .then((response) => response.text())
-        .then((result) => console.log(result))
-        .catch((error) => console.error(error));
+        .then((result) => toastSuccess('new location saved'))
+        .catch((error) => toastError(error, 'Error while saving your updated marker'));
 }
 
 function onCreateMarker(evt) {
@@ -193,7 +192,6 @@ function onCreateMarker(evt) {
     let name = category_lookuptable[c_slug].name;
     let id = category_lookuptable[c_slug].id;
 
-console.log('check newmarker empty', obj_newmarker);
     obj_newmarker = {
         name: name,
         ct_slug: ct_slug,
@@ -201,16 +199,6 @@ console.log('check newmarker empty', obj_newmarker);
         c_id: id
     };
     
-    let msg = `### you are about to set ${name} with id ${id} as a new marker: ${ct_slug} -> ${c_slug}`;
-    console.log(msg);
-    butterup.toast({
-        title: '🎉 Hooray!',
-        message: msg,
-        icon: true,
-        type: 'info',
-        location: 'bottom-center'
-    });
-
     // show add form
     const elem_createpane = document.querySelector(".addmarkerpane");
     elem_createpane.querySelector(".mytext").textContent = 'add ' + name;
@@ -239,7 +227,6 @@ function initAddMarkerPane() {
 
 
 function onMapClickNewMarker(event) {
-
     // click done - remove click event from map
     map.removeEventListener('click', onMapClickNewMarker);
     const uuid = uuidv4();
@@ -257,28 +244,68 @@ function onMapClickNewMarker(event) {
 
     // after marker is added we can access his _icon
     marker._icon.classList.add("drag_marker");
-
 }
 
 /**
  * Event handler for Add Marker Save Link
+ * It's the final step in creating a pdlocation. Therefore we send it to the API for storing it.
+
  * @param {*} event 
  */
 function onSaveAddMarker(event) {
 
     console.log('save marker', obj_newmarker);
     console.log('marker', arr_newmarkerlist[obj_newmarker.uuid].getLatLng());
+    const marker_latlng = arr_newmarkerlist[obj_newmarker.uuid].getLatLng()
 
+    // >>> set proper icon
+
+    // Description as popup text to marker
+    const popuptext = document.getElementById('addmarkerform').querySelector('textarea').value;
+    if (popuptext) {
+        arr_newmarkerlist[obj_newmarker.uuid].bindPopup(popuptext);
+        //>>> icon css for icons with popuptext
+    }
+
+    // >>> send new pos to server
+    // update position in DB
+    const myHeaders = new Headers();
+    myHeaders.append("Authorization", "Bearer " + Cookies.get('atok'));
+    myHeaders.append("Accept", "application/json");
+    myHeaders.append("Content-Type", "application/json");
+
+    const raw = JSON.stringify({
+        "lon": marker_latlng.lng.toFixed(3),
+        "lat": marker_latlng.lat.toFixed(3),
+        "description": popuptext,
+        "category_id": obj_newmarker.c_id,
+        "map": currentmapname
+    });
+    const requestOptions = {
+        method: "POST",
+        headers: myHeaders,
+        body: raw,
+        redirect: "follow"
+    };
+
+    fetch("/api/pdlocations/", requestOptions)
+        .then((response) => response.text())
+        .then((result) => toastSuccess('Marker saved'))
+        .catch((error) => toastError(error, 'Error while saving your marker'));
+
+        
     // clean up
     if(obj_newmarker) {
         arr_newmarkerlist[obj_newmarker.uuid].dragging.disable();
         arr_newmarkerlist[obj_newmarker.uuid]._icon.classList.remove("drag_marker");
     }
 
+    document.getElementById('addmarkerform').querySelector('textarea').value = ''; // clear form
     obj_newmarker = {}; // clean object (after adding to db)
     collapse_addmarkerpane.hide();
 
 }
+
 
 /**
  * Event handler for Add Marker Cancel link
@@ -381,14 +408,12 @@ function BuildCategorySelection(mapobjectcategories) {
  * @param {Object} mapdata - Map data object.
  */
 function fillMapdata(locations, mapdata) {
-    console.log('api/pdlocations', locations);
+    //console.log('api/pdlocations', locations);
 
     locations.forEach((location) => {
         const ctSlug = reduceString(location.cattype_slug);
         const cSlug = reduceString(location.cat_slug);
 
-        // Create marker text
-        const text = `(${location.pd_id}) ${location.pd_map} - ${location.cattype_slug} / ${location.cat_slug} (${location.lon} : ${location.lat})`;
         // Create a new marker
         const marker = new L.Marker([location.lat, location.lon], {
             draggable: false,
@@ -401,15 +426,20 @@ function fillMapdata(locations, mapdata) {
             className: "my-labels"
         });
 
-        // Bind popup text to marker
-        marker.bindPopup(text);
+        // Bind popup with description to marker
+        if(location.description) {
+            marker.bindPopup(location.description);
+            //>>> set css for markers with desc.
+        }
 
         marker.on('dblclick', (e) => {
             onEventMarkerDblClick(e);
         });
 
         // Add marker to map data layer
-        mapdata[location.pd_map]['mapdatalayer'][ctSlug][cSlug].addLayer(marker);
+        if(location.pd_map) {
+            mapdata[location.pd_map]['mapdatalayer'][ctSlug][cSlug].addLayer(marker);
+        }
     });
 }
 
@@ -702,7 +732,7 @@ document.getElementById("loginform").addEventListener("submit", onEventSubmitLog
 document.getElementById('logoutLink').addEventListener('click', function () { Logout(); });
 
 /**
- * Event Handler for LoginForm
+ * Event Handler for LoginForm, 
  * Fires  when the form is submitted
  *
  * @param {*} e
@@ -741,7 +771,7 @@ function onEventSubmitLoginForm(e) {
     fetch("/api/login", requestOptions)
         .then((response) => response.text())
         .then((result) => LoginHandler(result))
-        .catch((error) => butterup.toast({ message: 'Login Error: ' + error, icon: true, type: 'error' }));
+        .catch((error) => toastError(error, 'Login Error'));
 }
 
 
@@ -875,6 +905,56 @@ function uuidv4() {
       (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16)
     );
 }
+
+
+/**
+ * Succes Toast Message
+ * @param {*} msg 
+ * @param {*} title 
+ */
+function toastSuccess(msg, title) {
+    butterup.toast({
+        title: title,
+        message: msg,
+        icon: true,
+        type: 'success',
+        location: 'bottom-right',
+        theme: 'brutalist',
+    });
+}
+
+/**
+ * Warning Toast Message
+ * @param {*} msg 
+ * @param {*} title 
+ */
+function toastWarn(msg, title) {
+    butterup.toast({
+        title: title,
+        message: msg,
+        icon: true,
+        type: 'warning',
+        location: 'bottom-right',
+        theme: 'brutalist',
+    });
+}
+
+/**
+ * Error Toast Message
+ * @param {*} msg 
+ * @param {*} title 
+ */
+function toastError(msg, title) {
+    butterup.toast({
+        title: title,
+        message: msg,
+        icon: true,
+        type: 'error',
+        location: 'bottom-right',
+        theme: 'brutalist',
+    });
+}
+
 
 /**
  * A function to set multiple attributes.
