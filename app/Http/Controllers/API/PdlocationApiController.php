@@ -6,6 +6,7 @@ use App\Http\Controllers\API\BaseController as BaseController;
 use App\Http\Requests\Admin\PdlocationStoreRequest;
 use App\Models\Pdlocation;
 use BalajiDharma\LaravelCategory\Models\Category;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 
 class PdlocationApiController extends BaseController
@@ -32,7 +33,10 @@ class PdlocationApiController extends BaseController
 
         // Apply map filter if 'mapname' is provided
         if ($mapname) {
-            $query->where('map', '=', $mapname);
+            $query
+                ->where('map', '=', $mapname)
+                ->Where('categories.enabled', '=' , '1')
+                ->get();
         }
 
         // Execute the query and retrieve the results
@@ -44,6 +48,7 @@ class PdlocationApiController extends BaseController
             "pdlocations.user_id",
             "pdlocations.description",
             "categories.id as cat_id",
+            "categories.name as cat_name",
             "categories.slug as cat_slug",
             "categories.category_type_id as cattype_id",
             "category_types.machine_name as cattype_slug"
@@ -102,10 +107,11 @@ class PdlocationApiController extends BaseController
     public function categories(Request $request)
     {
         // fetch list of categories and their category types to create ta dropdown for selection
-        $categories = Category::join('category_types', 'category_types.id', '=', 'categories.category_type_id')
-            ->orderBy('category_types.name')
-            ->orderBy('categories.name')
-            ->get(["categories.id as cat_id", "categories.name as cat_name", "categories.slug as cat_slug", "categories.category_type_id as cattype_id", "category_types.name as cattype_name", "category_types.machine_name as cattype_slug"]);
+            $categories = DB::table('categories')
+            ->join('category_types', 'category_types.id', '=', 'categories.category_type_id')
+            ->select(["categories.id as cat_id", "categories.name as cat_name", "categories.slug as cat_slug", "categories.category_type_id as cattype_id", "category_types.name as cattype_name", "category_types.machine_name as cattype_slug"])
+            ->where('categories.enabled', 1)
+            ->get();
 
         return response()->json($categories);
     }

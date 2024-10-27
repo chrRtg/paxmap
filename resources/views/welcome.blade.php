@@ -28,6 +28,7 @@
         crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
     <!-- Make sure you put this AFTER Leaflet's CSS -->
+
     <link rel="stylesheet"
         href="https://cdn.jsdelivr.net/npm/leaflet.coordinates@0.1.5/dist/Leaflet.Coordinates-0.1.5.min.css">
     <script src="https://cdn.jsdelivr.net/npm/leaflet.coordinates@0.1.5/dist/Leaflet.Coordinates-0.1.5.min.js"
@@ -40,10 +41,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.fullscreen/3.0.2/Control.FullScreen.min.js"
         integrity="sha512-G3uVfdWq1gdYQ0tfaN8APmD3UBQCv0Am3csZtRdaNbCBzNgh57yu7MhgrXozjeflGsRapDpBVdrKCQahT99p0Q=="
         crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-
-    <script
-        src="https://cdn.jsdelivr.net/npm/leaflet.featuregroup.subgroup@1.0.2/dist/leaflet.featuregroup.subgroup.min.js">
-    </script>
 
     <link href='common/butterup.min.css' rel='stylesheet' />
     <script src='common/L.switchBasemap.js'></script>
@@ -216,7 +213,7 @@
 
 <!-- Modal -->
 <div class="modal fade" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-scrollable">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLabel">PaxmaP Help</h5>
@@ -227,6 +224,8 @@
                 <p>Mouse to move map, Mousewheel to zoom-in and -out. Left side Fullscren-Switch, at the left bottom the map-switch.</p>
                 <h1>Filter / History</h1>
                 <p>Orange circles to toggle visibility of items. Last enabled item is added to the history. Click element in History to show it on map.</p>
+                <h1>Markers</h1>
+                <p>Marker with a orange circle have a tooltip with additional information.</p>
                 <h1>Add / Edit Marker</h1>
                 <p>Add and Edit is available only if you're logged in. Then you may add markers by click the "+new" link right to a history item, to add a new location of this item.</p>
                 <p>Doubleclick on item acitvates drag mode for repositioning. After releasing the mouse button, new location is stored.</p>
@@ -311,8 +310,8 @@
     var minZoom = 1;
     var maxZoom = 6;
     var img = [
-        4096,
-        4096
+        8192,
+        8192
     ];
 
     /**
@@ -341,107 +340,6 @@
         maxZoom: maxZoom
     }).setView([1, 1], 2);
 
-
-
-
-
-    ////////////////////////////////////////////////////////////////////////////
-    // play araund
-    ////////////////////////////////////////////////////////////////////////////
-
-    // Creating markers
-    var mk11 = new L.Marker([100, 100]);
-    var mk12 = new L.Marker([130, 130]);
-
-    var mk21 = new L.Marker([1000, 1000]);
-    var mk22 = new L.Marker([1300, 1300]);
-
-    var mk31 = new L.Marker([3000, 3000]);
-    var mk32 = new L.Marker([3300, 3300]);
-
-
-    //
-    // Layers
-    //  1. map
-    //  2. Category Groups (minables, dungeons, fruits)
-    //  3. Categorys (datura, lv2 dungeon, iron ore)
-    //  4. Items
-    //
-
-    // Creating layer group
-    var layerGroup0 = L.layerGroup();
-
-    var layerGroup1 = L.layerGroup();
-    layerGroup1.id = 'layerGroup1';
-    var layerGroup2 = L.layerGroup();
-    layerGroup2.id = 'layerGroup2';
-    var layerGroup3 = L.layerGroup();
-    layerGroup3.id = 'layerGroup3';
-
-    mySubGroup1 = L.featureGroup.subGroup(layerGroup0, [mk11, mk12]);
-    mySubGroup2 = L.featureGroup.subGroup(layerGroup0, [mk21, mk22]);
-    mySubGroup21 = L.featureGroup.subGroup(mySubGroup2, [mk31, mk32]);
-
-    //        layerGroup0.addTo(map);
-    //       mySubGroup1.addTo(map);
-    //        mySubGroup2.addTo(map);
-    //        mySubGroup21.addTo(map);
-
-
-    const mapgroup_buttons = document.querySelectorAll(".btn-mapgroup");
-    mapgroup_buttons.forEach(function(button) {
-        button.addEventListener("click", function(evt) {
-            var layername = evt.target.getAttribute("data-item");
-            var layerobj = window[evt.target.getAttribute("data-item")];
-            if (map.hasLayer(layerobj)) {
-                evt.target.classList.remove('selected');
-                map.removeLayer(layerobj);
-            } else {
-                map.addLayer(layerobj);
-                evt.target.classList.add('selected');
-            }
-        });
-    });
-
-    ////////////////////////////////////////////////////////////////////////////
-    // Adapted from leaflet-rastercoords example
-    // https://commenthol.github.io/leaflet-rastercoords/
-    ////////////////////////////////////////////////////////////////////////////
-
-    // add layer control object
-    // L.control.layers({}, {
-    // 	'Polygon': layerPolygon(map), // no longer need for rc, using xy conversion instead
-    // 	'Countries': layerCountries(map),
-    // 	'Bounds': layerBounds(map, img),
-    // 	'Info': layerGeo(map)
-    // }, {
-    // 	collapsed: false
-    // }).addTo(map)
-
-    // /**
-    //  * layer with markers
-    //  */
-    // function layerBounds(map, img) {
-    // 	// set marker at the image bound edges
-    // 	var layerBounds = L.layerGroup([
-    // 		L.marker(xy([0, 0])).bindPopup('[0,0]'), // Just use xy conversion instead of rc.unproject
-    // 		L.marker(xy(img)).bindPopup(JSON.stringify(img)) // Just use xy conversion instead of rc.unproject
-    // 	])
-    // 	map.addLayer(layerBounds)
-
-    // 	// set markers on click events in the map
-    // 	map.on('click', function (event) {
-    // 		// to obtain raster coordinates from the map use `project` => no longer needed!
-    // 		var coord = event.latlng;
-    // 		// to set a marker, ... in raster coordinates in the map use `unproject` => no longer needed!
-    // 		var marker = L.marker(coord)
-    // 			.addTo(layerBounds)
-    // 		marker.bindPopup(coord.toString() + "<br />x: " + coord.lng + "<br />y: " + coord.lat)
-    // 			.openPopup()
-    // 	})
-
-    // 	return layerBounds
-    // }
 
 
     ////////////////////////////////////////////////////////////////////////////

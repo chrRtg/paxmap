@@ -99,12 +99,12 @@ fetchCategoriesAndLocations().then(([categories, locations]) => {
     BuildCategorySelection(mapobjectcategories);
     ActivateFilterEvents();
 
-    // console.log('mapobjectcategories', mapobjectcategories);
-    // console.log('mapdata', mapdata);
-    // console.log('category_lookuptable', category_lookuptable);
-    // console.log('logged in (init)? ', user_is_loggedin);
+    console.log('mapobjectcategories', mapobjectcategories);
+    console.log('mapdata', mapdata);
+    console.log('category_lookuptable', category_lookuptable);
+    console.log('logged in (init)? ', user_is_loggedin);
 }).catch(error => {
-    toastError(error, 'Error while saving your marker');
+    toastError(error, 'Error on loading ');
 });
 
 /**
@@ -119,7 +119,7 @@ map.addEventListener("basemapChange", handleMapChange);
 function handleMapChange(event) {
     prevmapname = currentmapname;
     currentmapname = reduceString(event.name);
-    console.log('switched map from ' + prevmapname + ' to ' + currentmapname);
+    // reset filters (or copy them from old to this map)
     ActivateMap(currentmapname, prevmapname);
 }
 
@@ -408,30 +408,50 @@ function BuildCategorySelection(mapobjectcategories) {
  * @param {Object} mapdata - Map data object.
  */
 function fillMapdata(locations, mapdata) {
-    //console.log('api/pdlocations', locations);
+    console.log('api/pdlocations', locations);
 
     locations.forEach((location) => {
         const ctSlug = reduceString(location.cattype_slug);
         const cSlug = reduceString(location.cat_slug);
 
+        // if category of icon not exists, skip this
+        if (!mapdata[currentmapname]['mapdatalayer'][ctSlug][cSlug]) {
+            return;
+        }
+
+        var tooltip_text = location.cat_name;
+        var marker_class = '';
+        if(location.description) {
+            tooltip_text +=  '<br>' + location.description;
+            marker_class = 'marker_icon_bg'
+        }
+
+        // define icon
+        var pdIcon = L.icon({
+            iconUrl: '/images/icons/' + cSlug + '.png',
+            iconSize:     [32, 32], // size of the icon
+            iconAnchor:   [16, 16], // point of the icon which will correspond to marker's location
+            shadowAnchor: [32, 16],
+            className: marker_class
+        });
+
         // Create a new marker
         const marker = new L.Marker([location.lat, location.lon], {
             draggable: false,
             myCustomId: location.pd_id,
+            icon: pdIcon,
         });
 
-        marker.bindTooltip(cSlug, {
-            permanent: true,
-            direction: 'center',
-            className: "my-labels"
-        });
-
-        // Bind popup with description to marker
         if(location.description) {
-            marker.bindPopup(location.description);
-            //>>> set css for markers with desc.
+            marker.bindTooltip(tooltip_text, {
+                permanent: false,
+                direction: 'bottom',
+                offset: L.point(0, 14),
+                noWrap: false,
+                opacity: 0.9
+            });
         }
-
+            
         marker.on('dblclick', (e) => {
             onEventMarkerDblClick(e);
         });
@@ -953,6 +973,7 @@ function toastError(msg, title) {
         location: 'bottom-right',
         theme: 'brutalist',
     });
+    console.error(title,msg);
 }
 
 

@@ -153,6 +153,11 @@ a.sidebar-link.sidebar-link-small i {
   margin-right: 8px;
 }
 
+.marker_icon_bg {
+  border-radius: 3rem 3rem;
+  border: 1px solid #dd751e;
+}
+
 .drag_marker {
   background-color: rgb(255 255 255 50%); 
   width: 3rem;
