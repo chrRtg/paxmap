@@ -99,10 +99,10 @@ fetchCategoriesAndLocations().then(([categories, locations]) => {
     BuildCategorySelection(mapobjectcategories);
     ActivateFilterEvents();
 
-    console.log('mapobjectcategories', mapobjectcategories);
-    console.log('mapdata', mapdata);
-    console.log('category_lookuptable', category_lookuptable);
-    console.log('logged in (init)? ', user_is_loggedin);
+    // console.log('mapobjectcategories', mapobjectcategories);
+    // console.log('mapdata', mapdata);
+    // console.log('category_lookuptable', category_lookuptable);
+    // console.log('logged in (init)? ', user_is_loggedin);
 }).catch(error => {
     toastError(error, 'Error on loading ');
 });
@@ -119,6 +119,9 @@ map.addEventListener("basemapChange", handleMapChange);
 function handleMapChange(event) {
     prevmapname = currentmapname;
     currentmapname = reduceString(event.name);
+
+    // hide all filters
+    onFilterHideAll();
     // reset filters (or copy them from old to this map)
     ActivateMap(currentmapname, prevmapname);
 }
@@ -254,18 +257,18 @@ function onMapClickNewMarker(event) {
  */
 function onSaveAddMarker(event) {
 
-    console.log('save marker', obj_newmarker);
-    console.log('marker', arr_newmarkerlist[obj_newmarker.uuid].getLatLng());
-    const marker_latlng = arr_newmarkerlist[obj_newmarker.uuid].getLatLng()
+    const marker_latlng = arr_newmarkerlist[obj_newmarker.uuid].getLatLng();
 
-    // >>> set proper icon
+    arr_newmarkerlist[obj_newmarker.uuid].bindTooltip(obj_newmarker.name, {
+        permanent: false,
+        direction: 'bottom',
+        offset: L.point(-14, 14),
+        noWrap: false,
+        opacity: 0.9
+    });
 
     // Description as popup text to marker
-    const popuptext = document.getElementById('addmarkerform').querySelector('textarea').value;
-    if (popuptext) {
-        arr_newmarkerlist[obj_newmarker.uuid].bindPopup(popuptext);
-        //>>> icon css for icons with popuptext
-    }
+    const description_text = document.getElementById('addmarkerform').querySelector('textarea').value;
 
     // >>> send new pos to server
     // update position in DB
@@ -277,7 +280,7 @@ function onSaveAddMarker(event) {
     const raw = JSON.stringify({
         "lon": marker_latlng.lng.toFixed(3),
         "lat": marker_latlng.lat.toFixed(3),
-        "description": popuptext,
+        "description": description_text,
         "category_id": obj_newmarker.c_id,
         "map": currentmapname
     });
@@ -337,7 +340,6 @@ function onCancelAddMarker(event) {
  * @returns {Object} The structured category object.
  */
 function CreateMapCategorystorage(categories) {
-    console.log('api/categories', categories);
 
     var mapobjectcategories = new Object();
 
@@ -380,14 +382,22 @@ function BuildCategorySelection(mapobjectcategories) {
     for (const [key, value] of Object.entries(mapobjectcategories)) {
         // console.log(`${key}: ${value.name}: ${value.slug}`);
 
+        // create category Types
         let tplouter_clone = tpl_sidebar_outer.content.cloneNode(true);
         tplouter_clone.querySelector(".sidebartext").textContent = value.name;
         tplouter_clone.querySelector('[aria-controls="ctslug"]').setAttribute('aria-controls', 'ctslug-' + value.slug);
         tplouter_clone.querySelector('[data-bs-target="ctslug"]').setAttribute('data-bs-target', '#ctslug-' + value.slug);
         tplouter_clone.querySelector("#ctslug").setAttribute('id', 'ctslug-' + value.slug);
         tplouter_clone.querySelector('[data-pmap-slugt=""]').setAttribute('data-pmap-slugt', value.slug);
+
+        var icon = tplouter_clone.querySelector('.filtericon');
+        icon.addEventListener('click', onEventCtIconClick);
+        
+
+
         document.querySelector("#sidebarfilter").append(tplouter_clone);
 
+        // add categories
         for (const [ckey, cvalue] of Object.entries(mapobjectcategories[key]['categories'])) {
             let tplinner_clone = tpl_sidebar_inner.content.cloneNode(true);
             tplinner_clone.querySelector(".sidebartext").textContent = cvalue.name;
@@ -408,7 +418,6 @@ function BuildCategorySelection(mapobjectcategories) {
  * @param {Object} mapdata - Map data object.
  */
 function fillMapdata(locations, mapdata) {
-    console.log('api/pdlocations', locations);
 
     locations.forEach((location) => {
         const ctSlug = reduceString(location.cattype_slug);
@@ -505,6 +514,7 @@ function ActivateFilterEvents() {
     };
 }
 
+
 /**
  *  Event Hander for Show-All Link or button
  * 
@@ -528,19 +538,42 @@ function onFilterHideAll(evt) {
 }
 
 /**
- * Event Handler for Click on Category Group Icon
+ * Event Handler for Click on Category Group Link
  * @param {*} evt 
  */
 function onFilterGroupClick(evt) {
-    if (evt.target.tagName === 'I') {
-        let ct_slug = evt.currentTarget.getAttribute('data-pmap-slugt');
-        if (evt.target.classList.contains("active")) {
-            deActivateFilterCategoryType(ct_slug);
-        } else {
-            activateFilterCategoryType(ct_slug);
-        }
+
+    let ct_slug = evt.currentTarget.getAttribute('data-pmap-slugt');
+    let collapsible = document.getElementById('ctslug-' + ct_slug);
+
+    if(collapsible.classList.contains("collapse")) {
+        collapsible.classList.remove("collapse");
+        collapsible.classList.add("collapse.show");
+        //activateFilterCategoryType(ct_slug);
+    } else {
+        collapsible.classList.remove("collapse.show");
+        collapsible.classList.add("collapse");
+        //deActivateFilterCategoryType(ct_slug);
     }
 }
+
+
+/**
+ * Event Handler for Click on Category Group Show/Hide Icon
+ * @param {*} evt 
+ */
+function onEventCtIconClick(evt) {
+
+    evt.stopPropagation();
+    let ct_slug = evt.target.closest('a').getAttribute('data-pmap-slugt'); //get Link the Icon is embedded into to get parameter
+
+    if (evt.target.classList.contains("active")) {
+        deActivateFilterCategoryType(ct_slug);
+    } else {
+        activateFilterCategoryType(ct_slug);
+    }
+}
+
 
 /**
  * Event Handler on Category Click

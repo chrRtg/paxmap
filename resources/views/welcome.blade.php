@@ -223,11 +223,12 @@
                 <h1>Map</h1>
                 <p>Mouse to move map, Mousewheel to zoom-in and -out. Left side Fullscren-Switch, at the left bottom the map-switch.</p>
                 <h1>Filter / History</h1>
-                <p>Orange circles to toggle visibility of items. Last enabled item is added to the history. Click element in History to show it on map.</p>
+                <p>Click on the Categories to open a list for all item-types. Click orange circles to toggle visibility of items or item-groups. Last enabled item is added to the history. Click element in History to show it on map.</p>
                 <h1>Markers</h1>
                 <p>Marker with a orange circle have a tooltip with additional information.</p>
                 <h1>Add / Edit Marker</h1>
-                <p>Add and Edit is available only if you're logged in. Then you may add markers by click the "+new" link right to a history item, to add a new location of this item.</p>
+                <p>Add and Edit is available only if you're logged in.</p>
+                <p>Click the "+new" link right to a history item to add a new location of this item on the map. After the next reload of the map the proper icon will appear.</p>
                 <p>Doubleclick on item acitvates drag mode for repositioning. After releasing the mouse button, new location is stored.</p>
             </div>
         </div>
@@ -265,7 +266,9 @@
 <template id="tplsidebarouter">
     <li class="sidebar-item">
         <a href="#" class="sidebar-link collapsed filtergroup" data-pmap-slugt="" data-pmap-type="category"
-            data-bs-toggle="collapse" data-bs-target="ctslug" aria-expanded="false" aria-controls="ctslug">
+             data-bs-target="ctslug" aria-expanded="false" aria-controls="ctslug"> 
+<!--            <a href="#" class="sidebar-link collapsed filtergroup" data-pmap-slugt="" data-pmap-type="category"
+            data-bs-toggle="collapse" data-bs-target="ctslug" aria-expanded="false" aria-controls="ctslug"> //-->
             <span class="sidebartext">Dungeons</span>&nbsp;
             <i class="fa-regular fa-circle filtericon notactive"></i>
         </a>
