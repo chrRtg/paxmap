@@ -546,14 +546,12 @@ function onFilterGroupClick(evt) {
     let ct_slug = evt.currentTarget.getAttribute('data-pmap-slugt');
     let collapsible = document.getElementById('ctslug-' + ct_slug);
 
-    if(collapsible.classList.contains("collapse")) {
-        collapsible.classList.remove("collapse");
-        collapsible.classList.add("collapse.show");
-        //activateFilterCategoryType(ct_slug);
+    if(collapsible.classList.contains("open")) {
+        collapsible.classList.remove('open');
+        evt.currentTarget.querySelector('i.collapseicon').classList.remove("show");
     } else {
-        collapsible.classList.remove("collapse.show");
-        collapsible.classList.add("collapse");
-        //deActivateFilterCategoryType(ct_slug);
+        collapsible.classList.add('open');
+        evt.currentTarget.querySelector('i.collapseicon').classList.add("show");
     }
 }
 
@@ -618,7 +616,7 @@ function activateFilterCategoryType(ct_slug) {
     // activate category type
     let elem_t = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-type="category"][data-pmap-type="category"]');
     if (elem_t) {
-        let icon = elem_t.querySelector('i');
+        let icon = elem_t.querySelector('i.filtericon');
         icon.classList.remove("fa-regular");
         icon.classList.remove("notactive");
         icon.classList.add("fa-solid");
@@ -641,7 +639,7 @@ function deActivateFilterCategoryType(ct_slug) {
     // deactivate category type
     let elem_t = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-type="category"]')
     if (elem_t) {
-        let icon = elem_t.querySelector('i');
+        let icon = elem_t.querySelector('i.filtericon');
         icon.classList.remove("fa-solid");
         icon.classList.remove("active");
         icon.classList.add("fa-regular");
@@ -915,7 +913,7 @@ function showUserLoggedIn(username, avatar) {
 function Logout() {
     Cookies.remove('atok');
     Cookies.remove('username');
-    Cookies.remove('avatar');
+    Cookies.remove('useravatar');
     renderHistory();
     showLogin();
 }
@@ -934,7 +932,7 @@ function initLogin() {
     const cookie_user = Cookies.get('username');
 
     if (cookie_token && cookie_user) {
-        showUserLoggedIn(cookie_user);
+        showUserLoggedIn(cookie_user, Cookies.get('useravatar'));
     }
 }
 
