@@ -127,22 +127,36 @@ a.sidebar-link.sidebar-link-small i {
   font-size: 0.7rem;
 }
 
-.sidebar-link[data-bs-toggle="collapse"]::after {
-  border: solid;
-  border-width: 0 .075rem .075rem 0;
-  content: "";
-  display: inline-block;
-  padding: 2px;
-  position: absolute;
-  right: 1.5rem;
-  top: 1.4rem;
-  transform: rotate(-135deg);
-  transition: all .2s ease-out;
+i.collapseicon {
+  transform: rotate(0deg);
+  transition: transform 300ms linear;
 }
 
-.sidebar-link[data-bs-toggle="collapse"].collapsed::after {
-  transform: rotate(45deg);
-  transition: all .2s ease-out;
+i.collapseicon.show {
+  transform: rotate(180deg);
+  transition: transform 300ms linear;
+}
+
+.pmcollapse {
+  display: none;
+  max-width: 500px;
+  margin: 0px auto 0;
+  width: 100%;
+  opacity: 0;
+  padding: 0px;
+  box-sized: border-box;
+  transition: opacity 400ms ease, display 100ms ease allow-discrete; 
+  
+  &.open {
+    opacity: 1;
+    display: block;
+  }
+}
+
+@starting-style {
+  .pmcollapse.open {
+    opacity: 0;
+  }
 }
 
 .avatar {

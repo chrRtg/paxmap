@@ -272,12 +272,13 @@
     <li class="sidebar-item">
         <a href="#" class="sidebar-link collapsed filtergroup" data-pmap-slugt="" data-pmap-type="category"
              data-bs-target="ctslug" aria-expanded="false" aria-controls="ctslug"> 
+             <i class="fa-solid fa-caret-down collapseicon"></i>
 <!--            <a href="#" class="sidebar-link collapsed filtergroup" data-pmap-slugt="" data-pmap-type="category"
             data-bs-toggle="collapse" data-bs-target="ctslug" aria-expanded="false" aria-controls="ctslug"> //-->
             <span class="sidebartext">Dungeons</span>&nbsp;
             <i class="fa-regular fa-circle filtericon notactive"></i>
         </a>
-        <ul id="ctslug" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
+        <ul id="ctslug" class="sidebar-dropdown list-unstyled pmcollapse" data-bs-parent="#sidebar">
         </ul>
     </li>
 </template>
