@@ -183,7 +183,7 @@ function onEventMarkerDragged(e) {
         redirect: "follow"
     };
 
-    fetch("/api/pdlocations/" + myCustomId, requestOptions)
+    fetch("/api/pdlocations" + myCustomId, requestOptions)
         .then((response) => response.text())
         .then((result) => toastSuccess('new location saved'))
         .catch((error) => toastError(error, 'Error while saving your updated marker'));
@@ -201,7 +201,7 @@ function onCreateMarker(evt) {
         c_slug: c_slug,
         c_id: id
     };
-    
+
     // show add form
     const elem_createpane = document.querySelector(".addmarkerpane");
     elem_createpane.querySelector(".mytext").textContent = 'add ' + name;
@@ -253,7 +253,7 @@ function onMapClickNewMarker(event) {
  * Event handler for Add Marker Save Link
  * It's the final step in creating a pdlocation. Therefore we send it to the API for storing it.
 
- * @param {*} event 
+ * @param {*} event
  */
 function onSaveAddMarker(event) {
 
@@ -291,12 +291,12 @@ function onSaveAddMarker(event) {
         redirect: "follow"
     };
 
-    fetch("/api/pdlocations/", requestOptions)
+    fetch("/api/pdlocations", requestOptions)
         .then((response) => response.text())
         .then((result) => toastSuccess('Marker saved'))
         .catch((error) => toastError(error, 'Error while saving your marker'));
 
-        
+
     // clean up
     if(obj_newmarker) {
         arr_newmarkerlist[obj_newmarker.uuid].dragging.disable();
@@ -312,7 +312,7 @@ function onSaveAddMarker(event) {
 
 /**
  * Event handler for Add Marker Cancel link
- * @param {*} event 
+ * @param {*} event
  */
 function onCancelAddMarker(event) {
 
@@ -392,7 +392,7 @@ function BuildCategorySelection(mapobjectcategories) {
 
         var icon = tplouter_clone.querySelector('.filtericon');
         icon.addEventListener('click', onEventCtIconClick);
-        
+
 
 
         document.querySelector("#sidebarfilter").append(tplouter_clone);
@@ -460,7 +460,7 @@ function fillMapdata(locations, mapdata) {
                 opacity: 0.9
             });
         }
-            
+
         marker.on('dblclick', (e) => {
             onEventMarkerDblClick(e);
         });
@@ -517,8 +517,8 @@ function ActivateFilterEvents() {
 
 /**
  *  Event Hander for Show-All Link or button
- * 
- * @param {*} evt 
+ *
+ * @param {*} evt
  */
 function onFilterShowAll(evt) {
     for (let ct_slug in mapdata[currentmapname]['mapdatalayer']) {
@@ -528,8 +528,8 @@ function onFilterShowAll(evt) {
 
 /**
  * Event Hander for Hide-All Link or button
- * 
- * @param {*} evt 
+ *
+ * @param {*} evt
  */
 function onFilterHideAll(evt) {
     for (let ct_slug in mapdata[currentmapname]['mapdatalayer']) {
@@ -539,7 +539,7 @@ function onFilterHideAll(evt) {
 
 /**
  * Event Handler for Click on Category Group Link
- * @param {*} evt 
+ * @param {*} evt
  */
 function onFilterGroupClick(evt) {
 
@@ -560,7 +560,7 @@ function onFilterGroupClick(evt) {
 
 /**
  * Event Handler for Click on Category Group Show/Hide Icon
- * @param {*} evt 
+ * @param {*} evt
  */
 function onEventCtIconClick(evt) {
 
@@ -577,8 +577,8 @@ function onEventCtIconClick(evt) {
 
 /**
  * Event Handler on Category Click
- * 
- * @param {*} evt 
+ *
+ * @param {*} evt
  */
 function onFilterElemClick(evt) {
     let ct_slug = evt.currentTarget.getAttribute('data-pmap-slugt');
@@ -589,9 +589,9 @@ function onFilterElemClick(evt) {
 
 /**
  * Show or hide a category layer on the current map#
- * 
- * @param {*} ct_slug 
- * @param {*} c_slug 
+ *
+ * @param {*} ct_slug
+ * @param {*} c_slug
  */
 function filterToggleCategory(ct_slug, c_slug) {
     if (map.hasLayer(mapdata[currentmapname]['mapdatalayer'][ct_slug][c_slug])) {
@@ -607,7 +607,7 @@ function filterToggleCategory(ct_slug, c_slug) {
  *  Show a category type and all child categories on the map
  * set proper filter UI
 
- * @param {*} ct_slug 
+ * @param {*} ct_slug
  */
 function activateFilterCategoryType(ct_slug) {
     // activate all elements inside
@@ -629,8 +629,8 @@ function activateFilterCategoryType(ct_slug) {
 /**
  *  hide a category type and all child categories on the map
  * set proper filter UI
- * 
- * @param {*} ct_slug 
+ *
+ * @param {*} ct_slug
  */
 function deActivateFilterCategoryType(ct_slug) {
     // activate all elements inside
@@ -652,9 +652,9 @@ function deActivateFilterCategoryType(ct_slug) {
 /**
  * show a category on the map
  * set proper filter UI
- * 
- * @param {*} ct_slug 
- * @param {*} c_slug 
+ *
+ * @param {*} ct_slug
+ * @param {*} c_slug
  */
 function activateFilterCategory(ct_slug, c_slug) {
     map.addLayer(mapdata[currentmapname]['mapdatalayer'][ct_slug][c_slug]);
@@ -676,9 +676,9 @@ function activateFilterCategory(ct_slug, c_slug) {
 /**
  * hide a category on the map
  * set proper filter UI
- * 
- * @param {*} ct_slug 
- * @param {*} c_slug 
+ *
+ * @param {*} ct_slug
+ * @param {*} c_slug
  */
 function deActivateFilterCategory(ct_slug, c_slug) {
     map.removeLayer(mapdata[currentmapname]['mapdatalayer'][ct_slug][c_slug]);
@@ -705,10 +705,10 @@ function deActivateFilterCategory(ct_slug, c_slug) {
  * Add element to the history on the topmost position.
  * Takes care the history never excced MAX_HISTORY_LEN elements
  * Renders the history
- * 
- * @param {*} ct_slug 
- * @param {*} c_slug 
- * @param {*} name 
+ *
+ * @param {*} ct_slug
+ * @param {*} c_slug
+ * @param {*} name
  */
 function addHistory(ct_slug, c_slug, name) {
     // check if already in history, if remove it from array
@@ -761,11 +761,11 @@ function renderHistory() {
 
 /**
  * Find an element in the history
- * 
- * @param {*} arr 
- * @param {*} ct_slug 
- * @param {*} c_slug 
- * @returns index number or false 
+ *
+ * @param {*} arr
+ * @param {*} ct_slug
+ * @param {*} c_slug
+ * @returns index number or false
  */
 function findElemInHistory(arr, ct_slug, c_slug) {
     for (let i = 0; i < arr.length; i++) {
@@ -785,7 +785,7 @@ document.getElementById("loginform").addEventListener("submit", onEventSubmitLog
 document.getElementById('logoutLink').addEventListener('click', function () { Logout(); });
 
 /**
- * Event Handler for LoginForm, 
+ * Event Handler for LoginForm,
  * Fires  when the form is submitted
  *
  * @param {*} e
@@ -907,7 +907,7 @@ function showUserLoggedIn(username, avatar) {
         elem_avatar.classList.remove("d-none");
     }
 
-    // set user to loggedIn    
+    // set user to loggedIn
     user_is_loggedin = true;
     renderHistory();
 }
@@ -962,8 +962,8 @@ function uuidv4() {
 
 /**
  * Succes Toast Message
- * @param {*} msg 
- * @param {*} title 
+ * @param {*} msg
+ * @param {*} title
  */
 function toastSuccess(msg, title) {
     butterup.toast({
@@ -978,8 +978,8 @@ function toastSuccess(msg, title) {
 
 /**
  * Warning Toast Message
- * @param {*} msg 
- * @param {*} title 
+ * @param {*} msg
+ * @param {*} title
  */
 function toastWarn(msg, title) {
     butterup.toast({
@@ -994,8 +994,8 @@ function toastWarn(msg, title) {
 
 /**
  * Error Toast Message
- * @param {*} msg 
- * @param {*} title 
+ * @param {*} msg
+ * @param {*} title
  */
 function toastError(msg, title) {
     butterup.toast({
