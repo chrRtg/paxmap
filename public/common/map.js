@@ -2,6 +2,7 @@
 // array with basemaps is in the format understood by L.basemapsSwitcher
 var currentmapname = 'ancien';
 var prevmapname = '';
+var usermapsettings = new Object(); // data structure to keep per map last position, zoom, filters and more - to be persisted in a cookie
 
 let user_is_loggedin = false;
 
@@ -17,6 +18,86 @@ let history = new Array();
 let category_lookuptable = [];
 const MAX_HISTORY_LEN = 5;
 
+////////////////////////////////////////////////////////////////////////////
+// BASE Source https://github.com/commenthol/leaflet-rastercoords
+//
+// Conversion from (x, y) raster image coordinates to equivalent of latLng
+// Taken from Leaflet tutorial "Non-geographical maps"
+// http://leafletjs.com/examples/crs-simple/crs-simple.html
+////////////////////////////////////////////////////////////////////////////
+var yx = L.latLng;
+
+var xy = function (x, y) {
+    if (L.Util.isArray(x)) { // When doing xy([x, y]);
+        return yx(x[1], x[0]);
+    }
+    return yx(y, x); // When doing xy(x, y);
+};
+
+
+var minZoom = 1;
+var maxZoom = 6;
+var img = [
+    8192,
+    8192
+];
+
+/**
+ * Tile 0/0/0 is 256 x 256 px, and so are all other tiles.
+ * See https://stackoverflow.com/questions/34638887/leaflet-custom-coordinates-on-image
+ * http://leafletjs.com/reference-1.0.3.html#transformation
+ * 256 px * 2^4 = 4096 px
+ */
+
+L.CRS.MySimple = L.extend({}, L.CRS.Simple, {
+    //                      coefficients: a      b    c     d
+    transformation: new L.Transformation(1 / 16, 0, 1 / 16,
+        0) // Compute a and c coefficients so that  tile 0/0/0 is from [0, 0] to [4096, 4096]
+});
+
+var bounds = L.latLngBounds([
+    xy(0, 0),
+    xy(img)
+]);
+
+var map = L.map("map", {
+    crs: L.CRS.MySimple, // http://leafletjs.com/reference-1.0.3.html#map-crs
+    fullscreenControl: true,
+    maxBounds: bounds,
+    minZoom: minZoom,
+    maxZoom: maxZoom
+}).setView([1, 1], 2);
+
+
+
+////////////////////////////////////////////////////////////////////////////
+// Using Leaflet.Coordinates plugin at https://github.com/MrMufflon/Leaflet.Coordinates
+// As done in https://stackoverflow.com/questions/34638887/leaflet-custom-coordinates-on-image
+////////////////////////////////////////////////////////////////////////////
+
+// Patch first to avoid longitude wrapping.
+L.Control.Coordinates.include({
+    _update: function (evt) {
+        var pos = evt.latlng,
+            opts = this.options;
+        if (pos) {
+            //pos = pos.wrap(); // Remove that instruction.
+            this._currentPos = pos;
+            this._inputY.value = L.NumberFormatter.round(pos.lat, opts.decimals, opts.decimalSeperator);
+            this._inputX.value = L.NumberFormatter.round(pos.lng, opts.decimals, opts.decimalSeperator);
+            this._label.innerHTML = this._createCoordinateLabel(pos);
+        }
+    }
+});
+
+
+L.control.resetView({
+    position: "topleft",
+    title: "Reset view",
+    latlng: [0, 0],
+    zoom: 2,
+}).addTo(map);
+
 // Check if user is logged in and set the navbar accordingly
 init();
 
@@ -24,27 +105,32 @@ const basemaps = [
     {
         layer: L.tileLayer('map_tiles/ancien/{z}/{x}/{y}.png', {}).addTo(map), //DEFAULT MAP
         icon: './map_tiles/64/pd_ancien.png',
-        name: 'Ancien'
+        name: 'Ancien',
+        techname: reduceString('Ancien')
     },
     {
         layer: L.tileLayer('map_tiles/kerys/{z}/{x}/{y}.png', {}),
         icon: './map_tiles/64/pd_kerys.png',
-        name: 'Kerys'
+        name: 'Kerys',
+        techname: reduceString('AnKeryscien')
     },
     {
         layer: L.tileLayer('map_tiles/inis-gallia/{z}/{x}/{y}.png', {}),
         icon: './map_tiles/64/pd_inis-gallia.png',
-        name: 'Inis-Gallia'
+        name: 'Inis-Gallia',
+        techname: reduceString('Inis-Gallia')
     },
     {
         layer: L.tileLayer('map_tiles/merrie/{z}/{x}/{y}.png', {}),
         icon: './map_tiles/64/pd_merrie.png',
-        name: 'Merrie'
+        name: 'Merrie',
+        techname: reduceString('Merrie')
     },
     {
         layer: L.tileLayer('map_tiles/lyonesse/{z}/{x}/{y}.png', {}),
         icon: './map_tiles/64/pd_lyonesse.png',
-        name: 'Lyonesse'
+        name: 'Lyonesse',
+        techname: reduceString('Lyonesse')
     }
 ];
 
@@ -52,11 +138,15 @@ const basemaps = [
 var mapdata = new Object();
 var catalog = new Object();
 
+// setup datastructures per map
 basemaps.forEach((mapval) => {
     mapname = reduceString(mapval.name);
     mapdata[mapname] = new Object();
+    usermapsettings[mapname] = { 'zoom': 1, 'x': 2048, 'y': 2048 };
+
     // location gets data of each location for later processing
     mapdata[mapname]['locations'] = new Object();
+
     // datalayer is master-maplaser to held all locations of a map
     // if we enable a map we'll addLayer() with his data and removeLayer for previous map
     mapdata[mapname]['mapdatalayer'] = new Object();
@@ -97,7 +187,12 @@ fetchCategoriesAndLocations().then(([categories, locations]) => {
     ActivateMap(currentmapname, prevmapname);
 
     BuildCategorySelection(mapobjectcategories);
+
+    setLastMap(); // restore last map
+
     ActivateFilterEvents();
+
+    initMapActions(map);
 
     // console.log('mapobjectcategories', mapobjectcategories);
     // console.log('mapdata', mapdata);
@@ -107,24 +202,6 @@ fetchCategoriesAndLocations().then(([categories, locations]) => {
     toastError(error, 'Error on loading ');
 });
 
-/**
- * add Event Listeners
- */
-map.addEventListener("basemapChange", handleMapChange);
-
-/**
- * Handles the basemap change event.
- * @param {Object} event - The event object.
- */
-function handleMapChange(event) {
-    prevmapname = currentmapname;
-    currentmapname = reduceString(event.name);
-
-    // hide all filters
-    onFilterHideAll();
-    // reset filters (or copy them from old to this map)
-    ActivateMap(currentmapname, prevmapname);
-}
 
 /**
  * This event handler is triggered when a marker has been doubleClicked
@@ -148,6 +225,7 @@ function onEventMarkerDblClick(e) {
     // Add an event listener for dragend, which will trigger only once
     marker.once('dragend', onEventMarkerDragged);
 }
+
 
 /**
  * This method is triggered when a marker has been dragged
@@ -189,6 +267,14 @@ function onEventMarkerDragged(e) {
         .catch((error) => toastError(error, 'Error while saving your updated marker'));
 }
 
+
+/**
+ * Event handler to enable the create new marker logic.
+ *
+ * Invoked by click on +new
+ *
+ * @param {*} evt
+ */
 function onCreateMarker(evt) {
     let ct_slug = evt.currentTarget.getAttribute('data-pmap-slugt');
     let c_slug = evt.currentTarget.getAttribute('data-pmap-slug');
@@ -212,6 +298,7 @@ function onCreateMarker(evt) {
 
 }
 
+
 /**
  * initialize Add Marker Pane and make it collapsible
  */
@@ -229,6 +316,12 @@ function initAddMarkerPane() {
 }
 
 
+/**
+ * Event handler if new marker has been positioned on the map.
+ * New marker is draggable till he has been saved
+ *
+ * @param {*} event
+ */
 function onMapClickNewMarker(event) {
     // click done - remove click event from map
     map.removeEventListener('click', onMapClickNewMarker);
@@ -298,7 +391,7 @@ function onSaveAddMarker(event) {
 
 
     // clean up
-    if(obj_newmarker) {
+    if (obj_newmarker) {
         arr_newmarkerlist[obj_newmarker.uuid].dragging.disable();
         arr_newmarkerlist[obj_newmarker.uuid]._icon.classList.remove("drag_marker");
     }
@@ -319,7 +412,7 @@ function onCancelAddMarker(event) {
     // remove the event listener here as well in case someone has not set a icon
     map.removeEventListener('click', onMapClickNewMarker);
 
-    if(obj_newmarker.uuid) {
+    if (obj_newmarker.uuid) {
         if (map.hasLayer(arr_newmarkerlist[obj_newmarker.uuid])) {
             map.removeLayer(arr_newmarkerlist[obj_newmarker.uuid]);
         }
@@ -374,6 +467,11 @@ function CreateMapCategorystorage(categories) {
     return (mapobjectcategories);
 }
 
+/**
+ * Build the UI for oject selection (aka "Filter")
+ *
+ * @param {*} mapobjectcategories
+ */
 function BuildCategorySelection(mapobjectcategories) {
     // iterate over object "mapobjectcategories" and iterate over each child in "Categories"
     const tpl_sidebar_outer = document.querySelector("#tplsidebarouter")
@@ -410,6 +508,7 @@ function BuildCategorySelection(mapobjectcategories) {
 
 }
 
+
 /**
  * Fill map data with markers from locations.
  * parse locations into data structure "Mapdata" and map markers to the layer
@@ -430,16 +529,16 @@ function fillMapdata(locations, mapdata) {
 
         var tooltip_text = location.cat_name;
         var marker_class = '';
-        if(location.description) {
-            tooltip_text +=  '<br>' + location.description;
+        if (location.description) {
+            tooltip_text += '<br>' + location.description;
             marker_class = 'marker_icon_bg'
         }
 
         // define icon
         var pdIcon = L.icon({
             iconUrl: '/images/icons/' + cSlug + '.png',
-            iconSize:     [32, 32], // size of the icon
-            iconAnchor:   [16, 16], // point of the icon which will correspond to marker's location
+            iconSize: [32, 32], // size of the icon
+            iconAnchor: [16, 16], // point of the icon which will correspond to marker's location
             shadowAnchor: [32, 16],
             className: marker_class
         });
@@ -451,7 +550,7 @@ function fillMapdata(locations, mapdata) {
             icon: pdIcon,
         });
 
-        if(location.description) {
+        if (location.description) {
             marker.bindTooltip(tooltip_text, {
                 permanent: false,
                 direction: 'bottom',
@@ -466,12 +565,20 @@ function fillMapdata(locations, mapdata) {
         });
 
         // Add marker to map data layer
-        if(location.pd_map) {
+        if (location.pd_map) {
             mapdata[location.pd_map]['mapdatalayer'][ctSlug][cSlug].addLayer(marker);
         }
     });
 }
 
+
+/**
+ * Activates additional PaxMap Layers after a map has changed.
+ * Funtion is called after onMapChange Event
+ *
+ * @param {*} newmap
+ * @param {*} oldmap
+ */
 function ActivateMap(newmap, oldmap) {
     // remove old map
     if (oldmap) {
@@ -537,6 +644,7 @@ function onFilterHideAll(evt) {
     }
 }
 
+
 /**
  * Event Handler for Click on Category Group Link
  * @param {*} evt
@@ -546,7 +654,7 @@ function onFilterGroupClick(evt) {
     let ct_slug = evt.currentTarget.getAttribute('data-pmap-slugt');
     let collapsible = document.getElementById('ctslug-' + ct_slug);
 
-    if(collapsible.classList.contains("open")) {
+    if (collapsible.classList.contains("open")) {
         collapsible.classList.remove('open');
         evt.currentTarget.querySelector('i.collapseicon').classList.remove("show");
     } else {
@@ -601,10 +709,11 @@ function filterToggleCategory(ct_slug, c_slug) {
 
 }
 
-/**
- *  Show a category type and all child categories on the map
- * set proper filter UI
 
+/**
+ * Show a category type and all child categories on the map
+ * set proper filter UI
+ *
  * @param {*} ct_slug
  */
 function activateFilterCategoryType(ct_slug) {
@@ -646,6 +755,7 @@ function deActivateFilterCategoryType(ct_slug) {
         icon.classList.add("notactive");
     }
 }
+
 
 /**
  * show a category on the map
@@ -725,6 +835,7 @@ function addHistory(ct_slug, c_slug, name) {
     renderHistory();
 }
 
+
 /**
  * render the history from the history array into the sidebar
  */
@@ -746,7 +857,7 @@ function renderHistory() {
         tpl_history_clone.querySelector(".sidebar-link").textContent = hitem.name;
         tpl_history_clone.querySelector('[data-pmap-slugt=""]').setAttribute('data-pmap-slugt', hitem.ct_slug);
         tpl_history_clone.querySelector('[data-pmap-slug=""]').setAttribute('data-pmap-slug', hitem.c_slug);
-        if(user_is_loggedin) {
+        if (user_is_loggedin) {
             let action_link = tpl_history_clone.querySelector(".history-action");
             action_link.classList.remove("d-none");
             action_link.setAttribute('data-pmap-slugt', hitem.ct_slug);
@@ -756,6 +867,7 @@ function renderHistory() {
         history_dom.append(tpl_history_clone);
     }
 }
+
 
 /**
  * Find an element in the history
@@ -774,6 +886,8 @@ function findElemInHistory(arr, ct_slug, c_slug) {
     }
     return false;
 }
+
+
 
 // ################################################
 //
@@ -910,6 +1024,9 @@ function showUserLoggedIn(username, avatar) {
     renderHistory();
 }
 
+/**
+ * if user logout
+ */
 function Logout() {
     Cookies.remove('atok');
     Cookies.remove('username');
@@ -918,11 +1035,16 @@ function Logout() {
     showLogin();
 }
 
+/**
+ * Initialize anything required BEFORE the map and data structures is initialized
+ *
+ */
 function init() {
     initLogin();
 
     initAddMarkerPane();
 }
+
 
 /**
  * Check if user is logged in and set the navbar accordingly
@@ -935,6 +1057,135 @@ function initLogin() {
         showUserLoggedIn(cookie_user, Cookies.get('useravatar'));
     }
 }
+
+
+/**
+ * After the map has been loaded add some eventListeners and restore proper state of the map
+ * @param {*} map
+ */
+function initMapActions(map) {
+
+    map.addEventListener("basemapChange", handleMapChange);
+    map.addEventListener("zoomend", handleMapZoomChange);
+    map.addEventListener("moveend", handleMapMoveChange);
+
+    setUserMapSettings(); // restore last pos and zoom level
+    //document.getElementById('blabla').addEventListener("click", handleTestCase);
+}
+
+
+/**
+ * Set last postion and zoom level for each map.
+ *
+ * @returns false if setting not found in local storage
+ */
+function setUserMapSettings() {
+
+    lc_usermapsettings = localStorage.getItem('usermapsettings');
+    if(!lc_usermapsettings) {
+        return false;
+    }
+    usermapsettings = JSON.parse(lc_usermapsettings);
+
+    if(usermapsettings[currentmapname]) {
+        map.setView([usermapsettings[currentmapname].y, usermapsettings[currentmapname].x], usermapsettings[currentmapname].zoom);
+    }
+}
+
+/**
+ * Handles the basemap change event.
+ * @param {Object} event - The event object.
+ */
+function handleMapChange(event) {
+    prevmapname = currentmapname;
+    currentmapname = reduceString(event.name);
+
+    localStorage.setItem('paxmap', currentmapname);
+
+    // restore last pos and zoom level
+    setUserMapSettings();
+
+    // >>> get filter-settings from local storage
+
+    // hide all filters
+    onFilterHideAll();
+    // reset filters (or copy them from old to this map)
+    ActivateMap(currentmapname, prevmapname);
+}
+
+
+/**
+ * Event handler for Map onZoomChange event
+ * persist the zoom level on the current map
+ *
+ * @param {event} event
+ */
+function handleMapZoomChange(event) {
+    usermapsettings[currentmapname].zoom = event.target.getZoom();
+
+    persistUserMapSettings();
+}
+
+
+/**
+ * Event handler for Map onMove event
+ * persist the x/y position on the current map
+ *
+ * @param {*} event
+ */
+function handleMapMoveChange(event) {
+    let pos = event.target.getCenter();
+    usermapsettings[currentmapname].x = pos.lng;
+    usermapsettings[currentmapname].y = pos.lat;
+
+    persistUserMapSettings();
+}
+
+
+/**
+ * External trigger to trigger click event  L.switchBasemap to change the map in a compatible manner
+ *
+ * requires patched L.switchBasemap with ID for the element the click event is attached to
+ *
+ * @param {E} name
+ */
+function switchMap(name) {
+    const myElement = document.getElementById('LSwitchBasemap-' + name);
+    if(myElement) {
+        triggerEvent(myElement, 'click');
+        myElement.classList.remove('hidden'); // show the current map element
+    }
+}
+
+
+/**
+ * restore last active map from localStorage
+ */
+function setLastMap() {
+    // restore last active map
+    var lc_currentmapname = localStorage.getItem('paxmap');
+    if(lc_currentmapname) {
+        currentmapname = lc_currentmapname;
+        switchMap(currentmapname);
+    }
+}
+
+/**
+ * Write usermapsettings (zoom, x/y) for each map to localStorage
+ * Used to restore map individual view state on map change or reload
+ */
+function persistUserMapSettings() {
+    localStorage.setItem('usermapsettings', JSON.stringify(usermapsettings));
+}
+
+/**
+ * ignore this event handler
+ * @param {i} event
+ */
+function handleTestCase(event) {
+    switchMap('Inis-Gallia');
+}
+
 
 // ################################################
 //
@@ -951,9 +1202,13 @@ function closeModalById(id) {
     modal.hide();
 }
 
+/**
+ * Create a V4 UUID
+ * @returns string UUID
+ */
 function uuidv4() {
     return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c =>
-      (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16)
+        (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16)
     );
 }
 
@@ -1004,7 +1259,7 @@ function toastError(msg, title) {
         location: 'bottom-right',
         theme: 'brutalist',
     });
-    console.error(title,msg);
+    console.error(title, msg);
 }
 
 
@@ -1020,3 +1275,20 @@ function setMultipleAttributesonElement(elem, elemAttributes) {
     });
 }
 
+/**
+ * Event Dispatcher
+ *
+ * Anwendung:
+ *   const myElement = document.getElementById('my-element');
+ *   myElement.addEventListener('click', e => console.log(e.detail));
+ *   triggerEvent(myElement, 'click', { username: 'bob' });
+ *
+ * Credits: https://www.30secondsofcode.org/js/s/trigger-event/
+ *
+ * @param {*} el
+ * @param {*} eventType
+ * @param {*} detail
+ * @returns
+ */
+const triggerEvent = (el, eventType, detail) =>
+    el.dispatchEvent(new CustomEvent(eventType, { detail }));

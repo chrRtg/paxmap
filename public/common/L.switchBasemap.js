@@ -31,6 +31,7 @@ L.Control.basemapsSwitcher = L.Control.extend({
             obj.id = index
 
             const imgContainer = L.DomUtil.create('div', 'basemapImg');
+            imgContainer.id = 'LSwitchBasemap-' + obj.techname;
             const img = L.DomUtil.create('div');
             const name = L.DomUtil.create('div', 'name');
             const check = L.DomUtil.create('div', 'check');
@@ -40,16 +41,16 @@ L.Control.basemapsSwitcher = L.Control.extend({
                 this.activeMap = obj
                 check.classList.add('activeMap');
             }
-            
+
             img.style.backgroundImage = `url(${obj.icon})`;
             imgContainer.append(img)
             img.append(check)
             img.append(name)
-            
+
             imgContainer.addEventListener('click', () =>{
 
                 this._removeLayers(obj.layer);
-                
+
                 if(!obj.layer?._map){
                     obj.layer.addTo(this._map);
                     obj.layer.bringToBack()
@@ -99,5 +100,5 @@ L.Control.basemapsSwitcher = L.Control.extend({
 })
 
 L.basemapsSwitcher = function(layers, options){
-    return new L.Control.basemapsSwitcher(layers, options);  
+    return new L.Control.basemapsSwitcher(layers, options);
 }
