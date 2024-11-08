@@ -28,8 +28,8 @@ class PdlocationApiController extends BaseController
         // Build the query to fetch Pdlocations with their associated categories and category types
         $query = Pdlocation::join('categories', 'categories.id', '=', 'pdlocations.category_id')
             ->join('category_types', 'category_types.id', '=', 'categories.category_type_id')
-            ->orderBy('category_types.name')
-            ->orderBy('categories.name');
+            ->orderBy('category_types.machine_name')
+            ->orderBy('categories.slug');
 
         // Apply map filter if 'mapname' is provided
         if ($mapname) {
@@ -111,6 +111,8 @@ class PdlocationApiController extends BaseController
             ->join('category_types', 'category_types.id', '=', 'categories.category_type_id')
             ->select(["categories.id as cat_id", "categories.name as cat_name", "categories.slug as cat_slug", "categories.category_type_id as cattype_id", "category_types.name as cattype_name", "category_types.machine_name as cattype_slug"])
             ->where('categories.enabled', 1)
+            ->orderBy('category_types.machine_name')
+            ->orderBy('categories.slug')
             ->get();
 
         return response()->json($categories);
