@@ -112,7 +112,7 @@ class PdlocationApiController extends BaseController
             ->select(["categories.id as cat_id", "categories.name as cat_name", "categories.slug as cat_slug", "categories.category_type_id as cattype_id", "category_types.name as cattype_name", "category_types.machine_name as cattype_slug"])
             ->where('categories.enabled', 1)
             ->orderBy('category_types.machine_name')
-            ->orderBy('categories.slug')
+            ->orderBy('categories.name')
             ->get();
 
         return response()->json($categories);
