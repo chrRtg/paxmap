@@ -2,7 +2,7 @@
  * Globals
  */
 
- 
+
 ::-webkit-scrollbar {
   width: 3px;
 }
@@ -44,8 +44,8 @@
   transition: all 0.35s ease-in-out;
 }
 
-/* 
- * Collapsable Sidebar 
+/*
+ * Collapsable Sidebar
  */
 #sidebar {
   max-width: 264px;
@@ -145,8 +145,8 @@ i.collapseicon.show {
   opacity: 0;
   padding: 0px;
   box-sized: border-box;
-  transition: opacity 400ms ease, display 100ms ease allow-discrete; 
-  
+  transition: opacity 400ms ease, display 100ms ease allow-discrete;
+
   &.open {
     opacity: 1;
     display: block;
@@ -167,13 +167,19 @@ i.collapseicon.show {
   margin-right: 8px;
 }
 
+.marker_descicon_bg {
+  border-radius: 3rem 3rem;
+  border: 1px solid rgb(221, 117, 30);
+  background-color: rgb(255, 255, 255, 20%);
+}
+
 .marker_icon_bg {
   border-radius: 3rem 3rem;
-  border: 1px solid #dd751e;
+  background-color: rgb(255, 255, 255, 20%);
 }
 
 .drag_marker {
-  background-color: rgb(255 255 255 50%); 
+  background-color: rgb(255, 255, 255, 50%);
   width: 3rem;
   height: 3rem;
   display: block;
@@ -222,7 +228,7 @@ i.collapseicon.show {
 }
 
 .addmarkerpane textarea {
-  width: 100%;  
+  width: 100%;
   padding: 0.3rem 0.3rem;
   background-color: #391e07;
   color: #ffffff;

@@ -528,15 +528,15 @@ function fillMapdata(locations, mapdata) {
         }
 
         var tooltip_text = location.cat_name;
-        var marker_class = '';
+        var marker_class = 'marker_icon_bg';
         if (location.description) {
             tooltip_text += '<br>' + location.description;
-            marker_class = 'marker_icon_bg'
+            marker_class = 'marker_descicon_bg'
         }
 
         // define icon
         var pdIcon = L.icon({
-            iconUrl: '/images/icons/' + cSlug + '.png',
+            iconUrl: '/images/icons/' + reduceString(cSlug) + '.png',
             iconSize: [32, 32], // size of the icon
             iconAnchor: [16, 16], // point of the icon which will correspond to marker's location
             shadowAnchor: [32, 16],
