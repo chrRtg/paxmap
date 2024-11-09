@@ -550,15 +550,13 @@ function fillMapdata(locations, mapdata) {
             icon: pdIcon,
         });
 
-        if (location.description) {
-            marker.bindTooltip(tooltip_text, {
-                permanent: false,
-                direction: 'bottom',
-                offset: L.point(0, 14),
-                noWrap: false,
-                opacity: 0.9
-            });
-        }
+        marker.bindTooltip(tooltip_text, {
+            permanent: false,
+            direction: 'bottom',
+            offset: L.point(0, 14),
+            noWrap: false,
+            opacity: 0.9
+        });
 
         marker.on('dblclick', (e) => {
             onEventMarkerDblClick(e);
