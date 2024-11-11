@@ -121,7 +121,7 @@ const basemaps = [
         techname: reduceString('Inis-Gallia')
     },
     {
-        layer: L.tileLayer('map_tiles/merrie/{z}/{x}/{y}.png', {}),
+        layer: L.tileLayer('map_tiles/merrie/{z}/{x}/{y}.png?v=241110', {}),
         icon: './map_tiles/64/pd_merrie.png',
         name: 'Merrie',
         techname: reduceString('Merrie')
@@ -261,7 +261,7 @@ function onEventMarkerDragged(e) {
         redirect: "follow"
     };
 
-    fetch("/api/pdlocations" + myCustomId, requestOptions)
+    fetch("/api/pdlocations/" + myCustomId, requestOptions)
         .then((response) => response.text())
         .then((result) => toastSuccess('new location saved'))
         .catch((error) => toastError(error, 'Error while saving your updated marker'));
