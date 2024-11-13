@@ -1152,11 +1152,36 @@ function getUserMapSettings() {
     }
 }
 
+
+/**
+ * get filter settings from local storage
+ * Adds category types and categories which were added in the meantime to the stored object
+ */
 function getUserFilterSettings() {
     var lc_filterstate = localStorage.getItem('filterstate');
 
     if(lc_filterstate) {
-        filterstate = JSON.parse(lc_filterstate);
+        storage_filterstate = JSON.parse(lc_filterstate);
+
+        // walk through emtpy filterstate from categories, add Categorie Types and Categories not exisiting in the stored data
+        // because they were added in the meantime
+        for(let ct_slug in filterstate) {
+            if(!storage_filterstate[ct_slug]) {
+                storage_filterstate[ct_slug] = new Object();
+                storage_filterstate[ct_slug]['_state'] = 0;
+            }
+            // iterate over categories in current category type
+            for (let c_slug in filterstate[ct_slug]) {
+                if(c_slug == '_state') {continue;}
+                if(!storage_filterstate[ct_slug][c_slug]) {
+                    storage_filterstate[ct_slug][c_slug] = false;
+                }
+                storage_filterstate[ct_slug][c_slug] = false;
+            }
+        }
+
+        filterstate = storage_filterstate;
+
         renderFilterState();
     }
 }
