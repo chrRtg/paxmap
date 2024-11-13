@@ -694,6 +694,10 @@ function onFilterElemClick(evt) {
     filterToggleCategory(ct_slug, c_slug);
 }
 
+
+/**
+ * renders and set the active and incactive states in the filter
+ */
 function renderFilterState() {
     var c_num_active = 0;
     var c_num_inactive = 0;
@@ -782,7 +786,10 @@ function deActivateFilterCategoryType(ct_slug) {
     renderFilterState();
 }
 
-
+/**
+ * set icon of Category type to reflect all categories inside were selected
+ * @param {*} ct_slug
+ */
 function setFilterCategoryTypeIconActive(ct_slug) {
     let elem_t = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-type="category"]');
     if (elem_t) {
@@ -794,6 +801,10 @@ function setFilterCategoryTypeIconActive(ct_slug) {
     }
 }
 
+/**
+ * set icon of Category type to reflect no categories inside were selected
+ * @param {*} ct_slug
+ */
 function setFilterCategoryTypeIconInactive(ct_slug) {
     let elem_t = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-type="category"]')
     if (elem_t) {
@@ -805,6 +816,10 @@ function setFilterCategoryTypeIconInactive(ct_slug) {
     }
 }
 
+/**
+ * set icon of Category type to reflect at least one but not all categories inside were selected
+ * @param {*} ct_slug
+ */
 function setFilterCategoryTypeIconPartial(ct_slug) {
     let elem_t = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-type="category"]')
     if (elem_t) {
@@ -1059,6 +1074,7 @@ function showLogin() {
     user_is_loggedin = false;
 }
 
+
 /**
  * Hides in the Navbar the Login Link
  * Shows instead the Logout Link and clears the Username
@@ -1185,6 +1201,9 @@ function getUserFilterSettings() {
     }
 }
 
+/**
+ * get History from Local Storage and activates it on the map
+ */
 function getUserHistory() {
     var lc_history = localStorage.getItem('history');
 
