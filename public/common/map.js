@@ -1176,7 +1176,6 @@ function getUserFilterSettings() {
                 if(!storage_filterstate[ct_slug][c_slug]) {
                     storage_filterstate[ct_slug][c_slug] = false;
                 }
-                storage_filterstate[ct_slug][c_slug] = false;
             }
         }
 
