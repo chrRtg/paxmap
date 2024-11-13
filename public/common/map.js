@@ -15,6 +15,7 @@ butterup.options.maxToasts = 5; // default
 butterup.options.toastLife = 2500; // in ms
 
 let history = new Array();
+let filterstate = new Object();
 let category_lookuptable = [];
 const MAX_HISTORY_LEN = 5;
 
@@ -479,6 +480,8 @@ function BuildCategorySelection(mapobjectcategories) {
 
     for (const [key, value] of Object.entries(mapobjectcategories)) {
         // console.log(`${key}: ${value.name}: ${value.slug}`);
+        filterstate[value.slug] = new Object();
+        filterstate[value.slug]['_state'] = 0;
 
         // create category Types
         let tplouter_clone = tpl_sidebar_outer.content.cloneNode(true);
@@ -489,14 +492,14 @@ function BuildCategorySelection(mapobjectcategories) {
         tplouter_clone.querySelector('[data-pmap-slugt=""]').setAttribute('data-pmap-slugt', value.slug);
 
         var icon = tplouter_clone.querySelector('.filtericon');
-        icon.addEventListener('click', onEventCtIconClick);
-
-
+        icon.addEventListener('click', onEventCategoryTypeIconClick);
 
         document.querySelector("#sidebarfilter").append(tplouter_clone);
 
         // add categories
         for (const [ckey, cvalue] of Object.entries(mapobjectcategories[key]['categories'])) {
+            filterstate[value.slug][cvalue.slug] = false;
+
             let tplinner_clone = tpl_sidebar_inner.content.cloneNode(true);
             tplinner_clone.querySelector(".sidebartext").textContent = cvalue.name;
             setMultipleAttributesonElement(tplinner_clone.querySelector('[data-pmap-slug=""]'), { "data-pmap-slug": cvalue.slug, "data-pmap-slugt": value.slug });
@@ -504,8 +507,6 @@ function BuildCategorySelection(mapobjectcategories) {
             //console.log(`${ckey}: ${cvalue.name}: ${cvalue.slug}`);
         }
     }
-
-
 }
 
 
@@ -645,6 +646,8 @@ function onFilterHideAll(evt) {
 
 /**
  * Event Handler for Click on Category Group Link
+ * Clickt expand/collapse the filter group
+ *
  * @param {*} evt
  */
 function onFilterGroupClick(evt) {
@@ -664,14 +667,15 @@ function onFilterGroupClick(evt) {
 
 /**
  * Event Handler for Click on Category Group Show/Hide Icon
+ * Click shows or hides all mapitems in the group
  * @param {*} evt
  */
-function onEventCtIconClick(evt) {
+function onEventCategoryTypeIconClick(evt) {
 
     evt.stopPropagation();
     let ct_slug = evt.target.closest('a').getAttribute('data-pmap-slugt'); //get Link the Icon is embedded into to get parameter
 
-    if (evt.target.classList.contains("active")) {
+    if(filterstate[ct_slug]['_state']) {
         deActivateFilterCategoryType(ct_slug);
     } else {
         activateFilterCategoryType(ct_slug);
@@ -690,21 +694,57 @@ function onFilterElemClick(evt) {
     filterToggleCategory(ct_slug, c_slug);
 }
 
+function renderFilterState() {
+    var c_num_active = 0;
+    var c_num_inactive = 0;
+
+    for(let ct_slug in filterstate) {
+        // iterate over categories in current category type
+        for (let c_slug in filterstate[ct_slug]) {
+            if(c_slug == '_state') {continue;}
+
+            if(filterstate[ct_slug][c_slug]  == true) {
+                showFilterCategory(ct_slug, c_slug);
+                c_num_active++;
+            } else {
+                hideFilterCategory(ct_slug, c_slug);
+                c_num_inactive++;
+            }
+        }
+        // set state for category type
+        if(c_num_active == 0) {
+            filterstate[ct_slug]['_state'] = 0;
+            setFilterCategoryTypeIconInactive(ct_slug);
+        } else if (c_num_inactive == 0) {
+            filterstate[ct_slug]['_state'] = 1;
+            setFilterCategoryTypeIconActive(ct_slug);
+        } else {
+            filterstate[ct_slug]['_state'] = 2;
+            setFilterCategoryTypeIconPartial(ct_slug);
+        }
+        c_num_active = 0;
+        c_num_inactive = 0;
+    }
+
+    localStorage.setItem('filterstate', JSON.stringify(filterstate));
+}
+
 
 /**
- * Show or hide a category layer on the current map#
+ * Show or hide a item category on the current map
  *
  * @param {*} ct_slug
  * @param {*} c_slug
  */
 function filterToggleCategory(ct_slug, c_slug) {
-    if (map.hasLayer(mapdata[currentmapname]['mapdatalayer'][ct_slug][c_slug])) {
-        deActivateFilterCategory(ct_slug, c_slug);
+
+    if(filterstate[ct_slug][c_slug] == true) {
+        filterstate[ct_slug][c_slug] = false;
     } else {
-        activateFilterCategory(ct_slug, c_slug);
+        filterstate[ct_slug][c_slug] = true;
         addHistory(ct_slug, c_slug, category_lookuptable[c_slug].name);
     }
-
+    renderFilterState();
 }
 
 
@@ -715,20 +755,14 @@ function filterToggleCategory(ct_slug, c_slug) {
  * @param {*} ct_slug
  */
 function activateFilterCategoryType(ct_slug) {
+
+    filterstate[ct_slug]['_state'] = 1;
     // activate all elements inside
-    for (let c_slug in mapdata[currentmapname]['mapdatalayer'][ct_slug]) {
-        let elem = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-slug=' + CSS.escape(c_slug) + '][data-pmap-type="item"]')
-        activateFilterCategory(ct_slug, c_slug);
+    for(let c_slug in filterstate[ct_slug]) {
+        if(c_slug == '_state') {continue;}
+        filterstate[ct_slug][c_slug] = true;
     }
-    // activate category type
-    let elem_t = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-type="category"][data-pmap-type="category"]');
-    if (elem_t) {
-        let icon = elem_t.querySelector('i.filtericon');
-        icon.classList.remove("fa-regular");
-        icon.classList.remove("notactive");
-        icon.classList.add("fa-solid");
-        icon.classList.add("active");
-    }
+    renderFilterState();
 }
 
 /**
@@ -738,31 +772,58 @@ function activateFilterCategoryType(ct_slug) {
  * @param {*} ct_slug
  */
 function deActivateFilterCategoryType(ct_slug) {
-    // activate all elements inside
-    for (let c_slug in mapdata[currentmapname]['mapdatalayer'][ct_slug]) {
-        let elem = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-slug=' + CSS.escape(c_slug) + '][data-pmap-type="item"]')
-        deActivateFilterCategory(ct_slug, c_slug, elem);
+
+    filterstate[ct_slug]['_state'] = 0;
+    // deactivate all elements inside
+    for(let c_slug in filterstate[ct_slug]) {
+        if(c_slug == '_state') {continue;}
+        filterstate[ct_slug][c_slug] = false;
     }
-    // deactivate category type
+    renderFilterState();
+}
+
+
+function setFilterCategoryTypeIconActive(ct_slug) {
+    let elem_t = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-type="category"]');
+    if (elem_t) {
+        let icon = elem_t.querySelector('i.filtericon');
+        icon.classList.remove("fa-regular");
+        icon.classList.add("fa-solid");
+        icon.classList.remove("fa-circle-half-stroke");
+        icon.classList.add("fa-circle");
+    }
+}
+
+function setFilterCategoryTypeIconInactive(ct_slug) {
     let elem_t = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-type="category"]')
     if (elem_t) {
         let icon = elem_t.querySelector('i.filtericon');
         icon.classList.remove("fa-solid");
-        icon.classList.remove("active");
         icon.classList.add("fa-regular");
-        icon.classList.add("notactive");
+        icon.classList.remove("fa-circle-half-stroke");
+        icon.classList.add("fa-circle");
     }
 }
 
-
+function setFilterCategoryTypeIconPartial(ct_slug) {
+    let elem_t = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-type="category"]')
+    if (elem_t) {
+        let icon = elem_t.querySelector('i.filtericon');
+        //
+        icon.classList.remove("fa-regular");
+        icon.classList.add("fa-solid");
+        icon.classList.remove("fa-circle");
+        icon.classList.add("fa-circle-half-stroke");
+    }
+}
 /**
  * show a category on the map
- * set proper filter UI
+ * set filter icon to active
  *
  * @param {*} ct_slug
  * @param {*} c_slug
  */
-function activateFilterCategory(ct_slug, c_slug) {
+function showFilterCategory(ct_slug, c_slug) {
     map.addLayer(mapdata[currentmapname]['mapdatalayer'][ct_slug][c_slug]);
 
     // if no icon the event does not come from the filter. Therefore fetch the filter to properly set visual state
@@ -780,13 +841,13 @@ function activateFilterCategory(ct_slug, c_slug) {
 }
 
 /**
- * hide a category on the map
- * set proper filter UI
+ * hide a single category on the map
+ * set filter icon to in-active
  *
  * @param {*} ct_slug
  * @param {*} c_slug
  */
-function deActivateFilterCategory(ct_slug, c_slug) {
+function hideFilterCategory(ct_slug, c_slug) {
     map.removeLayer(mapdata[currentmapname]['mapdatalayer'][ct_slug][c_slug]);
 
     // if no icon the event does not come from the filter. Therefore fetch the filter to properly set visual state
@@ -864,6 +925,8 @@ function renderHistory() {
 
         history_dom.append(tpl_history_clone);
     }
+
+    localStorage.setItem('history', JSON.stringify(history));
 }
 
 
@@ -994,7 +1057,6 @@ function showLogin() {
 
     // set user to logged out
     user_is_loggedin = false;
-    renderHistory();
 }
 
 /**
@@ -1019,7 +1081,6 @@ function showUserLoggedIn(username, avatar) {
 
     // set user to loggedIn
     user_is_loggedin = true;
-    renderHistory();
 }
 
 /**
@@ -1029,6 +1090,7 @@ function Logout() {
     Cookies.remove('atok');
     Cookies.remove('username');
     Cookies.remove('useravatar');
+    history = [];
     renderHistory();
     showLogin();
 }
@@ -1039,7 +1101,6 @@ function Logout() {
  */
 function init() {
     initLogin();
-
     initAddMarkerPane();
 }
 
@@ -1067,8 +1128,9 @@ function initMapActions(map) {
     map.addEventListener("zoomend", handleMapZoomChange);
     map.addEventListener("moveend", handleMapMoveChange);
 
-    setUserMapSettings(); // restore last pos and zoom level
-    //document.getElementById('blabla').addEventListener("click", handleTestCase);
+    getUserMapSettings(); // restore last pos and zoom level
+    getUserFilterSettings(); // restore filter settings from localstorage
+    getUserHistory();
 }
 
 
@@ -1077,7 +1139,7 @@ function initMapActions(map) {
  *
  * @returns false if setting not found in local storage
  */
-function setUserMapSettings() {
+function getUserMapSettings() {
 
     lc_usermapsettings = localStorage.getItem('usermapsettings');
     if(!lc_usermapsettings) {
@@ -1087,6 +1149,24 @@ function setUserMapSettings() {
 
     if(usermapsettings[currentmapname]) {
         map.setView([usermapsettings[currentmapname].y, usermapsettings[currentmapname].x], usermapsettings[currentmapname].zoom);
+    }
+}
+
+function getUserFilterSettings() {
+    var lc_filterstate = localStorage.getItem('filterstate');
+
+    if(lc_filterstate) {
+        filterstate = JSON.parse(lc_filterstate);
+        renderFilterState();
+    }
+}
+
+function getUserHistory() {
+    var lc_history = localStorage.getItem('history');
+
+    if(lc_history) {
+        history = JSON.parse(lc_history);
+        renderHistory();
     }
 }
 
@@ -1101,13 +1181,11 @@ function handleMapChange(event) {
     localStorage.setItem('paxmap', currentmapname);
 
     // restore last pos and zoom level
-    setUserMapSettings();
+    getUserMapSettings();
 
-    // >>> get filter-settings from local storage
+    // get filter-settings from local storage
+    getUserFilterSettings();
 
-    // hide all filters
-    onFilterHideAll();
-    // reset filters (or copy them from old to this map)
     ActivateMap(currentmapname, prevmapname);
 }
 
