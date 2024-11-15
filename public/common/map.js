@@ -339,6 +339,9 @@ function onMapClickNewMarker(event) {
     // Add marker to map data layer
     mapdata[currentmapname]['mapdatalayer'][obj_newmarker.ct_slug][obj_newmarker.c_slug].addLayer(marker);
 
+    // take care layer is shown (otherwise the marker is hidden)
+    showFilterCategory(obj_newmarker.ct_slug, obj_newmarker.c_slug);
+
     // after marker is added we can access his _icon
     marker._icon.classList.add("drag_marker");
 }
@@ -364,7 +367,7 @@ function onSaveAddMarker(event) {
     // Description as popup text to marker
     const description_text = document.getElementById('addmarkerform').querySelector('textarea').value;
 
-    // >>> send new pos to server
+
     // update position in DB
     const myHeaders = new Headers();
     myHeaders.append("Authorization", "Bearer " + Cookies.get('atok'));
@@ -758,6 +761,10 @@ function filterToggleCategory(ct_slug, c_slug) {
     renderFilterState();
 }
 
+function showFilterCategory(ct_slug, c_slug) {
+    filterstate[ct_slug][c_slug] = true;
+    renderFilterState();
+}
 
 /**
  * Show a category type and all child categories on the map
