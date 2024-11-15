@@ -707,6 +707,13 @@ function renderFilterState() {
         for (let c_slug in filterstate[ct_slug]) {
             if(c_slug == '_state') {continue;}
 
+            // does the stored filter category still exist?
+            // if it has been disabled or deleted remove it from our stored object
+            if(!mapdata[currentmapname]['mapdatalayer'][ct_slug][c_slug]) {
+                delete filterstate[ct_slug][c_slug];
+                continue;
+            }
+
             if(filterstate[ct_slug][c_slug]  == true) {
                 showFilterCategory(ct_slug, c_slug);
                 c_num_active++;
