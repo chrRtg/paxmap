@@ -5,10 +5,14 @@ var prevmapname = '';
 var usermapsettings = new Object(); // data structure to keep per map last position, zoom, filters and more - to be persisted in a cookie
 
 let user_is_loggedin = false;
+let userprofile = null;
 
+let locations; // object with all locations fetched from API
 let collapse_addmarkerpane = null;
+let collapse_editmarkerpane = null;
 let obj_newmarker = null // object which helds information about a marker to be set
 let arr_newmarkerlist = []; // array with all markers added in this session
+let current_editmarker; // current marker in edit-state
 
 // Butterup Toast Settings
 butterup.options.maxToasts = 5; // default
@@ -146,7 +150,7 @@ basemaps.forEach((mapval) => {
     usermapsettings[mapname] = { 'zoom': 1, 'x': 2048, 'y': 2048 };
 
     // location gets data of each location for later processing
-    mapdata[mapname]['locations'] = new Object();
+    //mapdata[mapname]['locations'] = new Object();
 
     // datalayer is master-maplaser to held all locations of a map
     // if we enable a map we'll addLayer() with his data and removeLayer for previous map
@@ -161,14 +165,17 @@ new L.basemapsSwitcher(basemaps, {
 }).addTo(map);
 
 
-// fetch categories and locations from the API. If bth are fetched process them in fetchCategoriesAndLocations()
+// fetch categories and locations from the API. If boh are fetched process them in fetchCategoriesAndLocations()
 async function fetchCategoriesAndLocations() {
     const [categoriesResponse, locationsResponse] = await Promise.all([
         fetch('/api/categories'),
         fetch('/api/pdlocations')
     ]);
 
-    const locations = await locationsResponse.json();
+    //>>> also fetch profile if logged in to get permissions early
+
+
+    locations = await locationsResponse.json();
     const categories = await categoriesResponse.json();
 
     return [categories, locations];
@@ -218,31 +225,146 @@ function onEventMarkerDblClick(e) {
         return;
     }
 
-    // Enable dragging for the target marker
+    // if any marker in add (new) state, remove him
+    if (obj_newmarker && obj_newmarker.uuid) onCancelAddMarker();
+
+    // if another marker is already in edit state first cancel his edit state
+    if(current_editmarker) {
+        onCancelEditMarker(false); // cancel previous marker
+    }
+
     const marker = e.target;
+    current_editmarker = marker; // make him available in the global scope
+
+    // open Edit Pane
+    var location_key = findLocationById(marker.options.myCustomId);
+    var location = locations[location_key];
+    var name = location.cat_name;
+    var description = location.description;
+
+    // show/hide save buttion according to user rights
+    var editpermission = hasUserPermission('pdlocation edit', location.user_id);
+    if(editpermission) {
+        document.querySelector(".editmarkerpane .editmarkerpanesave").classList.remove('d-none');
+    } else {
+        document.querySelector(".editmarkerpane .editmarkerpanesave").classList.add('d-none');
+    }
+
+    // show/hide delete buttion according to user rights
+    var deletepermission = hasUserPermission('pdlocation delete', location.user_id);
+    if(deletepermission) {
+        document.querySelector(".editmarkerpane .editmarkerpanedelete").classList.remove('d-none');
+    } else {
+        document.querySelector(".editmarkerpane .editmarkerpanedelete").classList.add('d-none');
+    }
+
+    // fill edit pane and show it
+    const elem_createpane = document.querySelector(".editmarkerpane");
+    elem_createpane.querySelector(".mytext").textContent = 'edit ' + name;
+    document.getElementById('editdescription').value = description;
+    collapse_editmarkerpane.show();
+
+    // Enable dragging for the target marker
     marker.dragging.enable();
     marker._icon.classList.add("drag_marker");
+}
 
-    // Add an event listener for dragend, which will trigger only once
-    marker.once('dragend', onEventMarkerDragged);
+/**
+ * Edit Marker - cancel action
+ */
+function onCancelEditMarker(hidepane = true) {
+    const marker = current_editmarker;
+    const { myCustomId } = marker.options;
+
+    if(hidepane) {
+        collapse_editmarkerpane.hide();
+    }
+
+    // reset var with current edit-marker after use
+    current_editmarker = null;
+
+    // Disable dragging for the marker
+    marker.dragging.disable();
+    marker._icon.classList.remove("drag_marker");
+
+    // resest position
+    var location_key = findLocationById(myCustomId);
+    var location = locations[location_key];
+    var newLatLng = new L.LatLng(location.lat, location.lon);
+    marker.setLatLng(newLatLng);
 }
 
 
 /**
- * This method is triggered when a marker has been dragged
- * @param {event} e - the event
+ * Edit Marker - delete action
  */
-function onEventMarkerDragged(e) {
+function onDeleteEditMarker() {
+
+    const marker = current_editmarker;
+    // reset var with current edit-marker after use
+    current_editmarker = null;
+    collapse_editmarkerpane.hide();
+
+    const { myCustomId } = marker.options;
+    var location_key = findLocationById(myCustomId);
+    var location = locations[location_key];
+
+    // remove marker from map
+    map.removeLayer(marker);
+
+
+    // delete in DB
+    const myHeaders = new Headers();
+    myHeaders.append("Authorization", "Bearer " + Cookies.get('atok'));
+    myHeaders.append("Accept", "application/json");
+    myHeaders.append("Content-Type", "application/json");
+
+    const requestOptions = {
+        method: "DELETE",
+        headers: myHeaders,
+        redirect: "follow"
+    };
+
+    fetch("/api/pdlocations/" + location.pd_id, requestOptions)
+        .then((response) => response.text())
+        .then((result) => toastSuccess('Marker deleted'))
+        .catch((error) => toastError(error, 'Error while deleting your marker'));
+
+
+}
+
+/**
+ * Edit Marker - save action
+ *
+ */
+function onSaveEditMarker() {
     // Disable dragging for the marker
-    const marker = e.target;
+    const marker = current_editmarker;
+    current_editmarker = null; // reset him after use
     marker.dragging.disable();
     marker._icon.classList.remove("drag_marker");
 
+    // hide pane
+    collapse_editmarkerpane.hide();
 
     // Log the marker's custom ID and its new location
     const { myCustomId } = marker.options;
     const { lat, lng } = marker.getLatLng();
     //console.log(`Marker drag ended with location ID: ${myCustomId} to: ${lat.toFixed(3)} : ${lng.toFixed(3)}`);
+
+    // update icon and tooltip
+    var location_key = findLocationById(myCustomId);
+    var location = locations[location_key];
+    var description = document.getElementById('editdescription').value;
+    var tooltip_text = location.cat_name;
+    var marker_class = 'marker_icon_bg';
+    if (description) {
+        tooltip_text += '<br>' + description;
+        marker_class = 'marker_descicon_bg'
+    }
+    marker.setTooltipContent(tooltip_text);
+    marker._icon.classList.add(marker_class);
+
 
     // update position in DB
     const myHeaders = new Headers();
@@ -253,7 +375,8 @@ function onEventMarkerDragged(e) {
     const raw = JSON.stringify({
         "lon": lng.toFixed(3),
         "lat": lat.toFixed(3),
-        "map": currentmapname
+        "map": currentmapname,
+        "description": description
     });
     const requestOptions = {
         method: "PUT",
@@ -281,6 +404,16 @@ function onCreateMarker(evt) {
     let c_slug = evt.currentTarget.getAttribute('data-pmap-slug');
     let name = category_lookuptable[c_slug].name;
     let id = category_lookuptable[c_slug].id;
+
+    // if a marker is in Edit mode, cancel him
+    if(current_editmarker) onCancelEditMarker();
+
+    // if a "new" Marker is already on the map, remove him
+    if (obj_newmarker && obj_newmarker.uuid) {
+        if (map.hasLayer(arr_newmarkerlist[obj_newmarker.uuid])) {
+            map.removeLayer(arr_newmarkerlist[obj_newmarker.uuid]);
+        }
+    }
 
     obj_newmarker = {
         name: name,
@@ -316,6 +449,21 @@ function initAddMarkerPane() {
     document.querySelector(".addmarkerpane .addmarkerpanesave").addEventListener('click', function () { onSaveAddMarker(); });
 }
 
+/**
+ * initialize Edit Marker Pane and make it collapsible
+ */
+function initEditMarkerPane() {
+    // make addmarkerpane collapsible
+    const editmarkerpane_elem = document.getElementById('editmarkerpane');
+    collapse_editmarkerpane = new bootstrap.Collapse(editmarkerpane_elem, {
+        toggle: false // This prevents the collapse from toggling immediately
+    });
+
+    // add Event handler for Edit Pane
+    document.querySelector(".editmarkerpane .editmarkerpaneclose").addEventListener('click', function () { onCancelEditMarker(); });
+    document.querySelector(".editmarkerpane .editmarkerpanesave").addEventListener('click', function () { onSaveEditMarker(); });
+    document.querySelector(".editmarkerpane .editmarkerpanedelete").addEventListener('click', function () { onDeleteEditMarker(); });
+}
 
 /**
  * Event handler if new marker has been positioned on the map.
@@ -331,6 +479,8 @@ function onMapClickNewMarker(event) {
     const marker = new L.Marker(event.latlng, {
         draggable: true,
         myCustomId: uuid,
+        ct_slug: obj_newmarker.ct_slug,
+        c_slug: obj_newmarker.c_slug,
     });
 
     // add new marker to data structure
@@ -403,7 +553,6 @@ function onSaveAddMarker(event) {
     document.getElementById('addmarkerform').querySelector('textarea').value = ''; // clear form
     obj_newmarker = {}; // clean object (after adding to db)
     collapse_addmarkerpane.hide();
-
 }
 
 
@@ -551,6 +700,8 @@ function fillMapdata(locations, mapdata) {
         const marker = new L.Marker([location.lat, location.lon], {
             draggable: false,
             myCustomId: location.pd_id,
+            ct_slug: ctSlug,
+            c_slug: cSlug,
             icon: pdIcon,
         });
 
@@ -562,12 +713,14 @@ function fillMapdata(locations, mapdata) {
             opacity: 0.9
         });
 
+        console.log('has userprofile?', userprofile);
+
         marker.on('dblclick', (e) => {
             onEventMarkerDblClick(e);
         });
 
         // Add marker to map data layer
-        if (location.pd_map) {
+        if (location.pd_map && mapdata[location.pd_map]) {
             mapdata[location.pd_map]['mapdatalayer'][ctSlug][cSlug].addLayer(marker);
         }
     });
@@ -996,6 +1149,7 @@ function onEventSubmitLoginForm(e) {
     e.preventDefault();
 
     const formData = new FormData(e.target);
+console.log('### onEventSubmitLoginForm');
 
     if (formData.get("loginusername") == '' || formData.get("loginpassword") == '') {
         butterup.toast({
@@ -1058,6 +1212,7 @@ function LoginFromHTML() {
 }
 
 function logInUser(name, token, avatar) {
+    fetchUserProfile(token);
     showUserLoggedIn(name, avatar);
 
     Cookies.set('atok', token);
@@ -1065,7 +1220,57 @@ function logInUser(name, token, avatar) {
     Cookies.set('useravatar', avatar);
 
     butterup.toast({ message: 'Willkommen ' + name, icon: true, type: 'success', toastLife: 2500 });
+}
 
+function fetchUserProfile(token) {
+    const myHeaders = new Headers();
+    myHeaders.append("Authorization", "Bearer " + token);
+    myHeaders.append("Accept", "application/json");
+    myHeaders.append("Content-Type", "application/json");
+
+    const requestOptions = {
+        method: "GET",
+        headers: myHeaders,
+        redirect: "follow"
+    };
+
+    fetch("/api/profile", requestOptions)
+        .then((response) => response.text())
+        .then((result) => onGetUserProfile(result))
+        .catch((error) => toastError(error, 'Error while fetching your profile'));    ;
+}
+
+function onGetUserProfile(result) {
+    userprofile = JSON.parse(result);
+}
+
+/**
+ * Check if user has the permission or is owner of a entry
+ * @param {*} userpermission Permission String
+ * @param {*} elem_userid  UserID of DB entry
+ * @returns true if one condition matches, otherwise false
+ */
+function hasUserPermission(userpermission, elem_userid) {
+    if (!userprofile || !elem_userid) return false;
+
+    // if user has the permission by role or is owner of the elem
+    if(checkPermission(userpermission) || elem_userid === userprofile.user.id) {
+        return(true);
+    }
+
+    return(false);
+}
+
+/**
+ * True if userpermission is in the permissions of the user
+ * @param {*} userpermission
+ * @returns
+ */
+function checkPermission(userpermission) {
+    for(let perm in userprofile.permissions) {
+        if(userprofile.permissions[perm] == userpermission) return true;
+    }
+    return false;
 }
 
 /**
@@ -1132,6 +1337,7 @@ function Logout() {
 function init() {
     initLogin();
     initAddMarkerPane();
+    initEditMarkerPane();
 }
 
 
@@ -1141,6 +1347,8 @@ function init() {
 function initLogin() {
     const cookie_token = Cookies.get('atok');
     const cookie_user = Cookies.get('username');
+
+    fetchUserProfile(cookie_token);
 
     if (cookie_token && cookie_user) {
         showUserLoggedIn(cookie_user, Cookies.get('useravatar'));
@@ -1324,10 +1532,27 @@ function handleTestCase(event) {
 //
 // Helper Functions
 
+ /**
+ * Find a location in the locations object by his id
+ *
+ * @param {*} id
+ * @returns id of location in locations object or null
+ */
+function findLocationById(id) {
+    for (const [key, value] of Object.entries(locations)) {
+        if(value.pd_id == id) {
+            return key;
+        }
+    }
+    return null;
+}
+
+
 // Helper Function to simplify strings
 function reduceString(str) {
     return (str.toLowerCase().replace(/[^a-z]/g, ''));
 }
+
 
 function closeModalById(id) {
     var myModalEl = document.getElementById(id);

@@ -209,6 +209,12 @@ i.collapseicon.show {
   margin: 5px;
 }
 
+.editmarkerpane {
+  border:  1px solid #1e84dd;
+  background-color: #333333;
+  margin: 5px;
+}
+
 .panehead {
   font-size: 0.9rem;
   font-weight: bold;
@@ -227,7 +233,7 @@ i.collapseicon.show {
   padding: 0.3rem 0.3rem;
 }
 
-.addmarkerpane textarea {
+.addmarkerpane textarea, .editmarkerpane textarea {
   width: 100%;
   padding: 0.3rem 0.3rem;
   background-color: #391e07;

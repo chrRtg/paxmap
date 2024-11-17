@@ -118,22 +118,35 @@
                         </form>
                     </div>
                     <div class="panebottom d-flex justify-content-between">
-                        <a href="#" class="active-links addmarkerpaneclose"><i class="fa-solid fa-xmark"></i>
-                            cancel</a>
-                        <a href="#" class="active-links addmarkerpanesave"><i class="fa-solid fa-plus"></i> save
-                            marker</a>
+                        <a href="#" class="active-links addmarkerpaneclose"><i class="fa-solid fa-xmark"></i> cancel</a>
+                        <a href="#" class="active-links addmarkerpanesave"><i class="fa-solid fa-floppy-disk"></i> save marker</a>
                     </div>
                     <div class="panehelp">Click into the map, drag marker to his position, then click 'save marker'
                     </div>
+                </div>
+                <div id="editmarkerpane" class="editmarkerpane collapse">
+                    <div class="panehead"><i class="fa-solid fa-location-dot"></i> <span class="mytext">edit </span>
+                    </div>
+                    <div class="">
+                        <form action="" id="editmarkerform">
+                            <textarea id="editdescription" name="description" rows="2" placeholder="Optional description"></textarea>
+                        </form>
+                    </div>
+                    <div class="panebottom d-flex justify-content-between">
+                        <a href="#" class="active-links editmarkerpaneclose"><i class="fa-solid fa-xmark"></i> cancel</a>
+                        <a href="#" class="active-links editmarkerpanedelete"><i class="fa-solid fa-trash"></i> delete</a>
+                        <a href="#" class="active-links editmarkerpanesave"><i class="fa-solid fa-floppy-disk"></i> save</a>
+                    </div>
+                    <div class="panehelp">Drag marker to his position, then click 'save marker'</div>
                 </div>
                 <ul class="sidebar-nav" id="sidebarfilter">
                     <li class="sidebar-header">
                         <div class="d-flex justify-content-between">
                             <span><i class="fa-solid fa-filter"></i> Filter</span>
-                            <span><a href="#" id="filter-show-all" class="active-links"><i
-                                       class="fa-solid fa-circle"></i> show all</a></span>
-                            <span><a href="#" id="filter-hide-all" class="active-links"><i
-                                       class="fa-regular fa-circle"></i> hide all</a></span>
+                            <span><a href="#" id="filter-show-all" class="active-links">
+                                <i class="fa-solid fa-circle"></i> show all</a></span>
+                            <span><a href="#" id="filter-hide-all" class="active-links">
+                                <i class="fa-regular fa-circle"></i> hide all</a></span>
                         </div>
                     </li>
                 </ul>

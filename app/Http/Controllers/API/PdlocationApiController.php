@@ -87,9 +87,9 @@ class PdlocationApiController extends BaseController
         $this->authorize('adminUpdateAny', Pdlocation::class);
 
         // on update set userID of the updating user
-        $request->merge([
-            'user_id' => auth()->user()->id,
-        ]);
+        //$request->merge([
+        //    'user_id' => auth()->user()->id,
+        //]);
 
         $validatedData = $request->validate([
             'map' => 'required',
