@@ -64,8 +64,19 @@ class PdlocationPolicy
      *
      * @return mixed
      */
-    public function adminDelete(User $user, Pdlocation $pdlocation)
+    public function adminDeleteAny(User $user)
     {
-        return $user->can('pdlocation delete');
+        return $user->can(abilities: 'pdlocation delete');
     }
+
+/**
+     * Determine whether the user can delete a specific pdlocation.
+     *
+     * @return mixed
+     */
+    public function adminDeleteOwn(User $user, Pdlocation $pdlocation)
+    {
+        return $user->can(abilities: 'pdlocation delete');
+    }
+
 }

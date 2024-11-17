@@ -95,7 +95,8 @@ class PdlocationApiController extends BaseController
             'map' => 'required',
             'lon' => 'required',
             'lat' => 'required',
-            'user_id' => 'nullable'
+            'user_id' => 'nullable',
+            'description' => 'nullable'
         ]);
 
         $pdlocation = Pdlocation::findOrFail($id);
@@ -104,6 +105,38 @@ class PdlocationApiController extends BaseController
         return response()->json($pdlocation);
     }
 
+
+    /**
+     * delete a PdLocation
+     * access only if user role has permission 'pdlocation delete' or the user owns the entry
+     *
+     * @param \Illuminate\Http\Request $request
+     * @param mixed $id
+     * @return mixed|\Illuminate\Http\JsonResponse
+     */
+    public function delete(Request $request, $id)
+    {
+        $pdlocation=Pdlocation::findOrFail($request->id);
+
+        if(auth()->user()->can('pdlocation delete') || auth()->user()->id === $pdlocation->user_id) {
+            $pdlocation->delete();
+        } else {
+            return response()->json([
+                'error' => 'Forbidden',
+                'message' => 'You do not have permission to delete this resource.',
+                'code' => 'FORBIDDEN_ACCESS'
+            ], 403);
+        }
+
+        return response()->json(['message' => 'PDLocation deleted successfully'], 200);
+    }
+
+    /**
+     * fetch list of categories and their category types to create ta dropdown for selection
+     *
+     * @param \Illuminate\Http\Request $request
+     * @return mixed|\Illuminate\Http\JsonResponse
+     */
     public function categories(Request $request)
     {
         // fetch list of categories and their category types to create ta dropdown for selection

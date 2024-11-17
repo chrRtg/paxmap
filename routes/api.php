@@ -27,6 +27,7 @@ Route::get('categories', [PdlocationApiController::class, 'categories']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('pdlocations', [PdlocationApiController::class, 'create']);
     Route::put('pdlocations/{id}', [PdlocationApiController::class, 'update']);
+    Route::delete('pdlocations/{id}', [PdlocationApiController::class, 'delete']);
     Route::get('logout', [RegisterController::class, 'logout']);
     Route::get('profile', [RegisterController::class, 'profile']);
 });
