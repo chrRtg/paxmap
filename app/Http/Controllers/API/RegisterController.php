@@ -72,8 +72,12 @@ class RegisterController extends BaseController
         return $this->sendResponse('Success', 'User logged out.');
     }
 
-        /*
-    */
+
+    /**
+     * Get Profile, contain user, his roles and permissions
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function profile(Request $request): JsonResponse
     {
         $user = auth()->user();
@@ -85,7 +89,20 @@ class RegisterController extends BaseController
             );
         }
 
-        return response()->json($user);
+        $roles = $user->roles()->get()->pluck('name')->flatten();
+
+        $permissions = $user->permissions()->pluck('name');
+        $rolePermissions = $user->roles()->with('permissions')->get()
+            ->pluck('permissions')->flatten()->pluck('name');
+
+        $allPermissions = $permissions->merge($rolePermissions)->unique();
+
+        return response()->json([
+            'user' => $user,
+            'roles' => $roles,
+            'permissions' => $allPermissions
+        ]);
     }
+
 
 }
