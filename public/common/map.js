@@ -172,9 +172,6 @@ async function fetchCategoriesAndLocations() {
         fetch('/api/pdlocations')
     ]);
 
-    //>>> also fetch profile if logged in to get permissions early
-
-
     locations = await locationsResponse.json();
     const categories = await categoriesResponse.json();
 
@@ -217,11 +214,16 @@ fetchCategoriesAndLocations().then(([categories, locations]) => {
  * @param {event} e - the event
  */
 function onEventMarkerDblClick(e) {
-    //>>> check if user has right to edit
-    const cookie_token = Cookies.get('atok');
 
-    // no token no edit
-    if (!cookie_token) {
+    // check if user has right to edit
+    const marker = e.target;
+    var location_key = findLocationById(marker.options.myCustomId);
+    var location = locations[location_key];
+    var editpermission = hasUserPermission('pdlocation edit', location.user_id);
+    var deletepermission = hasUserPermission('pdlocation delete', location.user_id);
+
+    // no permission to edit or delete
+    if (!editpermission && !deletepermission) {
         return;
     }
 
@@ -233,17 +235,10 @@ function onEventMarkerDblClick(e) {
         onCancelEditMarker(false); // cancel previous marker
     }
 
-    const marker = e.target;
-    current_editmarker = marker; // make him available in the global scope
-
-    // open Edit Pane
-    var location_key = findLocationById(marker.options.myCustomId);
-    var location = locations[location_key];
-    var name = location.cat_name;
-    var description = location.description;
+    // make EDIT-marker available in the global scope
+    current_editmarker = marker;
 
     // show/hide save buttion according to user rights
-    var editpermission = hasUserPermission('pdlocation edit', location.user_id);
     if(editpermission) {
         document.querySelector(".editmarkerpane .editmarkerpanesave").classList.remove('d-none');
     } else {
@@ -251,17 +246,21 @@ function onEventMarkerDblClick(e) {
     }
 
     // show/hide delete buttion according to user rights
-    var deletepermission = hasUserPermission('pdlocation delete', location.user_id);
     if(deletepermission) {
         document.querySelector(".editmarkerpane .editmarkerpanedelete").classList.remove('d-none');
     } else {
         document.querySelector(".editmarkerpane .editmarkerpanedelete").classList.add('d-none');
     }
 
-    // fill edit pane and show it
+    // fill Edit Pane with location data
+    var name = location.cat_name;
+    var description = location.description;
+
     const elem_createpane = document.querySelector(".editmarkerpane");
     elem_createpane.querySelector(".mytext").textContent = 'edit ' + name;
     document.getElementById('editdescription').value = description;
+
+    // open/show pane
     collapse_editmarkerpane.show();
 
     // Enable dragging for the target marker
@@ -311,7 +310,7 @@ function onDeleteEditMarker() {
 
     // remove marker from map
     map.removeLayer(marker);
-
+    delete locations[location_key];
 
     // delete in DB
     const myHeaders = new Headers();
@@ -387,8 +386,27 @@ function onSaveEditMarker() {
 
     fetch("/api/pdlocations/" + myCustomId, requestOptions)
         .then((response) => response.text())
-        .then((result) => toastSuccess('new location saved'))
+        .then((result) => onSaveEditMarkerCallback(result))
         .catch((error) => toastError(error, 'Error while saving your updated marker'));
+}
+
+
+/**
+ * Success Callback for onSaveEditMarker
+ * updates local location object with the new data
+ * @param {*} result_str
+ */
+function onSaveEditMarkerCallback(result_str) {
+    var result = JSON.parse(result_str);
+
+    var location_key = findLocationById(result.id);
+    var location = locations[location_key];
+
+    location.lat = result.lat;
+    location.lon = result.lon;
+    location.description = result.description;
+
+    toastSuccess('new location saved');
 }
 
 
@@ -449,6 +467,7 @@ function initAddMarkerPane() {
     document.querySelector(".addmarkerpane .addmarkerpanesave").addEventListener('click', function () { onSaveAddMarker(); });
 }
 
+
 /**
  * initialize Edit Marker Pane and make it collapsible
  */
@@ -464,6 +483,7 @@ function initEditMarkerPane() {
     document.querySelector(".editmarkerpane .editmarkerpanesave").addEventListener('click', function () { onSaveEditMarker(); });
     document.querySelector(".editmarkerpane .editmarkerpanedelete").addEventListener('click', function () { onDeleteEditMarker(); });
 }
+
 
 /**
  * Event handler if new marker has been positioned on the map.
@@ -495,6 +515,7 @@ function onMapClickNewMarker(event) {
     // after marker is added we can access his _icon
     marker._icon.classList.add("drag_marker");
 }
+
 
 /**
  * Event handler for Add Marker Save Link
@@ -712,8 +733,6 @@ function fillMapdata(locations, mapdata) {
             noWrap: false,
             opacity: 0.9
         });
-
-        console.log('has userprofile?', userprofile);
 
         marker.on('dblclick', (e) => {
             onEventMarkerDblClick(e);
@@ -1211,6 +1230,12 @@ function LoginFromHTML() {
     }
 }
 
+/**
+ * Called after successful login
+ * @param {*} name
+ * @param {*} token
+ * @param {*} avatar
+ */
 function logInUser(name, token, avatar) {
     fetchUserProfile(token);
     showUserLoggedIn(name, avatar);
@@ -1222,6 +1247,10 @@ function logInUser(name, token, avatar) {
     butterup.toast({ message: 'Willkommen ' + name, icon: true, type: 'success', toastLife: 2500 });
 }
 
+/**
+ * Fetch the user profile via the API
+ * @param {*} token
+ */
 function fetchUserProfile(token) {
     const myHeaders = new Headers();
     myHeaders.append("Authorization", "Bearer " + token);
@@ -1240,9 +1269,13 @@ function fetchUserProfile(token) {
         .catch((error) => toastError(error, 'Error while fetching your profile'));    ;
 }
 
+/**
+ * Response callback for fetchUserProfile()
+ * store user profile in global variable
+ * @param {*} result
+ */
 function onGetUserProfile(result) {
-    userprofile = JSON.parse(result);
-}
+    userprofile = JSON.parse(result);}
 
 /**
  * Check if user has the permission or is owner of a entry
