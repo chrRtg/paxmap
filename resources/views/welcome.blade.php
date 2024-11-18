@@ -247,20 +247,20 @@
                 </div>
                 <div class="modal-body bg-light text-dark">
                     <h1>Map</h1>
-                    <p>Mouse to move map, Mousewheel to zoom-in and -out. Left side Fullscren-Switch, at the left bottom
-                        the map-switch.</p>
+                    <p>Hold left mouse-button to move map, Mousewheel to zoom-in and -out. In the top left of the map you'll find the Fullscren-Switch. At the left bottom
+                        is the map-switch to change maps.</p>
                     <h1>Filter / History</h1>
                     <p>Click on the Categories to open a list for all item-types. Click orange circles to toggle
                         visibility of items or item-groups. Last enabled item is added to the history. Click element in
                         History to show it on map.</p>
                     <h1>Markers</h1>
                     <p>Marker with a orange circle have a tooltip with additional information.</p>
-                    <h1>Add / Edit Marker</h1>
-                    <p>Add and Edit is available only if you're logged in.</p>
+                    <h1>Add / Edit / Delete Marker</h1>
+                    <p>Add, Edit and Delete is available only if you're logged in.</p>
                     <p>Click the "+new" link right to a history item to add a new location of this item on the map.
                         After the next reload of the map the proper icon will appear.</p>
-                    <p>Doubleclick on item acitvates drag mode for repositioning. After releasing the mouse button, new
-                        location is stored.</p>
+                    <p>Doubleclick on a marker acitvates his edit mode. You can change the position of the marker, edit his description or delete him.</p>
+                    <p>You can edit or delete only <strong>your own</strong> markers. Dedicated marker editors can edit or delete any marker.</p>
                 </div>
             </div>
         </div>
