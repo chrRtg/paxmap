@@ -1218,6 +1218,11 @@ function LoginHandler(result) {
     logInUser(result_obj.data.name, result_obj.data.token, null);
 }
 
+/**
+ * On load/reload after social login.
+ * var loginmessage is provided by server and injected into script section of the page HTML
+ * @returns
+ */
 function LoginFromHTML() {
     var msg = null;
     if (loginmessage) {
