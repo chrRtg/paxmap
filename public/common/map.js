@@ -126,7 +126,7 @@ const basemaps = [
         techname: reduceString('Inis-Gallia')
     },
     {
-        layer: L.tileLayer('map_tiles/merrie/{z}/{x}/{y}.png?v=241110', {}),
+        layer: L.tileLayer('map_tiles/merrie/{z}/{x}/{y}.png?v=241210', {}),
         icon: './map_tiles/64/pd_merrie.png',
         name: 'Merrie',
         techname: reduceString('Merrie')
