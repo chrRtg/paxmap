@@ -108,7 +108,7 @@ init();
 
 const basemaps = [
     {
-        layer: L.tileLayer('map_tiles/ancien/{z}/{x}/{y}.png', {}).addTo(map), //DEFAULT MAP
+        layer: L.tileLayer('map_tiles/ancien/{z}/{x}/{y}.png?v=2501148', {}).addTo(map), //DEFAULT MAP
         icon: './map_tiles/64/pd_ancien.png',
         name: 'Ancien',
         techname: reduceString('Ancien')
