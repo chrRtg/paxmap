@@ -132,7 +132,7 @@ const basemaps = [
         techname: reduceString('Merrie')
     },
     {
-        layer: L.tileLayer('map_tiles/lyonesse/{z}/{x}/{y}.png', {}),
+        layer: L.tileLayer('map_tiles/lyonesse/{z}/{x}/{y}.png?v=250118', {}),
         icon: './map_tiles/64/pd_lyonesse.png',
         name: 'Lyonesse',
         techname: reduceString('Lyonesse')
