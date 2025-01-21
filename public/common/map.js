@@ -231,7 +231,7 @@ function onEventMarkerDblClick(e) {
     if (obj_newmarker && obj_newmarker.uuid) onCancelAddMarker();
 
     // if another marker is already in edit state first cancel his edit state
-    if(current_editmarker) {
+    if (current_editmarker) {
         onCancelEditMarker(false); // cancel previous marker
     }
 
@@ -239,14 +239,14 @@ function onEventMarkerDblClick(e) {
     current_editmarker = marker;
 
     // show/hide save buttion according to user rights
-    if(editpermission) {
+    if (editpermission) {
         document.querySelector(".editmarkerpane .editmarkerpanesave").classList.remove('d-none');
     } else {
         document.querySelector(".editmarkerpane .editmarkerpanesave").classList.add('d-none');
     }
 
     // show/hide delete buttion according to user rights
-    if(deletepermission) {
+    if (deletepermission) {
         document.querySelector(".editmarkerpane .editmarkerpanedelete").classList.remove('d-none');
     } else {
         document.querySelector(".editmarkerpane .editmarkerpanedelete").classList.add('d-none');
@@ -275,7 +275,7 @@ function onCancelEditMarker(hidepane = true) {
     const marker = current_editmarker;
     const { myCustomId } = marker.options;
 
-    if(hidepane) {
+    if (hidepane) {
         collapse_editmarkerpane.hide();
     }
 
@@ -424,7 +424,7 @@ function onCreateMarker(evt) {
     let id = category_lookuptable[c_slug].id;
 
     // if a marker is in Edit mode, cancel him
-    if(current_editmarker) onCancelEditMarker();
+    if (current_editmarker) onCancelEditMarker();
 
     // if a "new" Marker is already on the map, remove him
     if (obj_newmarker && obj_newmarker.uuid) {
@@ -850,7 +850,7 @@ function onEventCategoryTypeIconClick(evt) {
     evt.stopPropagation();
     let ct_slug = evt.target.closest('a').getAttribute('data-pmap-slugt'); //get Link the Icon is embedded into to get parameter
 
-    if(filterstate[ct_slug]['_state']) {
+    if (filterstate[ct_slug]['_state']) {
         deActivateFilterCategoryType(ct_slug);
     } else {
         activateFilterCategoryType(ct_slug);
@@ -877,19 +877,19 @@ function renderFilterState() {
     var c_num_active = 0;
     var c_num_inactive = 0;
 
-    for(let ct_slug in filterstate) {
+    for (let ct_slug in filterstate) {
         // iterate over categories in current category type
         for (let c_slug in filterstate[ct_slug]) {
-            if(c_slug == '_state') {continue;}
+            if (c_slug == '_state') { continue; }
 
             // does the stored filter category still exist?
             // if it has been disabled or deleted remove it from our stored object
-            if(!mapdata[currentmapname]['mapdatalayer'][ct_slug][c_slug]) {
+            if (!mapdata[currentmapname]['mapdatalayer'][ct_slug][c_slug]) {
                 delete filterstate[ct_slug][c_slug];
                 continue;
             }
 
-            if(filterstate[ct_slug][c_slug]  == true) {
+            if (filterstate[ct_slug][c_slug] == true) {
                 showFilterCategory(ct_slug, c_slug);
                 c_num_active++;
             } else {
@@ -898,7 +898,7 @@ function renderFilterState() {
             }
         }
         // set state for category type
-        if(c_num_active == 0) {
+        if (c_num_active == 0) {
             filterstate[ct_slug]['_state'] = 0;
             setFilterCategoryTypeIconInactive(ct_slug);
         } else if (c_num_inactive == 0) {
@@ -924,7 +924,7 @@ function renderFilterState() {
  */
 function filterToggleCategory(ct_slug, c_slug) {
 
-    if(filterstate[ct_slug][c_slug] == true) {
+    if (filterstate[ct_slug][c_slug] == true) {
         filterstate[ct_slug][c_slug] = false;
     } else {
         filterstate[ct_slug][c_slug] = true;
@@ -948,8 +948,8 @@ function activateFilterCategoryType(ct_slug) {
 
     filterstate[ct_slug]['_state'] = 1;
     // activate all elements inside
-    for(let c_slug in filterstate[ct_slug]) {
-        if(c_slug == '_state') {continue;}
+    for (let c_slug in filterstate[ct_slug]) {
+        if (c_slug == '_state') { continue; }
         filterstate[ct_slug][c_slug] = true;
     }
     renderFilterState();
@@ -965,8 +965,8 @@ function deActivateFilterCategoryType(ct_slug) {
 
     filterstate[ct_slug]['_state'] = 0;
     // deactivate all elements inside
-    for(let c_slug in filterstate[ct_slug]) {
-        if(c_slug == '_state') {continue;}
+    for (let c_slug in filterstate[ct_slug]) {
+        if (c_slug == '_state') { continue; }
         filterstate[ct_slug][c_slug] = false;
     }
     renderFilterState();
@@ -1063,6 +1063,127 @@ function hideFilterCategory(ct_slug, c_slug) {
             icon.classList.add("notactive");
         }
     }
+}
+
+// ################################################
+//
+// PRESET
+
+var presetitemtext = '';
+
+function initPresetForms() {
+    initPresetEditable('presettext1');
+    initPresetEditable('presettext2');
+    initPresetEditable('presettext3');
+}
+
+/**
+ * Make Element editable on double click, Handle regular click
+ * 
+ * @param {*} presetelem Element to become editable
+ */
+function initPresetEditable(presetelem) {
+    var element = document.getElementById(presetelem);
+    element.contentEditable = false;
+
+    // on doubleclick make the element editable, on the second doubleclick disable edit mode
+    element.addEventListener('dblclick', function (e) {
+        e.preventDefault();
+        var elem = e.target;
+
+        if (elem.isContentEditable) {
+            // Disable Editing
+            elem.contentEditable = false;
+            setPresetName(e.target);
+        } else {
+            // Start Edit Mode
+            presetitemtext = elem.innerText;
+            elem.contentEditable = true;
+            elem.focus();
+            selectElementContents(elem);
+        }
+    });
+
+    // on blur save the new name
+    element.addEventListener('blur', function (e) {
+        e.target.contentEditable = false;
+        setPresetName(e.target);
+    });
+
+    // on enter save the new name
+    element.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            e.target.contentEditable = false;
+            setPresetName(e.target);
+        }
+    });
+
+    // after click wait some milliseconds. If the element remain not editable it's a click. 
+    // If it becomes editable, the click was just the first of the doubleclick
+    element.addEventListener('click', function (e) {
+        console.log('click elem ' + e.detail);
+        setTimeout(function () {
+            // if the element remain un-editable after 300ms we have a valid click not a double click
+            if (e.target.isContentEditable == false) {
+                activatePreset(e.target.id);
+            }
+        }, 400);
+    });
+}
+
+/**
+ * 
+ * @param {*} elem 
+ */
+function setPresetName(elem) {
+    if(presetitemtext != elem.innerText) {
+        console.log('change ' + presetitemtext + ' to new present name ' + elem.innerText);
+        console.log(elem.id);
+
+        // load preset in local object
+        // change Preset Name
+        // store local object
+    }
+}
+
+/**
+ * 
+ * @param {*} elemname 
+ */
+function activatePreset(elemname) {
+    console.log('activate preset ' + elemname);
+    // highlight active preset
+    // un-highlight previous preset
+}
+
+/**
+ * 
+ * @param {*} elemname 
+ */
+function saveAsPreset(elemname) {
+    const presetelem = document.getElementById(elemname);
+    const presetstore = new Object();
+
+    presetstore['id'] = presetelem.id;
+    presetstore['name'] = presetelem.innerText;
+    presetstore['data'] = filterstate;
+    localStorage.setItem(presetelem.id, JSON.stringify(presetstore));
+    toastSuccess('Preset &raquo;' + presetstore['name'] + '&laquo; saved');
+}
+
+/**
+ * 
+ * 
+ * taken from https://stackoverflow.com/questions/6139107/programmatically-select-text-in-a-contenteditable-html-element
+ * @param {*} el 
+ */
+function selectElementContents(el) {
+    var range = document.createRange();
+    range.selectNodeContents(el);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
 }
 
 // ################################################
@@ -1168,7 +1289,7 @@ function onEventSubmitLoginForm(e) {
     e.preventDefault();
 
     const formData = new FormData(e.target);
-console.log('### onEventSubmitLoginForm');
+    console.log('### onEventSubmitLoginForm');
 
     if (formData.get("loginusername") == '' || formData.get("loginpassword") == '') {
         butterup.toast({
@@ -1271,7 +1392,7 @@ function fetchUserProfile(token) {
     fetch("/api/profile", requestOptions)
         .then((response) => response.text())
         .then((result) => onGetUserProfile(result))
-        .catch((error) => toastError(error, 'Error while fetching your profile'));    ;
+        .catch((error) => toastError(error, 'Error while fetching your profile'));;
 }
 
 /**
@@ -1280,7 +1401,8 @@ function fetchUserProfile(token) {
  * @param {*} result
  */
 function onGetUserProfile(result) {
-    userprofile = JSON.parse(result);}
+    userprofile = JSON.parse(result);
+}
 
 /**
  * Check if user has the permission or is owner of a entry
@@ -1292,11 +1414,11 @@ function hasUserPermission(userpermission, elem_userid) {
     if (!userprofile || !elem_userid) return false;
 
     // if user has the permission by role or is owner of the elem
-    if(checkPermission(userpermission) || elem_userid === userprofile.user.id) {
-        return(true);
+    if (checkPermission(userpermission) || elem_userid === userprofile.user.id) {
+        return (true);
     }
 
-    return(false);
+    return (false);
 }
 
 /**
@@ -1305,8 +1427,8 @@ function hasUserPermission(userpermission, elem_userid) {
  * @returns
  */
 function checkPermission(userpermission) {
-    for(let perm in userprofile.permissions) {
-        if(userprofile.permissions[perm] == userpermission) return true;
+    for (let perm in userprofile.permissions) {
+        if (userprofile.permissions[perm] == userpermission) return true;
     }
     return false;
 }
@@ -1376,6 +1498,7 @@ function init() {
     initLogin();
     initAddMarkerPane();
     initEditMarkerPane();
+    initPresetForms();
 }
 
 
@@ -1418,12 +1541,12 @@ function initMapActions(map) {
 function getUserMapSettings() {
 
     lc_usermapsettings = localStorage.getItem('usermapsettings');
-    if(!lc_usermapsettings) {
+    if (!lc_usermapsettings) {
         return false;
     }
     usermapsettings = JSON.parse(lc_usermapsettings);
 
-    if(usermapsettings[currentmapname]) {
+    if (usermapsettings[currentmapname]) {
         map.setView([usermapsettings[currentmapname].y, usermapsettings[currentmapname].x], usermapsettings[currentmapname].zoom);
     }
 }
@@ -1436,20 +1559,20 @@ function getUserMapSettings() {
 function getUserFilterSettings() {
     var lc_filterstate = localStorage.getItem('filterstate');
 
-    if(lc_filterstate) {
+    if (lc_filterstate) {
         storage_filterstate = JSON.parse(lc_filterstate);
 
         // walk through emtpy filterstate from categories, add Categorie Types and Categories not exisiting in the stored data
         // because they were added in the meantime
-        for(let ct_slug in filterstate) {
-            if(!storage_filterstate[ct_slug]) {
+        for (let ct_slug in filterstate) {
+            if (!storage_filterstate[ct_slug]) {
                 storage_filterstate[ct_slug] = new Object();
                 storage_filterstate[ct_slug]['_state'] = 0;
             }
             // iterate over categories in current category type
             for (let c_slug in filterstate[ct_slug]) {
-                if(c_slug == '_state') {continue;}
-                if(!storage_filterstate[ct_slug][c_slug]) {
+                if (c_slug == '_state') { continue; }
+                if (!storage_filterstate[ct_slug][c_slug]) {
                     storage_filterstate[ct_slug][c_slug] = false;
                 }
             }
@@ -1467,7 +1590,7 @@ function getUserFilterSettings() {
 function getUserHistory() {
     var lc_history = localStorage.getItem('history');
 
-    if(lc_history) {
+    if (lc_history) {
         history = JSON.parse(lc_history);
         renderHistory();
     }
@@ -1530,7 +1653,7 @@ function handleMapMoveChange(event) {
  */
 function switchMap(name) {
     const myElement = document.getElementById('LSwitchBasemap-' + name);
-    if(myElement) {
+    if (myElement) {
         triggerEvent(myElement, 'click');
         myElement.classList.remove('hidden'); // show the current map element
     }
@@ -1543,7 +1666,7 @@ function switchMap(name) {
 function setLastMap() {
     // restore last active map
     var lc_currentmapname = localStorage.getItem('paxmap');
-    if(lc_currentmapname) {
+    if (lc_currentmapname) {
         currentmapname = lc_currentmapname;
         switchMap(currentmapname);
     }
@@ -1570,15 +1693,15 @@ function handleTestCase(event) {
 //
 // Helper Functions
 
- /**
- * Find a location in the locations object by his id
- *
- * @param {*} id
- * @returns id of location in locations object or null
- */
+/**
+* Find a location in the locations object by his id
+*
+* @param {*} id
+* @returns id of location in locations object or null
+*/
 function findLocationById(id) {
     for (const [key, value] of Object.entries(locations)) {
-        if(value.pd_id == id) {
+        if (value.pd_id == id) {
             return key;
         }
     }

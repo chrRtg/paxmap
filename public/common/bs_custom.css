@@ -77,7 +77,7 @@
 .sidebar-header {
   color: #e9ecef;
   font-size: .85rem;
-  padding: 1.5rem 1.5rem .375rem;
+  padding: 0.5rem 0.75rem .375rem;
 }
 
 a.sidebar-link {
@@ -91,7 +91,7 @@ a.sidebar-link {
 }
 
 a.sidebar-link:hover {
-  text-decoration: underline dotted #dd751e;
+  text-decoration: underline dotted rgb(221, 117, 30);
 }
 
 a.history-action {
@@ -101,6 +101,21 @@ a.history-action {
 a.history-action:hover {
   color: #dd741eff;
 }
+
+div.preset-item {
+  font-size: 0.9rem;
+  padding: .225rem .225rem 0rem 2rem ;
+}
+
+span.editable:hover {
+  text-decoration: underline dotted rgb(221, 117, 30);
+}
+  
+span.editable[contenteditable="true"] {
+  background-color: rgb(221, 117, 30, 30%);
+  outline: 1px solid transparent;
+}
+
 
 .active-links {
   color:  #dd751e;
