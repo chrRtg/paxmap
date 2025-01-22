@@ -154,24 +154,21 @@
                     </li>
                     <li class="sidebar-item">
                         <div class="preset-item">
-                            <span id="presettext1" class="editable">Preset 1</span>
-                            <a href="#" class="history-action active-links" onclick="saveAsPreset('presettext1'); return false;">
-                                <i class="fa-regular fa-plus filtericon"></i> store</a>
-                            </div>
+                            <span id="presettext1" class="editable disabled">Preset 1</span>
+                            <a href="#" class="history-action active-links float-right" onclick="saveAsPreset('presettext1'); return false;">store</a>
+                        </div>
                     </li>
                     <li class="sidebar-item">
                         <div class="preset-item">
-                            <span id="presettext2" class="editable">Preset 2</span>
-                            <a href="#" class="history-action active-links" onclick="saveAsPreset('presettext2'); return false;">
-                                <i class="fa-regular fa-plus filtericon"></i> store</a>
-                            </div>
+                            <span id="presettext2" class="editable disabled">Preset 2</span>
+                            <a href="#" class="history-action active-links float-right" onclick="saveAsPreset('presettext2'); return false;">store</a>
+                        </div>
                     </li>
                     <li class="sidebar-item">
                         <div class="preset-item">
-                            <span id="presettext3" class="editable">Preset 3</span>
-                            <a href="#" class="history-action active-links" onclick="saveAsPreset('presettext3'); return false;">
-                                <i class="fa-regular fa-plus filtericon"></i> store</a>
-                            </div>
+                            <span id="presettext3" class="editable disabled">Preset 3</span>
+                            <a href="#" class="history-action active-links float-right" onclick="saveAsPreset('presettext3'); return false;">store</a>
+                        </div>
                     </li>
 
                 </ul>
@@ -289,6 +286,8 @@
                 <p>Click on the Categories to open a list for all item-types. Click orange circles to toggle
                     visibility of items or item-groups. Last enabled item is added to the history. Click element in
                     History to show it on map.</p>
+                <h1>Presets</h1>
+                <p>Press "store" to store your current filter. Click preset to activate. Doubleclick preset to rename.</p>
                 <h1>Markers</h1>
                 <p>Marker with a orange circle have a tooltip with additional information.</p>
                 <h1>Add / Edit / Delete Marker</h1>
@@ -299,7 +298,9 @@
                     description or delete him.</p>
                 <p>You can edit or delete only <strong>your own</strong> markers. Dedicated marker editors can edit or
                     delete any marker.</p>
-            </div>
+                <h1>Data we store</h1>
+                <p>If you log we store your username on our server. If you add markers we assign them you the stored user. Filters and Presets are stored locally on your browser.</p>
+                </div>
         </div>
     </div>
 </div>

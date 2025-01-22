@@ -1071,19 +1071,50 @@ function hideFilterCategory(ct_slug, c_slug) {
 
 var presetitemtext = '';
 
-function initPresetForms() {
-    initPresetEditable('presettext1');
-    initPresetEditable('presettext2');
-    initPresetEditable('presettext3');
+/**
+ * Initialize Presets
+ * 
+ */
+function initPreset() {
+    // show Presets, make them editable and add event listeners
+    initPresetElem('presettext1');
+    initPresetElem('presettext2');
+    initPresetElem('presettext3');
 }
+
+/**
+ * Initialize the preset item
+ * 
+ * @param {*} presetid 
+ * @returns 
+ */
+function initPresetElem(presetid) {
+    // load preset in local object
+    var lc_storedpreset = localStorage.getItem(presetid);
+    if (!lc_storedpreset) {
+        return false;
+    }
+    var tmp_storedpreset = JSON.parse(lc_storedpreset);
+    
+    const presetElement = document.querySelector(`#${presetid}`);
+    // set name
+    presetElement.innerText = tmp_storedpreset['name'];
+    // make link active
+    presetElement.classList.remove('disabled');
+
+    // make it editable + storeable
+    initPresetEditable(presetid);
+}
+
+
 
 /**
  * Make Element editable on double click, Handle regular click
  * 
- * @param {*} presetelem Element to become editable
+ * @param {*} presetid Element to become editable
  */
-function initPresetEditable(presetelem) {
-    var element = document.getElementById(presetelem);
+function initPresetEditable(presetid) {
+    var element = document.getElementById(presetid);
     element.contentEditable = false;
 
     // on doubleclick make the element editable, on the second doubleclick disable edit mode
@@ -1133,36 +1164,53 @@ function initPresetEditable(presetelem) {
 }
 
 /**
+ * Save the new preset name in local storage
  * 
- * @param {*} elem 
+ * @param {*} presetelem 
  */
-function setPresetName(elem) {
-    if(presetitemtext != elem.innerText) {
-        console.log('change ' + presetitemtext + ' to new present name ' + elem.innerText);
-        console.log(elem.id);
-
+function setPresetName(presetelem) {
+    // check if preset name had changed
+    if(presetitemtext && presetitemtext != presetelem.innerText) {
         // load preset in local object
-        // change Preset Name
-        // store local object
+        var lc_storedpreset = localStorage.getItem(presetelem.id);
+        if (!lc_storedpreset) {
+            return false;
+        }
+        var tmp_storedpreset = JSON.parse(lc_storedpreset);
+        // change name
+        tmp_storedpreset['name'] = presetelem.innerText;
+        // save preset
+        localStorage.setItem(presetelem.id, JSON.stringify(tmp_storedpreset));
+
     }
+    presetitemtext = null;
 }
 
 /**
+ * Load and activate the selected preset
  * 
  * @param {*} elemname 
  */
 function activatePreset(elemname) {
-    console.log('activate preset ' + elemname);
-    // highlight active preset
-    // un-highlight previous preset
+    // load preset in local object
+    var lc_storedpreset = localStorage.getItem(elemname);
+    if (!lc_storedpreset) {
+        return false;
+    }
+    var tmp_storedpreset = JSON.parse(lc_storedpreset);
+    filterstate = tmp_storedpreset['data'];
+    renderFilterState();
+
+    toastSuccess('Preset &raquo;' + tmp_storedpreset['name'] + '&laquo; loaded');
 }
 
 /**
+ * Save current filterstate as a preset
  * 
- * @param {*} elemname 
+ * @param {*} elemid 
  */
-function saveAsPreset(elemname) {
-    const presetelem = document.getElementById(elemname);
+function saveAsPreset(elemid) {
+    const presetelem = document.getElementById(elemid);
     const presetstore = new Object();
 
     presetstore['id'] = presetelem.id;
@@ -1170,21 +1218,13 @@ function saveAsPreset(elemname) {
     presetstore['data'] = filterstate;
     localStorage.setItem(presetelem.id, JSON.stringify(presetstore));
     toastSuccess('Preset &raquo;' + presetstore['name'] + '&laquo; saved');
+
+    // make link active and editable
+    initPresetEditable(presetelem.id);
+    presetelem.classList.remove('disabled');
 }
 
-/**
- * 
- * 
- * taken from https://stackoverflow.com/questions/6139107/programmatically-select-text-in-a-contenteditable-html-element
- * @param {*} el 
- */
-function selectElementContents(el) {
-    var range = document.createRange();
-    range.selectNodeContents(el);
-    var sel = window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(range);
-}
+
 
 // ################################################
 //
@@ -1364,7 +1404,7 @@ function LoginFromHTML() {
  */
 function logInUser(name, token, avatar) {
     fetchUserProfile(token);
-    showUserLoggedIn(name, avatar);
+    handleLogin(name, avatar);
 
     Cookies.set('atok', token);
     Cookies.set('username', name);
@@ -1455,11 +1495,12 @@ function showLogin() {
 
 
 /**
- * Hides in the Navbar the Login Link
- * Shows instead the Logout Link and clears the Username
+ * Called after a successfull Login.
+ * 
+ * Hides in the Navbar the Login Link,  Shows instead the Logout Link and clears the Username
  * @param {*} username
  */
-function showUserLoggedIn(username, avatar) {
+function handleLogin(username, avatar) {
     const elem_loginlink = document.getElementById("loginLink");
     const elem_username = document.getElementById("navUsername");
     const elem_logoutlink = document.getElementById("logoutLink");
@@ -1498,7 +1539,7 @@ function init() {
     initLogin();
     initAddMarkerPane();
     initEditMarkerPane();
-    initPresetForms();
+    initPreset();
 }
 
 
@@ -1512,7 +1553,7 @@ function initLogin() {
     fetchUserProfile(cookie_token);
 
     if (cookie_token && cookie_user) {
-        showUserLoggedIn(cookie_user, Cookies.get('useravatar'));
+        handleLogin(cookie_user, Cookies.get('useravatar'));
     }
 }
 
@@ -1779,6 +1820,22 @@ function toastError(msg, title) {
         theme: 'brutalist',
     });
     console.error(title, msg);
+}
+
+
+
+/**
+ * Select the inner Text of the element
+ * 
+ * taken from https://stackoverflow.com/questions/6139107/programmatically-select-text-in-a-contenteditable-html-element
+ * @param {*} el 
+ */
+function selectElementContents(el) {
+    var range = document.createRange();
+    range.selectNodeContents(el);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
 }
 
 

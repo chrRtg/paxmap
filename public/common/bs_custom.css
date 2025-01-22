@@ -103,17 +103,27 @@ a.history-action:hover {
 }
 
 div.preset-item {
-  font-size: 0.9rem;
-  padding: .225rem .225rem 0rem 2rem ;
+  font-size: 1rem;
+  padding: .225rem .75rem 0rem 2rem ;
+}
+
+span.editable {
+  color: rgb(221, 117, 30);
+}
+
+span.editable.disabled {
+  color: #e9ecef;
 }
 
 span.editable:hover {
   text-decoration: underline dotted rgb(221, 117, 30);
+  cursor: pointer;
 }
   
 span.editable[contenteditable="true"] {
   background-color: rgb(221, 117, 30, 30%);
   outline: 1px solid transparent;
+  cursor: text;
 }
 
 
