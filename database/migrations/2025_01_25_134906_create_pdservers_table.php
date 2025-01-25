@@ -11,12 +11,28 @@ return new class extends Migration
      */
     public function up(): void
     {
+        DB::statement('SET FOREIGN_KEY_CHECKS=0');
+
         Schema::create('pdservers', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->string('region');
             $table->string('name');
             $table->timestamps();
         });
+
+        Schema::table('category_types', function (Blueprint $table) {
+            $table->boolean('mapspecific')->default(0);
+        });
+
+        Schema::table('pdlocations', function (Blueprint $table) {
+            $table->unsignedBigInteger('pdserver_id')->default(0); 
+            $table->foreign('pdserver_id')
+                ->references('id')
+                ->on('pdservers')
+                ->onDelete('cascade');      
+        });
+
+        DB::statement('SET FOREIGN_KEY_CHECKS=1');
     }
 
     /**
@@ -24,6 +40,10 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('Pdserver');
+        Schema::dropIfExists('pdservers');
+
+        Schema::table('category_types', function (Blueprint $table) {
+            $table->dropColumn('mapspecific');
+        });        
     }
 };

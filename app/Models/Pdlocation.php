@@ -19,6 +19,7 @@ class Pdlocation extends Model
         'user_id',
         'category_id',
         'description',
+        'pdserver_id',        
     ];
 
     /**
@@ -39,5 +40,15 @@ class Pdlocation extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * Get the Category associated with the PD-Location.
+     *
+     * @return BelongsTo
+     */
+    public function server(): BelongsTo
+    {
+        return $this->belongsTo(Pdserver::class);
     }
 }
