@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\API\RegisterController;
 use App\Http\Controllers\SocialiteController;
 use App\Http\Controllers\API\PdlocationApiController;
+use App\Http\Controllers\API\PdserverApiController;
 
 // Route::get('/user', function (Request $request) {
 //     return $request->user();
@@ -22,6 +23,7 @@ Route::group(['middleware' => ['web']], function () {
 
 
 Route::get('pdlocations', [PdlocationApiController::class, 'index']);
+Route::get('pdservers', [PdserverApiController::class, 'index']);
 Route::get('categories', [PdlocationApiController::class, 'categories']);
 
 Route::middleware('auth:sanctum')->group(function () {
