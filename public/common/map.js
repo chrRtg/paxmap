@@ -1,6 +1,7 @@
 
 // array with basemaps is in the format understood by L.basemapsSwitcher
 var currentmapname = 'ancien';
+var currentserver = 0;
 var prevmapname = '';
 var usermapsettings = new Object(); // data structure to keep per map last position, zoom, filters and more - to be persisted in a cookie
 
@@ -8,6 +9,7 @@ let user_is_loggedin = false;
 let userprofile = null;
 
 let locations; // object with all locations fetched from API
+let mapobjectcategories;
 let collapse_addmarkerpane = null;
 let collapse_editmarkerpane = null;
 let obj_newmarker = null // object which helds information about a marker to be set
@@ -167,24 +169,28 @@ new L.basemapsSwitcher(basemaps, {
 
 // fetch categories and locations from the API. If boh are fetched process them in fetchCategoriesAndLocations()
 async function fetchCategoriesAndLocations() {
-    const [categoriesResponse, locationsResponse] = await Promise.all([
+    const [categoriesResponse, locationsResponse, serversResponse] = await Promise.all([
         fetch('/api/categories'),
-        fetch('/api/pdlocations')
+        fetch('/api/pdlocations'),
+        fetch('/api/pdservers')
     ]);
 
     locations = await locationsResponse.json();
     const categories = await categoriesResponse.json();
+    const servers = await serversResponse.json();
 
-    return [categories, locations];
+    return [categories, locations, servers];
 }
 
 // resolves the promise from the multiple fetch(), categories and locatoins were fetched and ready for further processing
-fetchCategoriesAndLocations().then(([categories, locations]) => {
+fetchCategoriesAndLocations().then(([categories, locations, servers]) => {
 
     LoginFromHTML();
 
+    initServers(servers);
+
     // parse categories into data structure
-    var mapobjectcategories = CreateMapCategorystorage(categories);
+    mapobjectcategories = CreateMapCategorystorage(categories);
 
     // parse locations in data structures and map layers
     fillMapdata(locations, mapdata);
@@ -245,7 +251,7 @@ function onEventMarkerDblClick(e) {
         document.querySelector(".editmarkerpane .editmarkerpanesave").classList.add('d-none');
     }
 
-    // show/hide delete buttion according to user rights
+    // show/hide delete button according to user rights
     if (deletepermission) {
         document.querySelector(".editmarkerpane .editmarkerpanedelete").classList.remove('d-none');
     } else {
@@ -598,6 +604,46 @@ function onCancelAddMarker(event) {
 
 
 // ############################################################
+// Servers Handling
+//
+
+/**
+ * Initializes the server list dropdown.
+ * 
+ * @param {Array} servers - An array of server objects.
+ */
+function initServers(servers) {
+    const serverdd_tpl = document.querySelector("#tplddservers");
+    const serverdd_list = document.querySelector("#ddserverlist");
+
+    currentserver = localStorage.getItem('pdserver');
+    document.querySelector('#ddserverbtn').textContent = 'select Pax Dei Server';
+
+
+    // add servers to list
+    for (const sitem of servers) {
+        const serverdd_tpl_clone = serverdd_tpl.content.cloneNode(true);
+        const dditem = serverdd_tpl_clone.querySelector(".dropdown-item");
+        dditem.textContent = sitem.region + ' - ' + sitem.name;
+        dditem.addEventListener("click", onServerSelect);
+        serverdd_tpl_clone.querySelector('[data-pmap-serverid=""]').setAttribute('data-pmap-serverid', sitem.id);
+
+        if (sitem.id == currentserver) {
+            document.querySelector('#ddserverbtn').textContent = dditem.textContent;
+        }
+        serverdd_list.append(serverdd_tpl_clone);
+    }
+
+}
+
+function onServerSelect(evt) {
+    const selected_elem_id = evt.target.dataset.pmapServerid;
+    localStorage.setItem('pdserver', selected_elem_id);
+    location.reload();
+}
+
+
+// ############################################################
 // Category Structures
 //
 
@@ -618,7 +664,7 @@ function CreateMapCategorystorage(categories) {
 
         // category type in object? Otherwise add him
         if (!mapobjectcategories.hasOwnProperty(ct_slug)) {
-            mapobjectcategories[ct_slug] = { tid: categories[key].cattype_id, slug: ct_slug, name: categories[key].cattype_name };
+            mapobjectcategories[ct_slug] = { tid: categories[key].cattype_id, slug: ct_slug, name: categories[key].cattype_name, mapspec: categories[key].cattype_mapspec };
             mapobjectcategories[ct_slug]['categories'] = new Object();
             // add a map layer for this category into each map
             basemaps.forEach((mapval) => {
@@ -664,6 +710,7 @@ function BuildCategorySelection(mapobjectcategories) {
         tplouter_clone.querySelector("#ctslug").setAttribute('id', 'ctslug-' + value.slug);
         tplouter_clone.querySelector('[data-pmap-slugt=""]').setAttribute('data-pmap-slugt', value.slug);
 
+
         var icon = tplouter_clone.querySelector('.filtericon');
         icon.addEventListener('click', onEventCategoryTypeIconClick);
 
@@ -695,6 +742,12 @@ function fillMapdata(locations, mapdata) {
     locations.forEach((location) => {
         const ctSlug = reduceString(location.cattype_slug);
         const cSlug = reduceString(location.cat_slug);
+
+        // if categorytype of location is specific to a server check if current location matches current selected server
+        if (location.cattype_mapspec != 0 && currentserver != location.cattype_mapspec) {
+            // no match, skip, don't show the location
+            return;
+        }
 
         // if category of icon not exists, skip this
         if (!mapdata[currentmapname]['mapdatalayer'][ctSlug][cSlug]) {
@@ -877,8 +930,21 @@ function renderFilterState() {
     var c_num_active = 0;
     var c_num_inactive = 0;
 
+    // iterate over categories in current category type
     for (let ct_slug in filterstate) {
-        // iterate over categories in current category type
+        var show = false;
+
+        // hide serverspecific filters, if no server has been selected
+        const dom_filterelem = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-type="category"]').parentElement;
+        if (!currentserver && mapobjectcategories[ct_slug].mapspec != 0) {
+            // hide category type
+            dom_filterelem.classList.add('d-none');
+        } else {
+            // show category type
+            dom_filterelem.classList.remove('d-none');
+            show = true;
+        }
+
         for (let c_slug in filterstate[ct_slug]) {
             if (c_slug == '_state') { continue; }
 
@@ -889,7 +955,7 @@ function renderFilterState() {
                 continue;
             }
 
-            if (filterstate[ct_slug][c_slug] == true) {
+            if (show && filterstate[ct_slug][c_slug] == true) {
                 showFilterCategory(ct_slug, c_slug);
                 c_num_active++;
             } else {
@@ -933,10 +999,10 @@ function filterToggleCategory(ct_slug, c_slug) {
     renderFilterState();
 }
 
-function showFilterCategory(ct_slug, c_slug) {
-    filterstate[ct_slug][c_slug] = true;
-    renderFilterState();
-}
+// function showFilterCategory(ct_slug, c_slug) {
+//     filterstate[ct_slug][c_slug] = true;
+//     renderFilterState();
+// }
 
 /**
  * Show a category type and all child categories on the map
@@ -1095,7 +1161,7 @@ function initPresetElem(presetid) {
         return false;
     }
     var tmp_storedpreset = JSON.parse(lc_storedpreset);
-    
+
     const presetElement = document.querySelector(`#${presetid}`);
     // set name
     presetElement.innerText = tmp_storedpreset['name'];
@@ -1170,7 +1236,7 @@ function initPresetEditable(presetid) {
  */
 function setPresetName(presetelem) {
     // check if preset name had changed
-    if(presetitemtext && presetitemtext != presetelem.innerText) {
+    if (presetitemtext && presetitemtext != presetelem.innerText) {
         // load preset in local object
         var lc_storedpreset = localStorage.getItem(presetelem.id);
         if (!lc_storedpreset) {

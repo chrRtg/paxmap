@@ -69,6 +69,10 @@
   margin-left: -264px;
 }
 
+#ddserverbtn.btn {
+  padding: 0.4rem 0.75rem .5rem;
+}
+
 
 .sidebar-nav {
   padding: 0;
