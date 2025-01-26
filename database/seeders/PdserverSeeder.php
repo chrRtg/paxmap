@@ -41,5 +41,9 @@ class PdserverSeeder extends Seeder
             'region' => 'AP Southeast',
             'name' => 'Nuadu'
         ]);
+        // Pdserver::create([
+        //     'region' => '-',
+        //     'name' => 'all servers'
+        // ]);
     }
 }

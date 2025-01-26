@@ -530,7 +530,6 @@ function onMapClickNewMarker(event) {
  * @param {*} event
  */
 function onSaveAddMarker(event) {
-
     const marker_latlng = arr_newmarkerlist[obj_newmarker.uuid].getLatLng();
 
     arr_newmarkerlist[obj_newmarker.uuid].bindTooltip(obj_newmarker.name, {
@@ -544,6 +543,15 @@ function onSaveAddMarker(event) {
     // Description as popup text to marker
     const description_text = document.getElementById('addmarkerform').querySelector('textarea').value;
 
+    // Take care of map specific locations
+    const mapspec = mapobjectcategories[obj_newmarker.ct_slug].mapspec;
+    var mapspec_val = null;
+    if(mapspec && !currentserver) {
+        toastError(error, 'Cannot save this kind of marker before you have a server selected');
+    } else if (mapspec && currentserver) {
+        mapspec_val = currentserver;
+    }
+
 
     // update position in DB
     const myHeaders = new Headers();
@@ -556,7 +564,8 @@ function onSaveAddMarker(event) {
         "lat": marker_latlng.lat.toFixed(3),
         "description": description_text,
         "category_id": obj_newmarker.c_id,
-        "map": currentmapname
+        "map": currentmapname,
+        "pdserver_id": mapspec_val
     });
     const requestOptions = {
         method: "POST",
@@ -618,7 +627,6 @@ function initServers(servers) {
 
     currentserver = localStorage.getItem('pdserver');
     document.querySelector('#ddserverbtn').textContent = 'select Pax Dei Server';
-
 
     // add servers to list
     for (const sitem of servers) {
@@ -744,7 +752,7 @@ function fillMapdata(locations, mapdata) {
         const cSlug = reduceString(location.cat_slug);
 
         // if categorytype of location is specific to a server check if current location matches current selected server
-        if (location.cattype_mapspec != 0 && currentserver != location.cattype_mapspec) {
+        if (location.cattype_mapspec != 0 && currentserver != location.pdserver_id) {
             // no match, skip, don't show the location
             return;
         }

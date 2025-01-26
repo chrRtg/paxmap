@@ -25,11 +25,10 @@ return new class extends Migration
         });
 
         Schema::table('pdlocations', function (Blueprint $table) {
-            $table->unsignedBigInteger('pdserver_id')->default(0); 
+            $table->unsignedBigInteger('pdserver_id')->nullable(); 
             $table->foreign('pdserver_id')
                 ->references('id')
-                ->on('pdservers')
-                ->onDelete('cascade');      
+                ->on('pdservers');      
         });
 
         DB::statement('SET FOREIGN_KEY_CHECKS=1');
