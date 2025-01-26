@@ -299,11 +299,11 @@
                     <p>Click on the Categories to open a list for all item-types. Click orange circles to toggle
                         visibility of items or item-groups. Last enabled item is added to the history. Click element in
                         History to show it on map.</p>
-                    <h1>Presets</h1>
-                    <p>Press "store" to store your current filter. Click preset to activate. Doubleclick preset to
+                    <h1>Presets (new January '25)</h1>
+                    <p>Press "store" to store your current filter settings. Click the preset name to activate. Doubleclick the preset name to
                         rename.</p>
                     <h1>Markers</h1>
-                    <p>Marker with a orange circle have a tooltip with additional information.</p>
+                    <p>All markers have a tooltip with his item name. Markers with a orange circle have additional information in his tooltip. </p>
                     <h1>Add / Edit / Delete Marker</h1>
                     <p>Add, Edit and Delete is available only if you're logged in.</p>
                     <p>Click the "+new" link right to a history item to add a new location of this item on the map.
@@ -314,6 +314,8 @@
                     <p>You can edit or delete only <strong>your own</strong> markers. Dedicated marker editors can edit
                         or
                         delete any marker.</p>
+                    <h1>Server selection (new January '25)</h1>
+                    <p>Select your current Pax Dei server you're playing on to get access to server specific categories like &laquo;Points of Interest&raquo; or &laquo;Roleplay&raquo;.</p>
                     <h1>Data we store</h1>
                     <p>If you log we store your username on our server. If you add markers we assign them you the stored
                         user. Filters and Presets are stored locally on your browser.</p>
