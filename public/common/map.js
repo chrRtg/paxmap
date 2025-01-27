@@ -429,6 +429,9 @@ function onCreateMarker(evt) {
     let name = category_lookuptable[c_slug].name;
     let id = category_lookuptable[c_slug].id;
 
+    // show this kind of category on the map
+    showFilterCategory(ct_slug, c_slug);
+
     // if a marker is in Edit mode, cancel him
     if (current_editmarker) onCancelEditMarker();
 
@@ -731,6 +734,7 @@ function BuildCategorySelection(mapobjectcategories) {
             let tplinner_clone = tpl_sidebar_inner.content.cloneNode(true);
             tplinner_clone.querySelector(".sidebartext").textContent = cvalue.name;
             setMultipleAttributesonElement(tplinner_clone.querySelector('[data-pmap-slug=""]'), { "data-pmap-slug": cvalue.slug, "data-pmap-slugt": value.slug });
+            tplinner_clone.querySelector("img.categoryicon").src = '/images/icons/' + cvalue.slug + '.png';
             document.querySelector('#ctslug-' + value.slug).append(tplinner_clone);
             //console.log(`${ckey}: ${cvalue.name}: ${cvalue.slug}`);
         }
@@ -1105,13 +1109,15 @@ function showFilterCategory(ct_slug, c_slug) {
     let elem = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-slug=' + CSS.escape(c_slug) + '][data-pmap-type="item"]')
 
     if (elem) {
-        let icon = elem.querySelector('i');
-        if (icon) {
-            icon.classList.remove("fa-regular");
-            icon.classList.remove("notactive");
-            icon.classList.add("fa-solid");
-            icon.classList.add("active");
-        }
+        let cicon = elem.querySelector('img.categoryicon');
+        if (cicon) {
+            cicon.classList.add("active");
+        }    
+    }
+
+    let historyicon = document.querySelector('[data-pmap-historycaticon=' + CSS.escape(c_slug) + ']');
+    if(historyicon) {
+        historyicon.classList.add("active");
     }
 }
 
@@ -1129,13 +1135,15 @@ function hideFilterCategory(ct_slug, c_slug) {
     let elem = document.querySelector('[data-pmap-slugt=' + CSS.escape(ct_slug) + '][data-pmap-slug=' + CSS.escape(c_slug) + '][data-pmap-type="item"]')
 
     if (elem) {
-        let icon = elem.querySelector('i');
-        if (icon) {
-            icon.classList.remove("fa-solid");
-            icon.classList.remove("active");
-            icon.classList.add("fa-regular");
-            icon.classList.add("notactive");
-        }
+        let cicon = elem.querySelector('img.categoryicon');
+        if (cicon) {
+            cicon.classList.remove("active");
+        }    
+    }
+
+    let historyicon = document.querySelector('[data-pmap-historycaticon=' + CSS.escape(c_slug) + ']');
+    if(historyicon) {
+        historyicon.classList.remove("active");
     }
 }
 
@@ -1349,7 +1357,16 @@ function renderHistory() {
     // add history elem
     for (const hitem of history) {
         let tpl_history_clone = tpl_history.content.cloneNode(true);
-        tpl_history_clone.querySelector(".sidebar-link").textContent = hitem.name;
+        // show icon
+        let history_icon = tpl_history_clone.querySelector("img.categoryicon");
+        history_icon.src = '/images/icons/' + hitem.c_slug + '.png';
+        history_icon.setAttribute('data-pmap-historycaticon', hitem.c_slug);
+        // if active in filter also show active in history
+        if (filterstate[hitem.ct_slug][hitem.c_slug] == true) {
+            history_icon.classList.add("active");
+        }
+        
+        tpl_history_clone.querySelector(".sidebar-link span").textContent = hitem.name;
         tpl_history_clone.querySelector('[data-pmap-slugt=""]').setAttribute('data-pmap-slugt', hitem.ct_slug);
         tpl_history_clone.querySelector('[data-pmap-slug=""]').setAttribute('data-pmap-slug', hitem.c_slug);
         if (user_is_loggedin) {

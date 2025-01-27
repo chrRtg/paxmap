@@ -79,6 +79,10 @@
   padding: 0;
 }
 
+#sidebarfilter {
+  padding-bottom: 20px;
+}
+
 .sidebar-header {
   color: #e9ecef;
   font-size: .85rem;
@@ -97,6 +101,17 @@ a.sidebar-link {
 
 a.sidebar-link:hover {
   text-decoration: underline dotted rgb(221, 117, 30);
+}
+
+img.categoryicon {
+  background-color: transparent;
+  width: 22px; 
+  height: 22px;
+  padding: 1px;
+}
+
+img.categoryicon.active {
+  border: 1px solid hsl(27, 76%, 39%);
 }
 
 a.history-action {

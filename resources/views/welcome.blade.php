@@ -334,8 +334,9 @@
     <template id="tplhistory">
         <li class="sidebar-item">
             <div class="d-flex justify-content-start">
-                <a href="#" class="sidebar-link sidebar-link-small" data-pmap-slugt="" data-pmap-slug=""
-                    onClick="onFilterElemClick(event); return false;">Starcase</a>
+                <a href="#" class="sidebar-link sidebar-link-small" data-pmap-slugt="" data-pmap-slug="" onClick="onFilterElemClick(event); return false;">
+                    <img src="/images/icons/respanshrine.png" class="categoryicon" data-pmap-historycaticon="">
+                    <span>Starcase</span></a>
                 <a href="#" class="history-action active-links d-none" data-pmap-slugt="" data-pmap-slug=""
                     onClick="onCreateMarker(event); return false;">
                     <i class="fa-regular fa-plus filtericon"></i> new</a>
@@ -345,9 +346,9 @@
 
     <template id="tplsidebarinner">
         <li class="sidebar-item">
-            <a href="#" class="sidebar-link sidebar-link-small filterelem" data-pmap-slugt="" data-pmap-slug=""
-                data-pmap-type="item"><i class="fa-regular fa-circle filtericon notactive"></i>&nbsp;<span
-                    class="sidebartext">Dungeon</span></a>
+            <a href="#" class="sidebar-link sidebar-link-small filterelem" data-pmap-slugt="" data-pmap-slug="" data-pmap-type="item">
+                <img src="/images/icons/respanshrine.png" class="categoryicon">
+                &nbsp;<span class="sidebartext">Dungeon</span></a>
         </li>
     </template>
 
