@@ -69,8 +69,8 @@
   margin-left: -264px;
 }
 
-#ddserverbtn.btn {
-  padding: 0.4rem 0.75rem .5rem;
+.navdropdown {
+  padding: 0 0.75rem .5rem;
   margin: 0 0.5rem;
 }
 

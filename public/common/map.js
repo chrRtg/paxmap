@@ -7,6 +7,12 @@ var usermapsettings = new Object(); // data structure to keep per map last posit
 
 let user_is_loggedin = false;
 let userprofile = null;
+let language = 'fr';
+const languages = {
+    'en' : 'English',
+    'de' : 'Deutsch',
+    'fr' : 'Français'
+};  
 
 let locations; // object with all locations fetched from API
 let mapobjectcategories;
@@ -188,6 +194,7 @@ fetchCategoriesAndLocations().then(([categories, locations, servers]) => {
     LoginFromHTML();
 
     initServers(servers);
+    initLanguage();
 
     // parse categories into data structure
     mapobjectcategories = CreateMapCategorystorage(categories);
@@ -205,7 +212,7 @@ fetchCategoriesAndLocations().then(([categories, locations, servers]) => {
 
     initMapActions(map);
 
-    // console.log('mapobjectcategories', mapobjectcategories);
+    console.log('mapobjectcategories', mapobjectcategories);
     // console.log('mapdata', mapdata);
     // console.log('category_lookuptable', category_lookuptable);
     // console.log('logged in (init)? ', user_is_loggedin);
@@ -259,7 +266,7 @@ function onEventMarkerDblClick(e) {
     }
 
     // fill Edit Pane with location data
-    var name = location.cat_name;
+    var name = category_lookuptable[location.cat_slug].name;
     var description = location.description;
 
     const elem_createpane = document.querySelector(".editmarkerpane");
@@ -655,6 +662,24 @@ function onServerSelect(evt) {
 
 
 // ############################################################
+// Language Select
+function initLanguage() {
+    currentlang = localStorage.getItem('pdlang');
+    if(!currentlang) {
+        currentlang = 'en'
+        localStorage.setItem('pdlang', currentlang);
+    }
+    language = currentlang;
+    document.querySelector('#ddlangbtn').textContent = languages[currentlang];
+}
+
+function onLangSelect(elem) {
+    const selected_elem_id = elem.getAttribute('data-pmap-lang');
+    localStorage.setItem('pdlang', selected_elem_id);
+    location.reload();
+}
+
+// ############################################################
 // Category Structures
 //
 
@@ -675,7 +700,12 @@ function CreateMapCategorystorage(categories) {
 
         // category type in object? Otherwise add him
         if (!mapobjectcategories.hasOwnProperty(ct_slug)) {
-            mapobjectcategories[ct_slug] = { tid: categories[key].cattype_id, slug: ct_slug, name: categories[key].cattype_name, mapspec: categories[key].cattype_mapspec };
+            mapobjectcategories[ct_slug] = { 
+                tid: categories[key].cattype_id, 
+                slug: ct_slug, 
+                name: categories[key]['cattype_name_'+language] ? categories[key]['cattype_name_'+language] : categories[key]['cattype_name'],
+                mapspec: categories[key].cattype_mapspec 
+            };
             mapobjectcategories[ct_slug]['categories'] = new Object();
             // add a map layer for this category into each map
             basemaps.forEach((mapval) => {
@@ -685,8 +715,16 @@ function CreateMapCategorystorage(categories) {
         }
         // add category entry
         if (!mapobjectcategories[ct_slug]['categories'].hasOwnProperty(c_slug)) {
-            mapobjectcategories[ct_slug]['categories'][c_slug] = { tid: categories[key].cattype_id, id: categories[key].cat_id, slug: c_slug, name: categories[key].cat_name };
-            category_lookuptable[c_slug] = { id: categories[key].cat_id, name: categories[key].cat_name, ct: ct_slug };
+            mapobjectcategories[ct_slug]['categories'][c_slug] = { 
+                tid: categories[key].cattype_id, 
+                id: categories[key].cat_id, 
+                slug: c_slug, 
+                name: categories[key]['cat_name_'+language] ? categories[key]['cat_name_'+language] : categories[key]['cat_name']
+            };
+            category_lookuptable[c_slug] = { 
+                id: categories[key].cat_id, 
+                name: categories[key]['cat_name_'+language] ? categories[key]['cat_name_'+language] : categories[key]['cat_name'],
+                ct: ct_slug };
             // add a map layer for this subcategory into each map
             basemaps.forEach((mapval) => {
                 mapname = reduceString(mapval.name);
@@ -766,7 +804,7 @@ function fillMapdata(locations, mapdata) {
             return;
         }
 
-        var tooltip_text = location.cat_name;
+        var tooltip_text = category_lookuptable[cSlug].name;
         var marker_class = 'marker_icon_bg';
         if (location.description) {
             tooltip_text += '<br>' + location.description;
@@ -1366,7 +1404,7 @@ function renderHistory() {
             history_icon.classList.add("active");
         }
         
-        tpl_history_clone.querySelector(".sidebar-link span").textContent = hitem.name;
+        tpl_history_clone.querySelector(".sidebar-link span").textContent = category_lookuptable[hitem.c_slug].name;
         tpl_history_clone.querySelector('[data-pmap-slugt=""]').setAttribute('data-pmap-slugt', hitem.ct_slug);
         tpl_history_clone.querySelector('[data-pmap-slug=""]').setAttribute('data-pmap-slug', hitem.c_slug);
         if (user_is_loggedin) {

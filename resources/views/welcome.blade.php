@@ -217,9 +217,18 @@
                     //-->
                 </ul>
                 <div class="dropdown">
-                    <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                    <button class="btn btn-primary dropdown-toggle navdropdown" type="button" data-bs-toggle="dropdown"
                         aria-expanded="false" id="ddserverbtn"></button>
                     <ul class="dropdown-menu" id="ddserverlist" aria-labelledby="ddserverbtn">
+                    </ul>
+                </div>
+                <div class="dropdown">
+                    <button class="btn btn-primary dropdown-toggle navdropdown" type="button" data-bs-toggle="dropdown"
+                        aria-expanded="false" id="ddlangbtn">English</button>
+                    <ul class="dropdown-menu" id="ddlanglist" aria-labelledby="ddlanglist">
+                        <li><button class="dropdown-item langlist" type="button" data-pmap-lang="en" onclick="onLangSelect(this);">English</button></li>
+                        <li><button class="dropdown-item langlist" type="button" data-pmap-lang="de" onclick="onLangSelect(this);">Deutsch</button></li>
+                        <li><button class="dropdown-item langlist" type="button" data-pmap-lang="fr" onclick="onLangSelect(this);">Français</button></li>
                     </ul>
                 </div>
                 <a class="nav-link active" href="#" id="loginLink"">Login</a>

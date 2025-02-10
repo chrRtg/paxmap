@@ -144,7 +144,7 @@ class PdlocationApiController extends BaseController
         // fetch list of categories and their category types to create ta dropdown for selection
             $categories = DB::table('categories')
             ->join('category_types', 'category_types.id', '=', 'categories.category_type_id')
-            ->select(["categories.id as cat_id", "categories.name as cat_name", "categories.slug as cat_slug", "categories.category_type_id as cattype_id", "category_types.name as cattype_name", "category_types.machine_name as cattype_slug", "category_types.mapspecific as cattype_mapspec"])
+            ->select(["categories.id as cat_id", "categories.name as cat_name", "categories.name_de as cat_name_de", "categories.name_fr as cat_name_fr", "categories.slug as cat_slug", "categories.category_type_id as cattype_id", "category_types.name as cattype_name", "category_types.name_de as cattype_name_de", "category_types.name_fr as cattype_name_fr", "category_types.machine_name as cattype_slug", "category_types.mapspecific as cattype_mapspec"])
             ->where('categories.enabled', 1)
             ->orderBy('category_types.machine_name')
             ->orderBy('categories.name')
