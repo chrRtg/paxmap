@@ -17,3 +17,15 @@ FLUSH PRIVILEGES;
 
 laravel .env konfigurieren
 
+## Update
+
+php artisan permission:cache-reset
+php artisan view:clear
+php artisan view:cache
+
+### Update 'locales'
+import po_fr.sql and po_de.sql
+php artisan migrate
+
+Update categories cat left join po_fr pd on cat.name = pd.source set cat.name_fr = pd.target;
+Update categories cat left join po_de pd on cat.name = pd.source set cat.name_de = pd.target;
