@@ -5,7 +5,6 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\API\BaseController as BaseController;
 use App\Http\Requests\Admin\PdlocationStoreRequest;
 use App\Models\Pdlocation;
-use BalajiDharma\LaravelCategory\Models\Category;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 
@@ -65,7 +64,9 @@ class PdlocationApiController extends BaseController
      */
     public function create(PdlocationStoreRequest $request)
     {
-        $this->authorize('adminCreate', Pdlocation::class);
+        if(!auth()->user()->can('pdlocation create')) {
+            return $this->sendError('Failure', 'you are not allowed to create locations');
+        }
 
         $pdlocation = Pdlocation::create($request->validated());
         return response()->json($pdlocation, 201);
@@ -86,12 +87,9 @@ class PdlocationApiController extends BaseController
      */
     public function update(Request $request, $id)
     {
-        $this->authorize('adminUpdateAny', Pdlocation::class);
-
-        // on update set userID of the updating user
-        //$request->merge([
-        //    'user_id' => auth()->user()->id,
-        //]);
+        if(!auth()->user()->can('pdlocation edit')) {
+            return $this->sendError('Failure', 'you are not allowed to edit existing locations');
+        }
 
         $validatedData = $request->validate([
             'map' => 'required',
@@ -123,11 +121,7 @@ class PdlocationApiController extends BaseController
         if(auth()->user()->can('pdlocation delete') || auth()->user()->id === $pdlocation->user_id) {
             $pdlocation->delete();
         } else {
-            return response()->json([
-                'error' => 'Forbidden',
-                'message' => 'You do not have permission to delete this resource.',
-                'code' => 'FORBIDDEN_ACCESS'
-            ], 403);
+            return $this->sendError('Failure', 'you are not allowed to delete this locations');
         }
 
         return response()->json(['message' => 'PDLocation deleted successfully'], 200);

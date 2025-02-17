@@ -2,8 +2,6 @@
 
 namespace Database\Seeders;
 
-use BalajiDharma\LaravelCategory\Models\CategoryType;
-use BalajiDharma\LaravelMenu\Models\Menu;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -79,7 +77,7 @@ class AdminCoreSeeder extends Seeder
             $role2->givePermissionTo($permission);
         }
 
-        $role3 = Role::create(['name' => 'super-admin']);
+        $role3 = Role::create(['name' => 'super_admin']);
         // gets all permissions via Gate::before rule; see AuthServiceProvider
 
         // create demo users

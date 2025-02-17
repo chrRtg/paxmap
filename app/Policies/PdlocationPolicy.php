@@ -4,79 +4,63 @@ namespace App\Policies;
 
 use App\Models\Pdlocation;
 use App\Models\User;
-use Illuminate\Auth\Access\HandlesAuthorization;
+use Illuminate\Auth\Access\Response;
 
 class PdlocationPolicy
 {
-    use HandlesAuthorization;
-
     /**
-     * Determine whether the user can view any pdlocations.
-     *
-     * @return mixed
+     * Determine whether the user can view any models.
      */
-    public function adminViewAny(User $user)
+    public function viewAny(User $user): bool
     {
-        return $user->can('pdlocation list');
+        return $user->can('view_any_pdlocation');
     }
 
     /**
-     * Determine whether the user can view a specific pdlocation.
-     *
-     * @return mixed
+     * Determine whether the user can view the model.
      */
-    public function adminView(User $user, Pdlocation $pdlocation)
+    public function view(User $user, Pdlocation $pdlocation): bool
     {
-        return $user->can('pdlocation list');
+        return $user->can('view_pdlocation');
     }
 
     /**
-     * Determine whether the user can create pdlocations.
-     *
-     * @return mixed
+     * Determine whether the user can create models.
      */
-    public function adminCreate(User $user)
+    public function create(User $user): bool
     {
-        return $user->can('pdlocation create');
+        return $user->can('create_pdlocation');
     }
 
     /**
-     * Determine whether the user can update a specific pdlocation.
-     *
-     * @return mixed
+     * Determine whether the user can update the model.
      */
-    public function adminUpdate(User $user, Pdlocation $pdlocation)
+    public function update(User $user, Pdlocation $pdlocation): bool
     {
-        return $user->can('pdlocation edit');
-    }
-    /**
-     * Determine whether the user can update a specific pdlocation.
-     *
-     * @return mixed
-     */
-    public function adminUpdateAny(User $user)
-    {
-        return $user->can('pdlocation edit');
+        return $user->can('update_pdlocation');
     }
 
     /**
-     * Determine whether the user can delete a specific pdlocation.
-     *
-     * @return mixed
+     * Determine whether the user can delete the model.
      */
-    public function adminDeleteAny(User $user)
+    public function delete(User $user, Pdlocation $pdlocation): bool
     {
-        return $user->can(abilities: 'pdlocation delete');
+        return $user->can('delete_pdlocation');
     }
 
-/**
-     * Determine whether the user can delete a specific pdlocation.
-     *
-     * @return mixed
+    /**
+     * Determine whether the user can restore the model.
      */
-    public function adminDeleteOwn(User $user, Pdlocation $pdlocation)
+    public function restore(User $user, Pdlocation $pdlocation): bool
     {
-        return $user->can(abilities: 'pdlocation delete');
+        return $user->can('restore_pdlocation');
     }
 
+    /**
+     * Determine whether the user can permanently delete the model.
+     */
+    public function forceDelete(User $user, Pdlocation $pdlocation): bool
+    {
+        return $user->can('force_delete_pdlocation');
+    }
 }

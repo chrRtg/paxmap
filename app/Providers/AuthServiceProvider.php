@@ -13,15 +13,6 @@ class AuthServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     protected $policies = [
-        'App\Models\Role' => 'BalajiDharma\LaravelAdminCore\Policies\RolePolicy',
-        'App\Models\Permission' => 'BalajiDharma\LaravelAdminCore\Policies\PermissionPolicy',
-        'App\Models\User' => 'BalajiDharma\LaravelAdminCore\Policies\UserPolicy',
-        'BalajiDharma\LaravelCategory\Models\Category' => 'BalajiDharma\LaravelAdminCore\Policies\CategoryPolicy',
-        'BalajiDharma\LaravelCategory\Models\CategoryType' => 'BalajiDharma\LaravelAdminCore\Policies\CategoryTypePolicy',
-        'BalajiDharma\LaravelMenu\Models\Menu' => 'BalajiDharma\LaravelAdminCore\Policies\MenuPolicy',
-        'BalajiDharma\LaravelMenu\Models\MenuItem' => 'BalajiDharma\LaravelAdminCore\Policies\MenuItemPolicy',
-        'Plank\Mediable\Media' => 'BalajiDharma\LaravelAdminCore\Policies\MediaPolicy',
-        'App\Models\Pdlocation' => 'App\Policies\PdlocationPolicy',
     ];
 
     /**
@@ -35,7 +26,7 @@ class AuthServiceProvider extends ServiceProvider
 
         // Implicitly grant "Super-Admin" role all permission checks using can()
         Gate::before(function ($user, $ability) {
-            if ($user->hasRole(config('admin.roles.super_admin'))) {
+            if ($user->hasRole('super_admin')) {
                 return true;
             }
         });

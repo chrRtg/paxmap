@@ -58,6 +58,9 @@ class RegisterController extends BaseController
             $success['token'] = $user->createToken('MyApp')->plainTextToken;
             $success['name'] = $user->name;
 
+// $role = $user->assignRole('guest');
+// $role->givePermissionTo('pdlocation create');
+
             return $this->sendResponse($success, 'User login successfully.');
         } else {
             return $this->sendError('Unauthorised.', ['error' => 'Unauthorised']);

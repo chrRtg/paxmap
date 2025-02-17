@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use App\View\Composers\MenuComposer;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
