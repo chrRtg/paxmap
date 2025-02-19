@@ -20,6 +20,8 @@ class UserResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-user';
 
+    protected static ?string $navigationGroup = 'Users & Permissions';
+
     public static function form(Form $form): Form
     {
         return $form
@@ -53,12 +55,17 @@ class UserResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')->searchable(),
+                Tables\Columns\TextColumn::make('name')
+                    ->searchable()
+                    ->sortable(),
                 Tables\Columns\TagsColumn::make('roles.name')
                     ->label(__('Roles'))
                     ->limit(2),
                 // Tables\Columns\TextColumn::make('email'),
-                Tables\Columns\TextColumn::make('created_at'),
+                Tables\Columns\TextColumn::make('created_at')
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('lastlogin')
+                    ->sortable(),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('Role')
@@ -120,5 +127,10 @@ class UserResource extends Resource
             'create' => Pages\CreateUser::route('/create'),
             'edit' => Pages\EditUser::route('/{record}/edit'),
         ];
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::count();
     }
 }

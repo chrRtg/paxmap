@@ -9,10 +9,10 @@ let user_is_loggedin = false;
 let userprofile = null;
 let language = 'fr';
 const languages = {
-    'en' : 'English',
-    'de' : 'Deutsch',
-    'fr' : 'Français'
-};  
+    'en': 'English',
+    'de': 'Deutsch',
+    'fr': 'Français'
+};
 
 let locations; // object with all locations fetched from API
 let mapobjectcategories;
@@ -556,7 +556,7 @@ function onSaveAddMarker(event) {
     // Take care of map specific locations
     const mapspec = mapobjectcategories[obj_newmarker.ct_slug].mapspec;
     var mapspec_val = null;
-    if(mapspec && !currentserver) {
+    if (mapspec && !currentserver) {
         toastError(error, 'Cannot save this kind of marker before you have a server selected');
     } else if (mapspec && currentserver) {
         mapspec_val = currentserver;
@@ -573,7 +573,7 @@ function onSaveAddMarker(event) {
         "lon": marker_latlng.lng.toFixed(3),
         "lat": marker_latlng.lat.toFixed(3),
         "description": description_text,
-        "category_id": obj_newmarker.c_id,
+        "categorie_id": obj_newmarker.c_id,
         "map": currentmapname,
         "pdserver_id": mapspec_val
     });
@@ -585,8 +585,12 @@ function onSaveAddMarker(event) {
     };
 
     fetch("/api/pdlocations", requestOptions)
-        .then((response) => response.text())
-        .then((result) => toastSuccess('Marker saved'))
+        .then(response => {
+            if (!response.ok) {
+                toastError('Location not saved, error: ' + response.status);
+            }
+            return response.json();
+        })
         .catch((error) => toastError(error, 'Error while saving your marker'));
 
 
@@ -665,7 +669,7 @@ function onServerSelect(evt) {
 // Language Select
 function initLanguage() {
     currentlang = localStorage.getItem('pdlang');
-    if(!currentlang) {
+    if (!currentlang) {
         currentlang = 'en'
         localStorage.setItem('pdlang', currentlang);
     }
@@ -700,11 +704,11 @@ function CreateMapCategorystorage(categories) {
 
         // category type in object? Otherwise add him
         if (!mapobjectcategories.hasOwnProperty(ct_slug)) {
-            mapobjectcategories[ct_slug] = { 
-                tid: categories[key].cattype_id, 
-                slug: ct_slug, 
-                name: categories[key]['cattype_name_'+language] ? categories[key]['cattype_name_'+language] : categories[key]['cattype_name'],
-                mapspec: categories[key].cattype_mapspec 
+            mapobjectcategories[ct_slug] = {
+                tid: categories[key].cattype_id,
+                slug: ct_slug,
+                name: categories[key]['cattype_name_' + language] ? categories[key]['cattype_name_' + language] : categories[key]['cattype_name'],
+                mapspec: categories[key].cattype_mapspec
             };
             mapobjectcategories[ct_slug]['categories'] = new Object();
             // add a map layer for this category into each map
@@ -715,16 +719,17 @@ function CreateMapCategorystorage(categories) {
         }
         // add category entry
         if (!mapobjectcategories[ct_slug]['categories'].hasOwnProperty(c_slug)) {
-            mapobjectcategories[ct_slug]['categories'][c_slug] = { 
-                tid: categories[key].cattype_id, 
-                id: categories[key].cat_id, 
-                slug: c_slug, 
-                name: categories[key]['cat_name_'+language] ? categories[key]['cat_name_'+language] : categories[key]['cat_name']
+            mapobjectcategories[ct_slug]['categories'][c_slug] = {
+                tid: categories[key].cattype_id,
+                id: categories[key].cat_id,
+                slug: c_slug,
+                name: categories[key]['cat_name_' + language] ? categories[key]['cat_name_' + language] : categories[key]['cat_name']
             };
-            category_lookuptable[c_slug] = { 
-                id: categories[key].cat_id, 
-                name: categories[key]['cat_name_'+language] ? categories[key]['cat_name_'+language] : categories[key]['cat_name'],
-                ct: ct_slug };
+            category_lookuptable[c_slug] = {
+                id: categories[key].cat_id,
+                name: categories[key]['cat_name_' + language] ? categories[key]['cat_name_' + language] : categories[key]['cat_name'],
+                ct: ct_slug
+            };
             // add a map layer for this subcategory into each map
             basemaps.forEach((mapval) => {
                 mapname = reduceString(mapval.name);
@@ -1150,11 +1155,11 @@ function showFilterCategory(ct_slug, c_slug) {
         let cicon = elem.querySelector('img.categoryicon');
         if (cicon) {
             cicon.classList.add("active");
-        }    
+        }
     }
 
     let historyicon = document.querySelector('[data-pmap-historycaticon=' + CSS.escape(c_slug) + ']');
-    if(historyicon) {
+    if (historyicon) {
         historyicon.classList.add("active");
     }
 }
@@ -1176,11 +1181,11 @@ function hideFilterCategory(ct_slug, c_slug) {
         let cicon = elem.querySelector('img.categoryicon');
         if (cicon) {
             cicon.classList.remove("active");
-        }    
+        }
     }
 
     let historyicon = document.querySelector('[data-pmap-historycaticon=' + CSS.escape(c_slug) + ']');
-    if(historyicon) {
+    if (historyicon) {
         historyicon.classList.remove("active");
     }
 }
@@ -1403,7 +1408,7 @@ function renderHistory() {
         if (filterstate[hitem.ct_slug][hitem.c_slug] == true) {
             history_icon.classList.add("active");
         }
-        
+
         tpl_history_clone.querySelector(".sidebar-link span").textContent = category_lookuptable[hitem.c_slug].name;
         tpl_history_clone.querySelector('[data-pmap-slugt=""]').setAttribute('data-pmap-slugt', hitem.ct_slug);
         tpl_history_clone.querySelector('[data-pmap-slug=""]').setAttribute('data-pmap-slug', hitem.c_slug);
@@ -1570,6 +1575,7 @@ function fetchUserProfile(token) {
  * @param {*} result
  */
 function onGetUserProfile(result) {
+    console.log(result);
     userprofile = JSON.parse(result);
 }
 

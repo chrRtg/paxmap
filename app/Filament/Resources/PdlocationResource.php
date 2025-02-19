@@ -5,7 +5,6 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\PdlocationResource\Pages;
 use App\Filament\Resources\PdlocationResource\RelationManagers;
 use App\Models\Pdlocation;
-use App\Models\User;
 use Filament\Forms;
 use Filament\Forms\Components\Card;
 use Filament\Forms\Form;
@@ -16,15 +15,14 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Filament\Forms\Components\Grid;
-use Filament\Forms\Components\Fieldset;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Carbon\Carbon;
 
 class PdlocationResource extends Resource 
 {
     protected static ?string $model = Pdlocation::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static ?string $navigationIcon = 'heroicon-o-map-pin';
+    protected static ?string $navigationGroup = 'Map & Locations';
 
 
     public static function form(Form $form): Form
@@ -50,7 +48,7 @@ class PdlocationResource extends Resource
     {
         return [
             Forms\Components\Select::make('Category')
-                ->relationship('Category', 'name')
+                ->relationship('categorie', 'name')
                 ->searchable(),
             Forms\Components\TextInput::make('map'),
             Forms\Components\TextInput::make('lat')
@@ -81,7 +79,7 @@ class PdlocationResource extends Resource
                 Tables\Columns\TextColumn::make('map')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TagsColumn::make('category.name')
+                Tables\Columns\TagsColumn::make('categorie.name')
                     ->searchable()
                     ->sortable()
                     ->label(__('Categories')),
@@ -97,8 +95,8 @@ class PdlocationResource extends Resource
                     SelectFilter::make('Map')
                         ->options(Pdlocation::all()->pluck('map', 'map'))
                         ->searchable(),
-                    SelectFilter::make('Categories')
-                        ->relationship('category', 'name')
+                    SelectFilter::make('Categorie')
+                        ->relationship('categorie', 'name')
                         ->searchable()
                         ->preload()
                         ->label('Category'),
@@ -161,5 +159,10 @@ class PdlocationResource extends Resource
             'create' => Pages\CreatePdlocation::route('/create'),
             'edit' => Pages\EditPdlocation::route('/{record}/edit'),
         ];
+    }
+    
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::count();
     }
 }

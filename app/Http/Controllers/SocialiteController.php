@@ -4,10 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Laravel\Socialite\Facades\Socialite;
-use Illuminate\Support\Facades\Validator;
+use Carbon\Carbon;
 
 class SocialiteController extends Controller
 {
@@ -40,7 +39,12 @@ class SocialiteController extends Controller
         $success['token'] = $user->createToken('MyApp')->plainTextToken;
         $success['name'] = $dcUser->name;
         $success['avatar'] = $dcUser->avatar;
+
+        $user->lastlogin = Carbon::now();
+        $user->save();
+
         $user->assignRole('guest');
+        $user->removeRole('panel_user'); // don't know why the role is given, but let's revoke it, guest should not have access to backend
 
         return redirect('/')->with('loginmessage', json_encode($success));
     }

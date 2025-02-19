@@ -130,8 +130,8 @@ return [
      */
 
     'sort' => [
-        'role_navigation' => false,
-        'permission_navigation' => false
+        'role_navigation' => true,
+        'permission_navigation' => true
     ],
 
     'generator' => [

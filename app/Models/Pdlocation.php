@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Models\User;
-use App\Models\Category;
+use App\Models\Categorie;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,7 +18,7 @@ class Pdlocation extends Model
         'lon',
         'lat',
         'user_id',
-        'category_id',
+        'categorie_id',
         'description',
         'pdserver_id',        
     ];
@@ -38,13 +38,13 @@ class Pdlocation extends Model
      *
      * @return BelongsTo
      */
-    public function category(): BelongsTo
+    public function Categorie(): BelongsTo
     {
-        return $this->belongsTo(Category::class);
+        return $this->belongsTo(Categorie::class);
     }
 
     /**
-     * Get the Category associated with the PD-Location.
+     * Get the Categorie associated with the PD-Location.
      *
      * @return BelongsTo
      */

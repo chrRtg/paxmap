@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Filament\Resources\CategorytypeResource\RelationManagers;
+
+use Filament\Forms;
+use Filament\Forms\Form;
+use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Tables;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Guava\FilamentModalRelationManagers\Concerns\CanBeEmbeddedInModals;
+
+class CategorieRelationManager extends RelationManager
+{
+    use CanBeEmbeddedInModals;
+    protected static string $relationship = 'categorie';
+    public function form(Form $form): Form
+    {
+        return $form
+            ->schema([
+                Forms\Components\TextInput::make('name')
+                ->unique(ignoreRecord: true)
+                ->required() // cannot empty
+                ->maxLength(80), // max char 255
+            Forms\Components\TextInput::make('slug')
+                ->unique(ignoreRecord: true)
+                ->required() // cannot empty
+                ->maxLength(80), // max char 255
+
+            Forms\Components\TextInput::make('name_de')
+                ->maxLength(80), // max char 255
+
+            Forms\Components\TextInput::make('name_fr')
+                ->maxLength(80), // max char 255
+
+            Forms\Components\Checkbox::make('enabled'),
+            ]);
+    }
+
+    public function table(Table $table): Table
+    {
+        return $table
+            ->recordTitleAttribute('id')
+            ->columns([
+                Tables\Columns\BooleanColumn::make('enabled')
+                    ->sortable(),
+                    Tables\Columns\TextColumn::make('name')
+                    ->sortable(),
+                    Tables\Columns\TextColumn::make('name_de')
+                    ->sortable(),
+                    Tables\Columns\TextColumn::make('name_fr')
+                    ->sortable(),
+            ])
+            ->filters([
+                //
+            ])
+            ->headerActions([
+                Tables\Actions\CreateAction::make(),
+            ])
+            ->actions([
+                Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make(),
+            ])
+            ->bulkActions([
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\DeleteBulkAction::make(),
+                ]),
+            ]);
+    }
+}

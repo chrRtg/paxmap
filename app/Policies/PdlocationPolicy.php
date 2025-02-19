@@ -2,9 +2,9 @@
 
 namespace App\Policies;
 
+use Illuminate\Auth\Access\Response;
 use App\Models\Pdlocation;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class PdlocationPolicy
 {
@@ -13,7 +13,7 @@ class PdlocationPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->can('view_any_pdlocation');
+        return $user->checkPermissionTo('view_any_pdlocation');
     }
 
     /**
@@ -21,7 +21,7 @@ class PdlocationPolicy
      */
     public function view(User $user, Pdlocation $pdlocation): bool
     {
-        return $user->can('view_pdlocation');
+        return $user->checkPermissionTo('view_pdlocation');
     }
 
     /**
@@ -29,7 +29,7 @@ class PdlocationPolicy
      */
     public function create(User $user): bool
     {
-        return $user->can('create_pdlocation');
+        return $user->checkPermissionTo('create_pdlocation');
     }
 
     /**
@@ -37,7 +37,7 @@ class PdlocationPolicy
      */
     public function update(User $user, Pdlocation $pdlocation): bool
     {
-        return $user->can('update_pdlocation');
+        return $user->checkPermissionTo('update_pdlocation');
     }
 
     /**
@@ -45,7 +45,15 @@ class PdlocationPolicy
      */
     public function delete(User $user, Pdlocation $pdlocation): bool
     {
-        return $user->can('delete_pdlocation');
+        return $user->checkPermissionTo('delete_pdlocation');
+    }
+
+    /**
+     * Determine whether the user can delete any models.
+     */
+    public function deleteAny(User $user): bool
+    {
+        return $user->checkPermissionTo('delete-any_pdlocation');
     }
 
     /**
@@ -53,7 +61,31 @@ class PdlocationPolicy
      */
     public function restore(User $user, Pdlocation $pdlocation): bool
     {
-        return $user->can('restore_pdlocation');
+        return $user->checkPermissionTo('restore_pdlocation');
+    }
+
+    /**
+     * Determine whether the user can restore any models.
+     */
+    public function restoreAny(User $user): bool
+    {
+        return $user->checkPermissionTo('restore-any_pdlocation');
+    }
+
+    /**
+     * Determine whether the user can replicate the model.
+     */
+    public function replicate(User $user, Pdlocation $pdlocation): bool
+    {
+        return $user->checkPermissionTo('replicate_pdlocation');
+    }
+
+    /**
+     * Determine whether the user can reorder the models.
+     */
+    public function reorder(User $user): bool
+    {
+        return $user->checkPermissionTo('reorder_pdlocation');
     }
 
     /**
@@ -61,6 +93,14 @@ class PdlocationPolicy
      */
     public function forceDelete(User $user, Pdlocation $pdlocation): bool
     {
-        return $user->can('force_delete_pdlocation');
+        return $user->checkPermissionTo('force-delete_pdlocation');
+    }
+
+    /**
+     * Determine whether the user can permanently delete any models.
+     */
+    public function forceDeleteAny(User $user): bool
+    {
+        return $user->checkPermissionTo('force-delete-any_pdlocation');
     }
 }

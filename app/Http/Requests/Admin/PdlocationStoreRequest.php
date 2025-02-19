@@ -26,7 +26,7 @@ class PdlocationStoreRequest extends FormRequest
             'lon' => 'required',
             'lat' => 'required',
             'user_id' => 'nullable', // It will overwritten by the below method
-            'category_id' => 'nullable', // It will overwritten by the below method
+            'categorie_id' => 'nullable', // It will overwritten by the below method
             'description' => 'nullable',
             'pdserver_id' => 'nullable'
         ];

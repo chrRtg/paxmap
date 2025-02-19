@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Categorytype;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\Permission\Traits\HasRoles;
+
+class Categorie extends Model
+{
+    use HasFactory, HasRoles;
+
+    protected $fillable = [
+        'name',
+        'slug',
+        'description',
+        'weight',
+        'enabled',
+        'name_de',
+        'name_fr',
+        'categorytype_id',
+    ];
+
+
+    /**
+     * The attributes that aren't mass assignable.
+     *
+     * @var array
+     */
+    protected $guarded = [];
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array
+     */
+    protected $casts = [
+        'enabled' => 'boolean',
+    ];
+
+    public function categoryType(): BelongsTo
+    {
+        return $this->belongsTo(Categorytype::class);
+    }
+
+}

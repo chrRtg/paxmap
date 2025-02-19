@@ -2,20 +2,18 @@
 
 namespace App\Policies;
 
-use App\Models\User;
+use Illuminate\Auth\Access\Response;
 use Spatie\Permission\Models\Permission;
-use Illuminate\Auth\Access\HandlesAuthorization;
+use App\Models\User;
 
 class PermissionPolicy
 {
-    use HandlesAuthorization;
-
     /**
      * Determine whether the user can view any models.
      */
     public function viewAny(User $user): bool
     {
-        return $user->can('view_any_permission');
+        return $user->checkPermissionTo('view_any_permission');
     }
 
     /**
@@ -23,7 +21,7 @@ class PermissionPolicy
      */
     public function view(User $user, Permission $permission): bool
     {
-        return $user->can('view_permission');
+        return $user->checkPermissionTo('view_permission');
     }
 
     /**
@@ -31,7 +29,7 @@ class PermissionPolicy
      */
     public function create(User $user): bool
     {
-        return $user->can('create_permission');
+        return $user->checkPermissionTo('create_permission');
     }
 
     /**
@@ -39,7 +37,7 @@ class PermissionPolicy
      */
     public function update(User $user, Permission $permission): bool
     {
-        return $user->can('update_permission');
+        return $user->checkPermissionTo('update_permission');
     }
 
     /**
@@ -47,62 +45,62 @@ class PermissionPolicy
      */
     public function delete(User $user, Permission $permission): bool
     {
-        return $user->can('delete_permission');
+        return $user->checkPermissionTo('delete_permission');
     }
 
     /**
-     * Determine whether the user can bulk delete.
+     * Determine whether the user can delete any models.
      */
     public function deleteAny(User $user): bool
     {
-        return $user->can('delete_any_permission');
+        return $user->checkPermissionTo('delete-any_permission');
     }
 
     /**
-     * Determine whether the user can permanently delete.
-     */
-    public function forceDelete(User $user, Permission $permission): bool
-    {
-        return $user->can('force_delete_permission');
-    }
-
-    /**
-     * Determine whether the user can permanently bulk delete.
-     */
-    public function forceDeleteAny(User $user): bool
-    {
-        return $user->can('force_delete_any_permission');
-    }
-
-    /**
-     * Determine whether the user can restore.
+     * Determine whether the user can restore the model.
      */
     public function restore(User $user, Permission $permission): bool
     {
-        return $user->can('restore_permission');
+        return $user->checkPermissionTo('restore_permission');
     }
 
     /**
-     * Determine whether the user can bulk restore.
+     * Determine whether the user can restore any models.
      */
     public function restoreAny(User $user): bool
     {
-        return $user->can('restore_any_permission');
+        return $user->checkPermissionTo('restore-any_permission');
     }
 
     /**
-     * Determine whether the user can replicate.
+     * Determine whether the user can replicate the model.
      */
     public function replicate(User $user, Permission $permission): bool
     {
-        return $user->can('replicate_permission');
+        return $user->checkPermissionTo('replicate_permission');
     }
 
     /**
-     * Determine whether the user can reorder.
+     * Determine whether the user can reorder the models.
      */
     public function reorder(User $user): bool
     {
-        return $user->can('reorder_permission');
+        return $user->checkPermissionTo('reorder_permission');
+    }
+
+    /**
+     * Determine whether the user can permanently delete the model.
+     */
+    public function forceDelete(User $user, Permission $permission): bool
+    {
+        return $user->checkPermissionTo('force-delete_permission');
+    }
+
+    /**
+     * Determine whether the user can permanently delete any models.
+     */
+    public function forceDeleteAny(User $user): bool
+    {
+        return $user->checkPermissionTo('force-delete-any_permission');
     }
 }
