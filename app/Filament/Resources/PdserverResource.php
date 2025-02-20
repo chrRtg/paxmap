@@ -39,6 +39,7 @@ class PdserverResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+        ->paginated([25, 50, 100, 'all'])
             ->columns([
                 Tables\Columns\TextColumn::make('region')
                     ->searchable()

@@ -119,31 +119,36 @@ const basemaps = [
         layer: L.tileLayer('map_tiles/ancien/{z}/{x}/{y}.png?v=2501148', {}).addTo(map), //DEFAULT MAP
         icon: './map_tiles/64/pd_ancien.png',
         name: 'Ancien',
-        techname: reduceString('Ancien')
+        techname: reduceString('Ancien'),
+        mapid: 8,
     },
     {
         layer: L.tileLayer('map_tiles/kerys/{z}/{x}/{y}.png', {}),
         icon: './map_tiles/64/pd_kerys.png',
         name: 'Kerys',
-        techname: reduceString('AnKeryscien')
+        techname: reduceString('Kerys'),
+        mapid: 9,
     },
     {
         layer: L.tileLayer('map_tiles/inis-gallia/{z}/{x}/{y}.png', {}),
         icon: './map_tiles/64/pd_inis-gallia.png',
         name: 'Inis-Gallia',
-        techname: reduceString('Inis-Gallia')
+        techname: reduceString('Inis-Gallia'),
+        mapid: 10,
     },
     {
         layer: L.tileLayer('map_tiles/merrie/{z}/{x}/{y}.png?v=241210', {}),
         icon: './map_tiles/64/pd_merrie.png',
         name: 'Merrie',
-        techname: reduceString('Merrie')
+        techname: reduceString('Merrie'),
+        mapid: 11,
     },
     {
         layer: L.tileLayer('map_tiles/lyonesse/{z}/{x}/{y}.png?v=250118', {}),
         icon: './map_tiles/64/pd_lyonesse.png',
         name: 'Lyonesse',
-        techname: reduceString('Lyonesse')
+        techname: reduceString('Lyonesse'),
+        mapid: 12,
     }
 ];
 
@@ -155,10 +160,8 @@ var catalog = new Object();
 basemaps.forEach((mapval) => {
     mapname = reduceString(mapval.name);
     mapdata[mapname] = new Object();
+    mapdata[mapname]['mapid'] = mapval.mapid;
     usermapsettings[mapname] = { 'zoom': 1, 'x': 2048, 'y': 2048 };
-
-    // location gets data of each location for later processing
-    //mapdata[mapname]['locations'] = new Object();
 
     // datalayer is master-maplaser to held all locations of a map
     // if we enable a map we'll addLayer() with his data and removeLayer for previous map
@@ -212,8 +215,8 @@ fetchCategoriesAndLocations().then(([categories, locations, servers]) => {
 
     initMapActions(map);
 
-    console.log('mapobjectcategories', mapobjectcategories);
-    // console.log('mapdata', mapdata);
+    // console.log('mapobjectcategories', mapobjectcategories);
+    //console.log('mapdata', mapdata);
     // console.log('category_lookuptable', category_lookuptable);
     // console.log('logged in (init)? ', user_is_loggedin);
 }).catch(error => {
@@ -387,7 +390,7 @@ function onSaveEditMarker() {
     const raw = JSON.stringify({
         "lon": lng.toFixed(3),
         "lat": lat.toFixed(3),
-        "map": currentmapname,
+//        "map_id": mapdata[currentmapname]['mapid'],
         "description": description
     });
     const requestOptions = {
@@ -574,7 +577,7 @@ function onSaveAddMarker(event) {
         "lat": marker_latlng.lat.toFixed(3),
         "description": description_text,
         "categorie_id": obj_newmarker.c_id,
-        "map": currentmapname,
+        "map_id": mapdata[currentmapname]['mapid'],
         "pdserver_id": mapspec_val
     });
     const requestOptions = {
@@ -847,8 +850,8 @@ function fillMapdata(locations, mapdata) {
         });
 
         // Add marker to map data layer
-        if (location.pd_map && mapdata[location.pd_map]) {
-            mapdata[location.pd_map]['mapdatalayer'][ctSlug][cSlug].addLayer(marker);
+        if (location.mapname && mapdata[location.mapname]) {
+            mapdata[location.mapname]['mapdatalayer'][ctSlug][cSlug].addLayer(marker);
         }
     });
 }
@@ -1278,7 +1281,7 @@ function initPresetEditable(presetid) {
     // after click wait some milliseconds. If the element remain not editable it's a click. 
     // If it becomes editable, the click was just the first of the doubleclick
     element.addEventListener('click', function (e) {
-        console.log('click elem ' + e.detail);
+        //console.log('click elem ' + e.detail);
         setTimeout(function () {
             // if the element remain un-editable after 300ms we have a valid click not a double click
             if (e.target.isContentEditable == false) {
@@ -1463,7 +1466,7 @@ function onEventSubmitLoginForm(e) {
     e.preventDefault();
 
     const formData = new FormData(e.target);
-    console.log('### onEventSubmitLoginForm');
+    //console.log('### onEventSubmitLoginForm');
 
     if (formData.get("loginusername") == '' || formData.get("loginpassword") == '') {
         butterup.toast({
@@ -1575,7 +1578,7 @@ function fetchUserProfile(token) {
  * @param {*} result
  */
 function onGetUserProfile(result) {
-    console.log(result);
+    //console.log('user profile', result);
     userprofile = JSON.parse(result);
 }
 

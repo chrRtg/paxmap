@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Filament\Forms\Components\Grid;
 use Carbon\Carbon;
 
-class PdlocationResource extends Resource 
+class PdlocationResource extends Resource
 {
     protected static ?string $model = Pdlocation::class;
 
@@ -36,7 +36,7 @@ class PdlocationResource extends Resource
                             ->columnSpan(4)
                             ->columns(1),
 
-                            Card::make('Info')
+                        Card::make('Info')
                             ->schema(self::sidebar())
                             ->columnSpan(2)
                             ->columns(1),
@@ -50,7 +50,8 @@ class PdlocationResource extends Resource
             Forms\Components\Select::make('Category')
                 ->relationship('categorie', 'name')
                 ->searchable(),
-            Forms\Components\TextInput::make('map'),
+            Forms\Components\Select::make('Map')
+                ->relationship('map', 'name'),
             Forms\Components\TextInput::make('lat')
                 ->numeric()
                 ->step(.5),
@@ -66,7 +67,7 @@ class PdlocationResource extends Resource
             Forms\Components\Select::make('User')
                 ->relationship('user', 'name')
                 ->disabled(),
-                Forms\Components\DateTimePicker::make('created_at')
+            Forms\Components\DateTimePicker::make('created_at')
                 ->disabled(),
         ];
     }
@@ -75,8 +76,9 @@ class PdlocationResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->paginated([50, 100, 250])
             ->columns([
-                Tables\Columns\TextColumn::make('map')
+                Tables\Columns\TextColumn::make('map.name')
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TagsColumn::make('categorie.name')
@@ -93,8 +95,9 @@ class PdlocationResource extends Resource
                 Tables\Columns\TextColumn::make('created_at'),
             ])->filters([
                     SelectFilter::make('Map')
-                        ->options(Pdlocation::all()->pluck('map', 'map'))
-                        ->searchable(),
+                        ->relationship('map', 'name')
+                        ->preload()
+                        ->label('Map'),
                     SelectFilter::make('Categorie')
                         ->relationship('categorie', 'name')
                         ->searchable()
@@ -108,9 +111,9 @@ class PdlocationResource extends Resource
                     Filter::make('created_at')
                         ->form([
                             Forms\Components\DatePicker::make('created_from')
-                            ->label('Created after'),
-                        Forms\Components\DatePicker::make('created_until')
-                            ->label('Created before'),
+                                ->label('Created after'),
+                            Forms\Components\DatePicker::make('created_until')
+                                ->label('Created before'),
                         ])
                         ->query(function (Builder $query, array $data): Builder {
                             return $query
@@ -160,7 +163,7 @@ class PdlocationResource extends Resource
             'edit' => Pages\EditPdlocation::route('/{record}/edit'),
         ];
     }
-    
+
     public static function getNavigationBadge(): ?string
     {
         return static::getModel()::count();

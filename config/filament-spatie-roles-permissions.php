@@ -13,7 +13,7 @@ return [
 
     'navigation_section_group' => 'filament-spatie-roles-permissions::filament-spatie.section.roles_and_permissions', // Default uses language constant
 
-    'team_model' => \App\Models\Team::class,
+    'team_model' => false,
 
     'scope_to_tenant' => true,
 
@@ -147,15 +147,15 @@ return [
              * Permissions Aligned with Policies.
              * DO NOT change the keys unless the genericPolicy.stub is published and altered accordingly
              */
-            'viewAnyPermission' => 'view-any',
+            'viewAnyPermission' => 'view_any',
             'viewPermission' => 'view',
             'createPermission' => 'create',
             'updatePermission' => 'update',
             'deletePermission' => 'delete',
-            'deleteAnyPermission' => 'delete-any',
+            'deleteAnyPermission' => 'delete_any',
             'replicatePermission' => 'replicate',
             'restorePermission' => 'restore',
-            'restoreAnyPermission' => 'restore-any',
+            'restoreAnyPermission' => 'restore_any',
             'reorderPermission' => 'reorder',
             'forceDeletePermission' => 'force-delete',
             'forceDeleteAnyPermission' => 'force-delete-any',
@@ -167,11 +167,11 @@ return [
          * $permission which is an iteration of [permission_affixes] ,
          * $model The model to which the $permission will be concatenated
          *
-         * Eg: 'permission_name' => 'return $permissionAffix . ' ' . Str::kebab($modelName),
+         * Eg: 'permission_name' => 'return $permissionAffix . ' ' . Str::snake($modelName),
          *
          * Note: If you are changing the "permission_name" , It's recommended to run with --clean to avoid duplications
          */
-        'permission_name' => 'return $permissionAffix . \' \' . $modelName;',
+        'permission_name' => 'return $permissionAffix . \'_\' . Str::snake($modelName);',
 
         /*
          * Permissions will be generated for the models associated with the respective Filament Resources

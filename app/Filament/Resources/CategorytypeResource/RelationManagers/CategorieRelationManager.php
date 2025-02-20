@@ -35,14 +35,22 @@ class CategorieRelationManager extends RelationManager
                 ->maxLength(80), // max char 255
 
             Forms\Components\Checkbox::make('enabled'),
-            ]);
+            Forms\Components\FileUpload::make('file')
+                ->image()
+                ->panelLayout('compact')
+                ->imagePreviewHeight('64')
+                ->imageResizeMode('cover')
+                ->imageCropAspectRatio('1:1'),
+        ]);
     }
 
     public function table(Table $table): Table
     {
         return $table
+            ->paginated([25, 50, 100, 'all'])
             ->recordTitleAttribute('id')
             ->columns([
+                Tables\Columns\ImageColumn::make('file'),
                 Tables\Columns\BooleanColumn::make('enabled')
                     ->sortable(),
                     Tables\Columns\TextColumn::make('name')

@@ -22,26 +22,28 @@ class PdlocationApiController extends BaseController
     public function index(Request $request)
     {
         // Get the 'mapname' query parameter from the request
-        $mapname = $request->query('mapname');
+        $map_id = $request->query('mapid');
 
         // Build the query to fetch Pdlocations with their associated categories and category types
         $query = Pdlocation::join('categories', 'categories.id', '=', 'pdlocations.categorie_id')
-            ->join('categorytypes', 'categorytypes.id', '=', 'categories.categorytype_id')
-            ->orderBy('categorytypes.machine_name')
-            ->orderBy('categories.slug');
+        ->join('categorytypes', 'categorytypes.id', '=', 'categories.categorytype_id')
+        ->join('maps', 'maps.id', '=', 'pdlocations.map_id')
+        ->orderBy('categorytypes.machine_name')
+            ->orderBy('categories.slug')
+            ->Where('categories.enabled', '=' , '1');
 
-        // Apply map filter if 'mapname' is provided
-        if ($mapname) {
+        // Apply map filter if 'mapid' is provided
+        if ($map_id) {
             $query
-                ->where('map', '=', $mapname)
-                ->Where('categories.enabled', '=' , '1')
+                ->where('map_id', '=', $map_id)
                 ->get();
         }
 
         // Execute the query and retrieve the results
         $locations = $query->get([
             "pdlocations.id as pd_id",
-            "pdlocations.map as pd_map",
+            "pdlocations.map_id",
+            "maps.machinename as mapname",
             "pdlocations.lon",
             "pdlocations.lat",
             "pdlocations.user_id",
@@ -92,11 +94,9 @@ class PdlocationApiController extends BaseController
         }
 
         $validatedData = $request->validate([
-            'map' => 'required',
             'lon' => 'required',
             'lat' => 'required',
-            'user_id' => 'nullable',
-            'description' => 'nullable'
+            'description' => 'nullable',
         ]);
 
         $pdlocation = Pdlocation::findOrFail($id);

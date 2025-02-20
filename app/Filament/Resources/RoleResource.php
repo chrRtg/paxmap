@@ -83,6 +83,7 @@ class RoleResource extends Resource implements HasShieldPermissions
     public static function table(Table $table): Table
     {
         return $table
+        ->paginated([25, 50, 100, 'all'])
             ->columns([
                 Tables\Columns\TextColumn::make('name')
                     ->weight('font-medium')

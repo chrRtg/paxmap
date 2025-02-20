@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\User;
 use App\Models\Categorie;
+use App\Models\Map;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,13 +15,13 @@ class Pdlocation extends Model
     use HasFactory, HasRoles;
 
     protected $fillable = [
-        'map',
         'lon',
         'lat',
         'user_id',
         'categorie_id',
         'description',
-        'pdserver_id',        
+        'pdserver_id',
+        'map_id',
     ];
 
     /**
@@ -44,12 +45,23 @@ class Pdlocation extends Model
     }
 
     /**
-     * Get the Categorie associated with the PD-Location.
+     * Get the Server associated with the PD-Location.
      *
      * @return BelongsTo
      */
     public function server(): BelongsTo
     {
         return $this->belongsTo(Pdserver::class);
+    }
+
+
+    /**
+     * Get the Map associated with the PD-Location.
+     *
+     * @return BelongsTo
+     */
+    public function Map(): BelongsTo
+    {
+        return $this->belongsTo(Map::class);
     }
 }
