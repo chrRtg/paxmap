@@ -21,6 +21,8 @@ class UserResource extends Resource
     protected static ?string $navigationIcon = 'heroicon-o-user';
 
     protected static ?string $navigationGroup = 'Users & Permissions';
+    protected static ?int $navigationSort = -5; // force first position
+
 
     public static function form(Form $form): Form
     {

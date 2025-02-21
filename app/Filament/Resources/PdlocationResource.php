@@ -23,7 +23,7 @@ class PdlocationResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-map-pin';
     protected static ?string $navigationGroup = 'Map & Locations';
-
+    protected static ?int $navigationSort = -99; // force first position for element and navgroup
 
     public static function form(Form $form): Form
     {

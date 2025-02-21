@@ -19,6 +19,7 @@ class PdserverResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-server';
     protected static ?string $navigationGroup = 'Map & Locations';
+    protected static ?int $navigationSort = 3;
 
     public static function form(Form $form): Form
     {
