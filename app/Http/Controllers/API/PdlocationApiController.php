@@ -5,7 +5,6 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\API\BaseController as BaseController;
 use App\Http\Requests\Admin\PdlocationStoreRequest;
 use App\Models\Pdlocation;
-use BalajiDharma\LaravelCategory\Models\Category;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 
@@ -23,26 +22,28 @@ class PdlocationApiController extends BaseController
     public function index(Request $request)
     {
         // Get the 'mapname' query parameter from the request
-        $mapname = $request->query('mapname');
+        $map_id = $request->query('mapid');
 
         // Build the query to fetch Pdlocations with their associated categories and category types
-        $query = Pdlocation::join('categories', 'categories.id', '=', 'pdlocations.category_id')
-            ->join('category_types', 'category_types.id', '=', 'categories.category_type_id')
-            ->orderBy('category_types.machine_name')
-            ->orderBy('categories.slug');
+        $query = Pdlocation::join('categories', 'categories.id', '=', 'pdlocations.categorie_id')
+        ->join('categorytypes', 'categorytypes.id', '=', 'categories.categorytype_id')
+        ->join('maps', 'maps.id', '=', 'pdlocations.map_id')
+        ->orderBy('categorytypes.machine_name')
+            ->orderBy('categories.slug')
+            ->Where('categories.enabled', '=' , '1');
 
-        // Apply map filter if 'mapname' is provided
-        if ($mapname) {
+        // Apply map filter if 'mapid' is provided
+        if ($map_id) {
             $query
-                ->where('map', '=', $mapname)
-                ->Where('categories.enabled', '=' , '1')
+                ->where('map_id', '=', $map_id)
                 ->get();
         }
 
         // Execute the query and retrieve the results
         $locations = $query->get([
             "pdlocations.id as pd_id",
-            "pdlocations.map as pd_map",
+            "pdlocations.map_id",
+            "maps.machinename as mapname",
             "pdlocations.lon",
             "pdlocations.lat",
             "pdlocations.user_id",
@@ -51,9 +52,9 @@ class PdlocationApiController extends BaseController
             "categories.id as cat_id",
             "categories.name as cat_name",
             "categories.slug as cat_slug",
-            "categories.category_type_id as cattype_id",
-            "category_types.machine_name as cattype_slug",
-            "category_types.mapspecific as cattype_mapspec"
+            "categories.categorytype_id as cattype_id",
+            "categorytypes.machine_name as cattype_slug",
+            "categorytypes.mapspecific as cattype_mapspec"
         ]);
 
         // Return the locations as a JSON response
@@ -65,7 +66,9 @@ class PdlocationApiController extends BaseController
      */
     public function create(PdlocationStoreRequest $request)
     {
-        $this->authorize('adminCreate', Pdlocation::class);
+        if(!auth()->user()->can('create_pdlocation')) {
+            return $this->sendError('Failure', 'you are not allowed to create locations');
+        }
 
         $pdlocation = Pdlocation::create($request->validated());
         return response()->json($pdlocation, 201);
@@ -86,19 +89,14 @@ class PdlocationApiController extends BaseController
      */
     public function update(Request $request, $id)
     {
-        $this->authorize('adminUpdateAny', Pdlocation::class);
-
-        // on update set userID of the updating user
-        //$request->merge([
-        //    'user_id' => auth()->user()->id,
-        //]);
+        if(!auth()->user()->can('update_pdlocation')) {
+            return $this->sendError('Failure', 'you are not allowed to edit existing locations');
+        }
 
         $validatedData = $request->validate([
-            'map' => 'required',
             'lon' => 'required',
             'lat' => 'required',
-            'user_id' => 'nullable',
-            'description' => 'nullable'
+            'description' => 'nullable',
         ]);
 
         $pdlocation = Pdlocation::findOrFail($id);
@@ -120,14 +118,10 @@ class PdlocationApiController extends BaseController
     {
         $pdlocation=Pdlocation::findOrFail($request->id);
 
-        if(auth()->user()->can('pdlocation delete') || auth()->user()->id === $pdlocation->user_id) {
+        if(auth()->user()->can('delete_pdlocation') || auth()->user()->id === $pdlocation->user_id) {
             $pdlocation->delete();
         } else {
-            return response()->json([
-                'error' => 'Forbidden',
-                'message' => 'You do not have permission to delete this resource.',
-                'code' => 'FORBIDDEN_ACCESS'
-            ], 403);
+            return $this->sendError('Failure', 'you are not allowed to delete this locations');
         }
 
         return response()->json(['message' => 'PDLocation deleted successfully'], 200);
@@ -143,10 +137,10 @@ class PdlocationApiController extends BaseController
     {
         // fetch list of categories and their category types to create ta dropdown for selection
             $categories = DB::table('categories')
-            ->join('category_types', 'category_types.id', '=', 'categories.category_type_id')
-            ->select(["categories.id as cat_id", "categories.name as cat_name", "categories.name_de as cat_name_de", "categories.name_fr as cat_name_fr", "categories.slug as cat_slug", "categories.category_type_id as cattype_id", "category_types.name as cattype_name", "category_types.name_de as cattype_name_de", "category_types.name_fr as cattype_name_fr", "category_types.machine_name as cattype_slug", "category_types.mapspecific as cattype_mapspec"])
+            ->join('categorytypes', 'categorytypes.id', '=', 'categories.categorytype_id')
+            ->select(["categories.id as cat_id", "categories.name as cat_name", "categories.name_de as cat_name_de", "categories.name_fr as cat_name_fr", "categories.slug as cat_slug", "categories.categorytype_id as cattype_id", "categorytypes.name as cattype_name", "categorytypes.name_de as cattype_name_de", "categorytypes.name_fr as cattype_name_fr", "categorytypes.machine_name as cattype_slug", "categorytypes.mapspecific as cattype_mapspec"])
             ->where('categories.enabled', 1)
-            ->orderBy('category_types.machine_name')
+            ->orderBy('categorytypes.machine_name')
             ->orderBy('categories.name')
             ->get();
 

@@ -29,3 +29,40 @@ php artisan migrate
 
 Update categories cat left join po_fr pd on cat.name = pd.source set cat.name_fr = pd.target;
 Update categories cat left join po_de pd on cat.name = pd.source set cat.name_de = pd.target;
+
+
+#02-25
+
+ALTER TABLE `pdlocations` 
+DROP FOREIGN KEY `pdlocations_category_id_foreign`;
+ALTER TABLE `pdlocations` 
+CHANGE COLUMN `category_id` `categorie_id` BIGINT UNSIGNED NOT NULL ,
+DROP INDEX `pdlocations_category_id_foreign` ,
+ADD INDEX `pdlocations_categorie_id_foreign` (`categorie_id` ASC) VISIBLE;
+;
+ALTER TABLE `pdlocations` 
+ADD CONSTRAINT `pdlocations_categorie_id_foreign`
+  FOREIGN KEY (`categorie_id`)
+  REFERENCES `categories` (`id`);
+
+ALTER TABLE categories DROP FOREIGN KEY categories_category_type_id_foreign;
+ALTER TABLE categories DROP INDEX categories_category_type_id_slug_unique ;
+ALTER TABLE category_types RENAME TO  categorytypes ;
+
+ALTER TABLE categories ADD INDEX categories_category_type_id_foreign_idx (`category_type_id` ASC) VISIBLE;
+ALTER TABLE categories  ADD CONSTRAINT `categories_category_type_id_foreign`
+  FOREIGN KEY (`category_type_id`)
+  REFERENCES `laravel`.`categorytypes` (`id`)
+  ON DELETE CASCADE
+  ON UPDATE NO ACTION;
+
+ALTER TABLE categories DROP FOREIGN KEY `categories_category_type_id_foreign`;
+ALTER TABLE categories CHANGE COLUMN `category_type_id` `categorytype_id` BIGINT UNSIGNED NOT NULL ;
+ALTER TABLE categories ADD CONSTRAINT `categories_category_type_id_foreign`
+  FOREIGN KEY (`categorytype_id`)
+  REFERENCES `laravel`.`categorytypes` (`id`)
+  ON DELETE CASCADE;
+  
+ALTER TABLE users ADD COLUMN `lastlogin` TIMESTAMP NULL DEFAULT NULL AFTER `updated_at`;
+
+

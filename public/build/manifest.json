@@ -1,34 +1,18 @@
 {
-  "_axios-B4uVmeYG.js": {
-    "file": "assets/axios-B4uVmeYG.js",
-    "name": "axios"
-  },
-  "resources/css/admin/app.css": {
-    "file": "assets/app-DStVqexo.css",
-    "src": "resources/css/admin/app.css",
-    "isEntry": true
-  },
   "resources/css/app.css": {
-    "file": "assets/app-BE87q8X4.css",
+    "file": "assets/app-DBK7k1BH.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
-  "resources/js/admin/app.js": {
-    "file": "assets/app-DUfqXmJT.js",
-    "name": "app",
-    "src": "resources/js/admin/app.js",
-    "isEntry": true,
-    "imports": [
-      "_axios-B4uVmeYG.js"
-    ]
+  "resources/css/filament/admin/theme.css": {
+    "file": "assets/theme-DbNuOtRs.css",
+    "src": "resources/css/filament/admin/theme.css",
+    "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-DA5tzhzz.js",
+    "file": "assets/app-CqflisoM.js",
     "name": "app",
     "src": "resources/js/app.js",
-    "isEntry": true,
-    "imports": [
-      "_axios-B4uVmeYG.js"
-    ]
+    "isEntry": true
   }
 }
