@@ -40,7 +40,9 @@ class CategorieRelationManager extends RelationManager
                 ->panelLayout('compact')
                 ->imagePreviewHeight('64')
                 ->imageResizeMode('cover')
-                ->imageCropAspectRatio('1:1'),
+                ->imageCropAspectRatio('1:1')
+                ->imageResizeTargetWidth('64')
+                ->imageResizeTargetHeight('64'),
         ]);
     }
 
