@@ -215,9 +215,9 @@ fetchCategoriesAndLocations().then(([categories, locations, servers]) => {
 
     initMapActions(map);
 
-    // console.log('mapobjectcategories', mapobjectcategories);
+    console.log('mapobjectcategories', mapobjectcategories);
     //console.log('mapdata', mapdata);
-    // console.log('category_lookuptable', category_lookuptable);
+    console.log('category_lookuptable', category_lookuptable);
     // console.log('logged in (init)? ', user_is_loggedin);
 }).catch(error => {
     toastError(error, 'Error on loading ');
@@ -731,7 +731,8 @@ function CreateMapCategorystorage(categories) {
             category_lookuptable[c_slug] = {
                 id: categories[key].cat_id,
                 name: categories[key]['cat_name_' + language] ? categories[key]['cat_name_' + language] : categories[key]['cat_name'],
-                ct: ct_slug
+                ct: ct_slug,
+                icon: 'storage/' + categories[key].cat_icon,
             };
             // add a map layer for this subcategory into each map
             basemaps.forEach((mapval) => {
@@ -780,7 +781,7 @@ function BuildCategorySelection(mapobjectcategories) {
             let tplinner_clone = tpl_sidebar_inner.content.cloneNode(true);
             tplinner_clone.querySelector(".sidebartext").textContent = cvalue.name;
             setMultipleAttributesonElement(tplinner_clone.querySelector('[data-pmap-slug=""]'), { "data-pmap-slug": cvalue.slug, "data-pmap-slugt": value.slug });
-            tplinner_clone.querySelector("img.categoryicon").src = '/images/icons/' + cvalue.slug + '.png';
+            tplinner_clone.querySelector("img.categoryicon").src = category_lookuptable[cvalue.slug].icon;
             document.querySelector('#ctslug-' + value.slug).append(tplinner_clone);
             //console.log(`${ckey}: ${cvalue.name}: ${cvalue.slug}`);
         }
@@ -821,7 +822,7 @@ function fillMapdata(locations, mapdata) {
 
         // define icon
         var pdIcon = L.icon({
-            iconUrl: '/images/icons/' + reduceString(cSlug) + '.png',
+            iconUrl: category_lookuptable[cSlug].icon,
             iconSize: [32, 32], // size of the icon
             iconAnchor: [16, 16], // point of the icon which will correspond to marker's location
             shadowAnchor: [32, 16],
@@ -1405,7 +1406,7 @@ function renderHistory() {
         let tpl_history_clone = tpl_history.content.cloneNode(true);
         // show icon
         let history_icon = tpl_history_clone.querySelector("img.categoryicon");
-        history_icon.src = '/images/icons/' + hitem.c_slug + '.png';
+        history_icon.src = category_lookuptable[hitem.c_slug].icon;
         history_icon.setAttribute('data-pmap-historycaticon', hitem.c_slug);
         // if active in filter also show active in history
         if (filterstate[hitem.ct_slug][hitem.c_slug] == true) {
