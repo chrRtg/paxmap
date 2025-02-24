@@ -235,8 +235,8 @@ function onEventMarkerDblClick(e) {
     const marker = e.target;
     var location_key = findLocationById(marker.options.myCustomId);
     var location = locations[location_key];
-    var editpermission = hasUserPermission('pdlocation edit', location.user_id);
-    var deletepermission = hasUserPermission('pdlocation delete', location.user_id);
+    var editpermission = hasUserPermission('pdlocation_edit', location.user_id);
+    var deletepermission = hasUserPermission('pdlocation_delete', location.user_id);
 
     // no permission to edit or delete
     if (!editpermission && !deletepermission) {
