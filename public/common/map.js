@@ -123,14 +123,14 @@ const basemaps = [
         mapid: 8,
     },
     {
-        layer: L.tileLayer('map_tiles/kerys/{z}/{x}/{y}.png?250223', {}),
+        layer: L.tileLayer('map_tiles/kerys/{z}/{x}/{y}.png?v=250223', {}),
         icon: './map_tiles/64/pd_kerys.png',
         name: 'Kerys',
         techname: reduceString('Kerys'),
         mapid: 9,
     },
     {
-        layer: L.tileLayer('map_tiles/inis-gallia/{z}/{x}/{y}.png?250223', {}),
+        layer: L.tileLayer('map_tiles/inis-gallia/{z}/{x}/{y}.png?v=250223', {}),
         icon: './map_tiles/64/pd_inis-gallia.png',
         name: 'Inis-Gallia',
         techname: reduceString('Inis-Gallia'),
