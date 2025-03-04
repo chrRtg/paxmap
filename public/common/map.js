@@ -2,6 +2,8 @@
 // array with basemaps is in the format understood by L.basemapsSwitcher
 var currentmapname = 'ancien';
 var currentserver = 0;
+var serverlist = [];
+var maplist = [];
 var prevmapname = '';
 var usermapsettings = new Object(); // data structure to keep per map last position, zoom, filters and more - to be persisted in a cookie
 
@@ -25,6 +27,9 @@ let current_editmarker; // current marker in edit-state
 // Butterup Toast Settings
 butterup.options.maxToasts = 5; // default
 butterup.options.toastLife = 2500; // in ms
+
+// Map tooltip
+let map_tooltip = Object();
 
 let history = new Array();
 let filterstate = new Object();
@@ -76,6 +81,7 @@ var bounds = L.latLngBounds([
 var map = L.map("map", {
     crs: L.CRS.MySimple, // http://leafletjs.com/reference-1.0.3.html#map-crs
     fullscreenControl: true,
+    doubleClickZoom: false,
     maxBounds: bounds,
     minZoom: minZoom,
     maxZoom: maxZoom
@@ -103,6 +109,19 @@ L.Control.Coordinates.include({
     }
 });
 
+L.Map.include({
+    getMarkerById: function (id) {
+        var marker = null;
+        this.eachLayer(function (layer) {
+            if (layer instanceof L.Marker) {
+                if (layer.options.myCustomId === id) {
+                    marker = layer;
+                }
+            }
+        });
+        return marker;
+    }
+});
 
 L.control.resetView({
     position: "topleft",
@@ -161,13 +180,15 @@ basemaps.forEach((mapval) => {
     mapname = reduceString(mapval.name);
     mapdata[mapname] = new Object();
     mapdata[mapname]['mapid'] = mapval.mapid;
+    mapdata[mapname]['mapname'] = mapval.name;
     usermapsettings[mapname] = { 'zoom': 1, 'x': 2048, 'y': 2048 };
+
+    maplist[mapval.mapid] = {'name': mapval.name, 'sname':mapname}; 
 
     // datalayer is master-maplaser to held all locations of a map
     // if we enable a map we'll addLayer() with his data and removeLayer for previous map
     mapdata[mapname]['mapdatalayer'] = new Object();
 });
-//console.log('mapdata', mapdata);
 
 // array with basemaps is in the format understood by L.basemapsSwitcher
 // https://github.com/clavijojuan/L.switchBasemap
@@ -194,6 +215,8 @@ async function fetchCategoriesAndLocations() {
 // resolves the promise from the multiple fetch(), categories and locatoins were fetched and ready for further processing
 fetchCategoriesAndLocations().then(([categories, locations, servers]) => {
 
+    initMapTooltip();
+
     LoginFromHTML();
 
     initServers(servers);
@@ -215,9 +238,11 @@ fetchCategoriesAndLocations().then(([categories, locations, servers]) => {
 
     initMapActions(map);
 
-    console.log('mapobjectcategories', mapobjectcategories);
+    //console.log('mapobjectcategories', mapobjectcategories);
     //console.log('mapdata', mapdata);
-    console.log('category_lookuptable', category_lookuptable);
+    //console.log('locations', locations);
+    console.log('servers', servers);
+    //console.log('category_lookuptable', category_lookuptable);
     // console.log('logged in (init)? ', user_is_loggedin);
 }).catch(error => {
     toastError(error, 'Error on loading ');
@@ -225,11 +250,156 @@ fetchCategoriesAndLocations().then(([categories, locations, servers]) => {
 
 
 /**
+ * Click and DoubleClick Event Listener for Marker Events.
+ * 
+ * Depending on if a click or doubleClick is detected the respective event handlers are called.
+ * @param {*} e Marker-Event
+ */
+let eventMarkerClickCount = 0;
+let eventMarkerClickTimer;
+
+function onEventMarkerClick(e) {
+    eventMarkerClickCount++;
+    destroyMapTooltip();
+
+    if (eventMarkerClickCount === 1) {
+        eventMarkerClickTimer = setTimeout(function () {
+            eventMarkerClickCount = 0;
+            onMarkerInfo(e);
+        }, 300);
+    } else if (eventMarkerClickCount === 2) {
+        clearTimeout(eventMarkerClickTimer);
+        eventMarkerClickCount = 0;
+        onMarkerEdit(e)
+    }
+}
+
+
+/**
+ * On single click on a location open a information tooltip
+ * 
+ * @param {*} e 
+ */
+function onMarkerInfo(e) {
+    const marker = e.target;
+    MarkerInfo(marker);
+}
+
+function MarkerInfo(marker) {
+    var location_key = findLocationById(marker.options.myCustomId);
+    var location = locations[location_key];
+    const { lat, lng } = marker.getLatLng();
+
+    // replace tooltip with template
+    const tooltip = document.getElementById('maptooltip');
+    const tpl_tooltipcontent = document.getElementById('tpleditlocation');
+    let tplouter_clone = tpl_tooltipcontent.content.cloneNode(true);
+    tooltip.replaceChildren(tplouter_clone);
+
+    tooltip.querySelector(".paneheadtext").textContent = location.cat_name;
+    tooltip.querySelector(".panehelp").textContent = "";
+    tooltip.querySelector(".paneform").classList.add('d-none');
+
+    const paneinfo = tooltip.querySelector(".paneinfo");
+    paneinfo.classList.remove('d-none');
+
+    let panetext = (location.description ? '<div class="description">' + location.description + '<br></div>' : '');
+    panetext += 'Map: ' + mapdata[currentmapname]['mapname'] + '<br>';
+    panetext += (location.pdserver_id ? 'Server: ' + serverlist[location.pdserver_id] + '<br>' : '');
+    panetext += 'Location: ' + lat + ' / ' + lng + '  (' + location.pd_id + ')' + '<br>';
+
+    paneinfo.innerHTML = panetext;
+
+    // hide save and delete function, enable cancel
+    tooltip.querySelector(".editmarkersave").classList.add('d-none');
+    tooltip.querySelector(".editmarkerdelete").classList.add('d-none');
+    tooltip.querySelector(".editmarkerclose").classList.remove('d-none');
+
+    const editMarkerClip = tooltip.querySelector(".editmarkerclip");
+    editMarkerClip.classList.remove('d-none');
+    editMarkerClip.addEventListener("click", function(e) {
+        copyToClipboard(`${document.location.origin}?p=${location.pd_id}`);
+        onCancelInfoMarker();
+    });
+
+    tooltip.querySelectorAll(".editmarkerclose").forEach(item => {
+        item.addEventListener('click', e => {
+            onCancelInfoMarker();
+        })
+    });
+
+    showMapTooltip(marker.getElement());
+}
+
+
+/**
+ * show MapTooltip
+ * 
+ * @param {*} marker_element 
+ */
+function showMapTooltip(marker_element) {
+    destroyMapTooltip(); // destroy previous tooltip
+
+    map_tooltip.elem.classList.remove('hidden');
+
+    map_tooltip.popper = Popper.createPopper(marker_element, map_tooltip.elem, {
+        placement: 'left-start',
+        modifiers: [
+            {
+                name: 'flip',
+                options: {
+                    fallbackPlacements: ['top-end', 'bottom-end', 'right-start'],
+                    removeOnDestroy: true,
+                },
+            },
+            {
+                name: 'offset',
+                options: {
+                    offset: [10, 20],
+                },
+            },
+        ],
+    });
+    map_tooltip.popper.update();
+}
+
+/**
+ * Initialize a map marker tooltip
+ */
+function initMapTooltip() {
+    map_tooltip.elem = document.getElementById('maptooltip');
+    map_tooltip.elem.classList.add('hidden');
+
+    map.on('move', function (e) {
+        if (map_tooltip.popper) {
+            map_tooltip.popper.update();
+        }
+    });
+}
+
+
+/**
+ * Destroy a map marker tooltip 
+ * 
+ * Popper instance gets destroyed, Tooltip hidden
+ */
+function destroyMapTooltip() {
+    if (map_tooltip.popper) {
+        map_tooltip.popper.destroy();
+        map_tooltip.popper = null;
+    }
+    if (map_tooltip.elem) {
+        map_tooltip.elem.classList.add('hidden');
+    }
+}
+
+
+/**
  * This event handler is triggered when a marker has been doubleClicked
  * It enables the user to move a existing marker
  * @param {event} e - the event
  */
-function onEventMarkerDblClick(e) {
+function onMarkerEdit(e) {
 
     // check if user has right to edit
     const marker = e.target;
@@ -248,65 +418,97 @@ function onEventMarkerDblClick(e) {
 
     // if another marker is already in edit state first cancel his edit state
     if (current_editmarker) {
-        onCancelEditMarker(false); // cancel previous marker
+        onCancelEditMarker(); // cancel previous marker
     }
+    current_editmarker = marker;
+
+    // replace tooltip with template
+    const tooltip = document.getElementById('maptooltip');
+    const tpl_tooltipcontent = document.getElementById('tpleditlocation');
+    let tplouter_clone = tpl_tooltipcontent.content.cloneNode(true);
+    tooltip.replaceChildren(tplouter_clone);
 
     // make EDIT-marker available in the global scope
-    current_editmarker = marker;
 
     // show/hide save buttion according to user rights
     if (editpermission) {
-        document.querySelector(".editmarkerpane .editmarkerpanesave").classList.remove('d-none');
+        tooltip.querySelector(".maptooltip .editmarkersave").classList.remove('d-none');
+        tooltip.querySelector(".maptooltip .editmarkersave").addEventListener('click', function () { onSaveEditMarker(); });
     } else {
-        document.querySelector(".editmarkerpane .editmarkerpanesave").classList.add('d-none');
+        tooltip.querySelector(".maptooltip .editmarkersave").classList.add('d-none');
     }
 
     // show/hide delete button according to user rights
     if (deletepermission) {
-        document.querySelector(".editmarkerpane .editmarkerpanedelete").classList.remove('d-none');
+        tooltip.querySelector(".maptooltip .editmarkerdelete").classList.remove('d-none');
+        tooltip.querySelector(".maptooltip .editmarkerdelete").addEventListener('click', function () { onDeleteEditMarker(); });
     } else {
-        document.querySelector(".editmarkerpane .editmarkerpanedelete").classList.add('d-none');
+        tooltip.querySelector(".maptooltip .editmarkerdelete").classList.add('d-none');
     }
+
+    tooltip.querySelector(".editmarkerclip").classList.add('d-none');
+    tooltip.querySelector(".editmarkerclose").classList.remove('d-none');
+    tooltip.querySelectorAll(".editmarkerclose").forEach(item => {
+        item.addEventListener('click', e => {
+            onCancelEditMarker();
+        })
+    });
 
     // fill Edit Pane with location data
     var name = category_lookuptable[location.cat_slug].name;
     var description = location.description;
 
-    const elem_createpane = document.querySelector(".editmarkerpane");
-    elem_createpane.querySelector(".mytext").textContent = 'edit ' + name;
-    document.getElementById('editdescription').value = description;
+    tooltip.querySelector(".paneheadtext").textContent = 'edit ' + name;
+    tooltip.querySelector(".panehelp").textContent = "Drag marker to his position, if you like add some notes, then click 'save'";
+    tooltip.querySelector('#editdescription').value = description;
+
+    tooltip.querySelector(".paneform").classList.remove('d-none');
+    tooltip.querySelector(".paneinfo").classList.add('d-none');
 
     // open/show pane
-    collapse_editmarkerpane.show();
+    showMapTooltip(marker.getElement());
 
     // Enable dragging for the target marker
     marker.dragging.enable();
     marker._icon.classList.add("drag_marker");
+
+    // hide editpane while dragging, update position on dragend
+    marker.on('dragstart', function (e) {
+        map_tooltip.elem.classList.add('hidden');
+    });
+    marker.on('dragend', function (e) {
+        map_tooltip.elem.classList.remove('hidden');
+        map_tooltip.popper.update();
+    });
+
 }
 
 /**
  * Edit Marker - cancel action
  */
-function onCancelEditMarker(hidepane = true) {
+function onCancelEditMarker() {
     const marker = current_editmarker;
-    const { myCustomId } = marker.options;
-
-    if (hidepane) {
-        collapse_editmarkerpane.hide();
-    }
-
     // reset var with current edit-marker after use
     current_editmarker = null;
+
+    console.log('marker', marker);
+
+    if (!marker) {
+        return;
+    }
 
     // Disable dragging for the marker
     marker.dragging.disable();
     marker._icon.classList.remove("drag_marker");
 
     // resest position
+    const { myCustomId } = marker.options;
     var location_key = findLocationById(myCustomId);
     var location = locations[location_key];
     var newLatLng = new L.LatLng(location.lat, location.lon);
     marker.setLatLng(newLatLng);
+
+    destroyMapTooltip();
 }
 
 
@@ -318,7 +520,7 @@ function onDeleteEditMarker() {
     const marker = current_editmarker;
     // reset var with current edit-marker after use
     current_editmarker = null;
-    collapse_editmarkerpane.hide();
+    destroyMapTooltip();
 
     const { myCustomId } = marker.options;
     var location_key = findLocationById(myCustomId);
@@ -359,8 +561,8 @@ function onSaveEditMarker() {
     marker.dragging.disable();
     marker._icon.classList.remove("drag_marker");
 
-    // hide pane
-    collapse_editmarkerpane.hide();
+    // tooltip
+    destroyMapTooltip();
 
     // Log the marker's custom ID and its new location
     const { myCustomId } = marker.options;
@@ -390,7 +592,7 @@ function onSaveEditMarker() {
     const raw = JSON.stringify({
         "lon": lng.toFixed(3),
         "lat": lat.toFixed(3),
-//        "map_id": mapdata[currentmapname]['mapid'],
+        //        "map_id": mapdata[currentmapname]['mapid'],
         "description": description
     });
     const requestOptions = {
@@ -459,48 +661,38 @@ function onCreateMarker(evt) {
         c_id: id
     };
 
-    // show add form
-    const elem_createpane = document.querySelector(".addmarkerpane");
-    elem_createpane.querySelector(".mytext").textContent = 'add ' + name;
-    collapse_addmarkerpane.show();
+
+    // show form - replace tooltip with template
+    const tooltip = document.getElementById('maptooltip');
+    const tpl_tooltipcontent = document.getElementById('tpleditlocation');
+    let tplouter_clone = tpl_tooltipcontent.content.cloneNode(true);
+    tooltip.replaceChildren(tplouter_clone);
+    // add text to tooltip
+    tooltip.querySelector(".paneheadtext").textContent = 'add ' + obj_newmarker.name;
+    tooltip.querySelector(".panehelp").textContent = "Click into map to set location";
+    tooltip.querySelector('#editdescription').value = '';
+
+    tooltip.querySelector(".paneform").classList.remove('d-none');
+    tooltip.querySelector(".paneinfo").classList.add('d-none');
+
+    // hide save and delete function, enable cancel
+    tooltip.querySelector(".editmarkersave").classList.add('d-none');
+    tooltip.querySelector(".editmarkerdelete").classList.add('d-none');
+    tooltip.querySelector(".editmarkerclip").classList.add('d-none');
+    tooltip.querySelector(".editmarkerclose").classList.remove('d-none');
+    tooltip.querySelectorAll(".editmarkerclose").forEach(item => {
+        item.addEventListener('click', e => {
+            onCancelAddMarker();
+        })
+    });
+
+    // open/show pane
+    showMapTooltip(document.getElementById('tooltipstartposition'));
+
+    document.getElementById('map').classList.add('showcross');
 
     // receive click from map
     map.on('click', onMapClickNewMarker);
-
-}
-
-
-/**
- * initialize Add Marker Pane and make it collapsible
- */
-function initAddMarkerPane() {
-    // make addmarkerpane collapsible
-    const addmarkerpane_elem = document.getElementById('addmarkerpane');
-    collapse_addmarkerpane = new bootstrap.Collapse(addmarkerpane_elem, {
-        toggle: false // This prevents the collapse from toggling immediately
-    });
-
-    // add Event handler to Cancel Form link
-    document.querySelector(".addmarkerpane .addmarkerpaneclose").addEventListener('click', function () { onCancelAddMarker(); });
-    // add Event handler to Save Form link
-    document.querySelector(".addmarkerpane .addmarkerpanesave").addEventListener('click', function () { onSaveAddMarker(); });
-}
-
-
-/**
- * initialize Edit Marker Pane and make it collapsible
- */
-function initEditMarkerPane() {
-    // make addmarkerpane collapsible
-    const editmarkerpane_elem = document.getElementById('editmarkerpane');
-    collapse_editmarkerpane = new bootstrap.Collapse(editmarkerpane_elem, {
-        toggle: false // This prevents the collapse from toggling immediately
-    });
-
-    // add Event handler for Edit Pane
-    document.querySelector(".editmarkerpane .editmarkerpaneclose").addEventListener('click', function () { onCancelEditMarker(); });
-    document.querySelector(".editmarkerpane .editmarkerpanesave").addEventListener('click', function () { onSaveEditMarker(); });
-    document.querySelector(".editmarkerpane .editmarkerpanedelete").addEventListener('click', function () { onDeleteEditMarker(); });
 }
 
 
@@ -511,8 +703,11 @@ function initEditMarkerPane() {
  * @param {*} event
  */
 function onMapClickNewMarker(event) {
+
     // click done - remove click event from map
     map.removeEventListener('click', onMapClickNewMarker);
+    document.getElementById('map').classList.remove('showcross');
+
     const uuid = uuidv4();
 
     const marker = new L.Marker(event.latlng, {
@@ -522,17 +717,35 @@ function onMapClickNewMarker(event) {
         c_slug: obj_newmarker.c_slug,
     });
 
+    marker.on('dragstart', function (e) {
+        map_tooltip.elem.classList.add('hidden');
+    });
+    marker.on('dragend', function (e) {
+        map_tooltip.elem.classList.remove('hidden');
+        map_tooltip.popper.update();
+    });
+
     // add new marker to data structure
     obj_newmarker.uuid = uuid;
     arr_newmarkerlist[uuid] = marker;
+
     // Add marker to map data layer
     mapdata[currentmapname]['mapdatalayer'][obj_newmarker.ct_slug][obj_newmarker.c_slug].addLayer(marker);
+
+    // after marker is added we can access his _icon
+    marker._icon.classList.add("drag_marker");
 
     // take care layer is shown (otherwise the marker is hidden)
     showFilterCategory(obj_newmarker.ct_slug, obj_newmarker.c_slug);
 
-    // after marker is added we can access his _icon
-    marker._icon.classList.add("drag_marker");
+    // update form
+    const tooltip = document.getElementById('maptooltip');
+    tooltip.querySelector(".panehelp").textContent = "Drag marker to final position, if you like add a description, then click 'save";    // show/hide save buttion according to user rights
+    tooltip.querySelector(".editmarkersave").classList.remove('d-none');
+    tooltip.querySelector(".editmarkersave").addEventListener('click', function (e) { onSaveAddMarker(); });
+
+    // open/show pane
+    showMapTooltip(marker.getElement());
 }
 
 
@@ -542,7 +755,7 @@ function onMapClickNewMarker(event) {
 
  * @param {*} event
  */
-function onSaveAddMarker(event) {
+function onSaveAddMarker(e) {
     const marker_latlng = arr_newmarkerlist[obj_newmarker.uuid].getLatLng();
 
     arr_newmarkerlist[obj_newmarker.uuid].bindTooltip(obj_newmarker.name, {
@@ -554,7 +767,7 @@ function onSaveAddMarker(event) {
     });
 
     // Description as popup text to marker
-    const description_text = document.getElementById('addmarkerform').querySelector('textarea').value;
+    const description_text = document.getElementById('editdescription').value;
 
     // Take care of map specific locations
     const mapspec = mapobjectcategories[obj_newmarker.ct_slug].mapspec;
@@ -564,7 +777,6 @@ function onSaveAddMarker(event) {
     } else if (mapspec && currentserver) {
         mapspec_val = currentserver;
     }
-
 
     // update position in DB
     const myHeaders = new Headers();
@@ -591,6 +803,8 @@ function onSaveAddMarker(event) {
         .then(response => {
             if (!response.ok) {
                 toastError('Location not saved, error: ' + response.status);
+            } else {
+                toastSuccess('Marker created')
             }
             return response.json();
         })
@@ -603,9 +817,8 @@ function onSaveAddMarker(event) {
         arr_newmarkerlist[obj_newmarker.uuid]._icon.classList.remove("drag_marker");
     }
 
-    document.getElementById('addmarkerform').querySelector('textarea').value = ''; // clear form
     obj_newmarker = {}; // clean object (after adding to db)
-    collapse_addmarkerpane.hide();
+    destroyMapTooltip();
 }
 
 
@@ -613,10 +826,10 @@ function onSaveAddMarker(event) {
  * Event handler for Add Marker Cancel link
  * @param {*} event
  */
-function onCancelAddMarker(event) {
-
+function onCancelAddMarker(e) {
     // remove the event listener here as well in case someone has not set a icon
     map.removeEventListener('click', onMapClickNewMarker);
+    document.getElementById('map').classList.remove('showcross');
 
     if (obj_newmarker.uuid) {
         if (map.hasLayer(arr_newmarkerlist[obj_newmarker.uuid])) {
@@ -625,9 +838,12 @@ function onCancelAddMarker(event) {
     }
 
     obj_newmarker = {}; // clean object
-    collapse_addmarkerpane.hide();
+    destroyMapTooltip();
 }
 
+function onCancelInfoMarker(e) {
+    destroyMapTooltip();
+}
 
 // ############################################################
 // Servers Handling
@@ -647,6 +863,8 @@ function initServers(servers) {
 
     // add servers to list
     for (const sitem of servers) {
+        serverlist[sitem.id] = sitem.region + ' - ' + sitem.name;
+
         const serverdd_tpl_clone = serverdd_tpl.content.cloneNode(true);
         const dditem = serverdd_tpl_clone.querySelector(".dropdown-item");
         dditem.textContent = sitem.region + ' - ' + sitem.name;
@@ -846,8 +1064,9 @@ function fillMapdata(locations, mapdata) {
             opacity: 0.9
         });
 
-        marker.on('dblclick', (e) => {
-            onEventMarkerDblClick(e);
+        // the Handler detects and distinguished between single and doubleclick
+        marker.on('click', (e) => {
+            onEventMarkerClick(e);
         });
 
         // Add marker to map data layer
@@ -1238,7 +1457,7 @@ function initPresetElem(presetid) {
 
 
 /**
- * Make Element editable on double click, Handle regular click
+ * Make Preset-Element editable on double click, Handle regular click
  * 
  * @param {*} presetid Element to become editable
  */
@@ -1676,8 +1895,6 @@ function Logout() {
  */
 function init() {
     initLogin();
-    initAddMarkerPane();
-    initEditMarkerPane();
     initPreset();
 }
 
@@ -1724,8 +1941,55 @@ function getUserMapSettings() {
     if (!lc_usermapsettings) {
         return false;
     }
+
     usermapsettings = JSON.parse(lc_usermapsettings);
 
+    // did we got a position from the get parameter?
+    let params = new URLSearchParams(document.location.search);
+    let pparam = params.get("p");
+
+    if(pparam) {
+        // check if format is 'numnber-number-number'
+        const is_pparam = pparam.match(/^\d{1,6}$/);
+        if (is_pparam) {
+            // find location and zoom in
+            let pos = locations.find(e => e.pd_id === parseInt(pparam));
+            if (pos) {
+                // do we must switch maps
+                if(mapdata[currentmapname]['mapid'] != pos.map_id) {
+                    // switch to right map
+                    let sbasemap = document.getElementById('LSwitchBasemap-' + pos.mapname)
+                    if(sbasemap) {
+                        sbasemap.click();
+                        sbasemap.classList.remove('hidden');
+                    }
+                }
+
+                // zoom into position
+                map.setView([pos.lat, pos.lon], 6);
+
+
+                let marker = map.getMarkerById(pos.pd_id);
+                if(marker) {
+                    MarkerInfo(marker);
+                }
+
+                // does the user must switch the server?
+                if(pos.pdserver_id && pos.pdserver_id != currentserver) {
+                    toastInfo('Switch Server: &raquo;<b>' + serverlist[pos.pdserver_id] + '</b>&laquo;. The location is only on that server available.');
+                }
+
+                removeURLParameter('p');
+                return;
+            } else {
+                toastWarn('Could not find the location on this map and server');
+            } 
+        } else {
+            toastWarn('Unknown location');
+        }
+    }
+
+    // or do we have last location from former session?
     if (usermapsettings[currentmapname]) {
         map.setView([usermapsettings[currentmapname].y, usermapsettings[currentmapname].x], usermapsettings[currentmapname].zoom);
     }
@@ -1918,6 +2182,7 @@ function uuidv4() {
  * @param {*} title
  */
 function toastSuccess(msg, title) {
+    butterup.options.toastLife = 5000;
     butterup.toast({
         title: title,
         message: msg,
@@ -1934,6 +2199,7 @@ function toastSuccess(msg, title) {
  * @param {*} title
  */
 function toastWarn(msg, title) {
+    butterup.options.toastLife = 5000;
     butterup.toast({
         title: title,
         message: msg,
@@ -1945,11 +2211,29 @@ function toastWarn(msg, title) {
 }
 
 /**
+ * Info Toast Message
+ * @param {*} msg
+ * @param {*} title
+ */
+function toastInfo(msg, title) {
+    butterup.options.toastLife = 12000;
+    butterup.toast({
+        title: title,
+        message: msg,
+        icon: true,
+        type: 'info',
+        location: 'top-center',
+        theme: 'brutalist',
+    });
+}
+
+/**
  * Error Toast Message
  * @param {*} msg
  * @param {*} title
  */
 function toastError(msg, title) {
+    butterup.options.toastLife = 5000;
     butterup.toast({
         title: title,
         message: msg,
@@ -1958,7 +2242,6 @@ function toastError(msg, title) {
         location: 'bottom-right',
         theme: 'brutalist',
     });
-    console.error(title, msg);
 }
 
 
@@ -1975,6 +2258,38 @@ function selectElementContents(el) {
     var sel = window.getSelection();
     sel.removeAllRanges();
     sel.addRange(range);
+}
+
+
+/**
+ * Removes a GET Parameter from the browser location URL
+ * 
+ * After a page has been called with the parameter we remove him.
+ * 
+ * @param {*} paramName 
+ */
+function removeURLParameter(paramName) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete(paramName);
+    window.history.replaceState({}, '', url);
+}
+
+
+/**
+ * Copy text to clipboard
+ * 
+ * @param {*} text 
+ */
+function copyToClipboard(text) {
+    if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+            toastSuccess('Text copied to clipboard');
+        }).catch(err => {
+            toastError('Could not copy text: ', err);
+        });
+    } else {
+        toastError('Clipboard API not supported');
+    }
 }
 
 

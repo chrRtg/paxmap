@@ -85,123 +85,106 @@
     </style>
 </head>
 
-<div class="wrapper">
-    <!-- Sidebar -->
-    <aside id="sidebar">
-        <div class="h-100" id="sidebardiv">
-            <nav class="navbar navbar-expand px-3 bg-secondary sticky-top">
-                <button class="btn btn-sm" type="button" data-bs-theme="dark">
-                    <i class="fa-solid fa-hammer pe-2"></i>
-                </button>
-                <p>&nbsp;</p>
-                <div class="ml-auto">
-                    <button class="btn btn-info btn-sm" type="button" data-bs-theme="dark" data-bs-toggle="modal"
-                        data-bs-target="#helpModal">
-                        <i class="fa-solid fa-circle-info"></i> Help</button>
-                </div>
-            </nav> <!-- Sidebar Navigation -->
-            <div id="sidebar-content">
-                <ul class="sidebar-nav" id="sidebarhistory">
-                    <li class="sidebar-header">
-                        <i class="fa-sharp fa-solid fa-clock-rotate-left"></i>
-                        History
-                    </li>
-                    <li class="sidebar-item">
-                        <a href="#" class="sidebar-link sidebar-link-small">---</a>
-                    </li>
-                </ul>
-                <div id="addmarkerpane" class="addmarkerpane collapse">
-                    <div class="panehead"><i class="fa-solid fa-location-dot"></i> <span class="mytext">add new </span>
+<body>
+    <div class="wrapper">
+        <!-- Sidebar -->
+        <aside id="sidebar">
+            <div class="h-100" id="sidebardiv">
+                <nav class="navbar navbar-expand px-3 bg-secondary sticky-top">
+                    <button class="btn btn-sm" type="button" data-bs-theme="dark">
+                        <i class="fa-solid fa-hammer pe-2"></i>
+                    </button>
+                    <p>&nbsp;</p>
+                    <div class="ml-auto">
+                        <button class="btn btn-info btn-sm" type="button" data-bs-theme="dark" data-bs-toggle="modal"
+                            data-bs-target="#helpModal">
+                            <i class="fa-solid fa-circle-info"></i> Help</button>
                     </div>
-                    <div class="">
-                        <form action="" id="addmarkerform">
-                            <textarea id="inputdescription" name="description" rows="2"
-                                placeholder="Optional description"></textarea>
-                        </form>
+                </nav> <!-- Sidebar Navigation -->
+                <div id="sidebar-content">
+                    <ul class="sidebar-nav" id="sidebarhistory">
+                        <li class="sidebar-header">
+                            <i class="fa-sharp fa-solid fa-clock-rotate-left"></i>
+                            History
+                        </li>
+                        <li class="sidebar-item">
+                            <a href="#" class="sidebar-link sidebar-link-small">---</a>
+                        </li>
+                    </ul>
+                    <div id="addmarkerpane" class="addmarkerpane collapse">
+                        <div class="panehead"><i class="fa-solid fa-location-dot"></i> <span class="mytext">add new
+                            </span>
+                        </div>
+                        <div class="">
+                            <form action="" id="addmarkerform">
+                                <textarea id="inputdescription" name="description" rows="2"
+                                    placeholder="Optional description"></textarea>
+                            </form>
+                        </div>
+                        <div class="panebottom d-flex justify-content-between">
+                            <a href="#" class="active-links addmarkerpaneclose"><i class="fa-solid fa-xmark"></i>
+                                cancel</a>
+                            <a href="#" class="active-links addmarkerpanesave"><i class="fa-solid fa-floppy-disk"></i>
+                                save marker</a>
+                        </div>
+                        <div class="panehelp">Click into the map, drag marker to his position, then click 'save marker'
+                        </div>
                     </div>
-                    <div class="panebottom d-flex justify-content-between">
-                        <a href="#" class="active-links addmarkerpaneclose"><i class="fa-solid fa-xmark"></i>
-                            cancel</a>
-                        <a href="#" class="active-links addmarkerpanesave"><i class="fa-solid fa-floppy-disk"></i>
-                            save marker</a>
-                    </div>
-                    <div class="panehelp">Click into the map, drag marker to his position, then click 'save marker'
-                    </div>
-                </div>
-                <div id="editmarkerpane" class="editmarkerpane collapse">
-                    <div class="panehead"><i class="fa-solid fa-location-dot"></i> <span class="mytext">edit </span>
-                    </div>
-                    <div class="">
-                        <form action="" id="editmarkerform">
-                            <textarea id="editdescription" name="description" rows="2"
-                                placeholder="Optional description"></textarea>
-                        </form>
-                    </div>
-                    <div class="panebottom d-flex justify-content-between">
-                        <a href="#" class="active-links editmarkerpaneclose"><i class="fa-solid fa-xmark"></i>
-                            cancel</a>
-                        <a href="#" class="active-links editmarkerpanedelete"><i class="fa-solid fa-trash"></i>
-                            delete</a>
-                        <a href="#" class="active-links editmarkerpanesave"><i class="fa-solid fa-floppy-disk"></i>
-                            save</a>
-                    </div>
-                    <div class="panehelp">Drag marker to his position, then click 'save marker'</div>
-                </div>
 
-                <ul class="sidebar-nav" id="sidebarpresets">
-                    <li class="sidebar-header">
-                        <div class="d-flex justify-content-between">
-                            <span><i class="fa-solid fa-floppy-disk"></i> Presets</span>
-                        </div>
-                    </li>
-                    <li class="sidebar-item">
-                        <div class="preset-item">
-                            <span id="presettext1" class="editable disabled">Preset 1</span>
-                            <a href="#" class="history-action active-links float-right"
-                                onclick="saveAsPreset('presettext1'); return false;">store</a>
-                        </div>
-                    </li>
-                    <li class="sidebar-item">
-                        <div class="preset-item">
-                            <span id="presettext2" class="editable disabled">Preset 2</span>
-                            <a href="#" class="history-action active-links float-right"
-                                onclick="saveAsPreset('presettext2'); return false;">store</a>
-                        </div>
-                    </li>
-                    <li class="sidebar-item">
-                        <div class="preset-item">
-                            <span id="presettext3" class="editable disabled">Preset 3</span>
-                            <a href="#" class="history-action active-links float-right"
-                                onclick="saveAsPreset('presettext3'); return false;">store</a>
-                        </div>
-                    </li>
+                    <ul class="sidebar-nav" id="sidebarpresets">
+                        <li class="sidebar-header">
+                            <div class="d-flex justify-content-between">
+                                <span><i class="fa-solid fa-floppy-disk"></i> Presets</span>
+                            </div>
+                        </li>
+                        <li class="sidebar-item">
+                            <div class="preset-item">
+                                <span id="presettext1" class="editable disabled">Preset 1</span>
+                                <a href="#" class="history-action active-links float-right"
+                                    onclick="saveAsPreset('presettext1'); return false;">store</a>
+                            </div>
+                        </li>
+                        <li class="sidebar-item">
+                            <div class="preset-item">
+                                <span id="presettext2" class="editable disabled">Preset 2</span>
+                                <a href="#" class="history-action active-links float-right"
+                                    onclick="saveAsPreset('presettext2'); return false;">store</a>
+                            </div>
+                        </li>
+                        <li class="sidebar-item">
+                            <div class="preset-item">
+                                <span id="presettext3" class="editable disabled">Preset 3</span>
+                                <a href="#" class="history-action active-links float-right"
+                                    onclick="saveAsPreset('presettext3'); return false;">store</a>
+                            </div>
+                        </li>
 
-                </ul>
-                <ul class="sidebar-nav" id="sidebarfilter">
-                    <li class="sidebar-header">
-                        <div class="d-flex justify-content-between">
-                            <span><i class="fa-solid fa-filter"></i> Filter</span>
-                            <span><a href="#" id="filter-show-all" class="active-links">
-                                    <i class="fa-solid fa-circle"></i> show all</a></span>
-                            <span><a href="#" id="filter-hide-all" class="active-links">
-                                    <i class="fa-regular fa-circle"></i> hide all</a></span>
-                        </div>
-                    </li>
-                </ul>
+                    </ul>
+                    <ul class="sidebar-nav" id="sidebarfilter">
+                        <li class="sidebar-header">
+                            <div class="d-flex justify-content-between">
+                                <span><i class="fa-solid fa-filter"></i> Filter</span>
+                                <span><a href="#" id="filter-show-all" class="active-links">
+                                        <i class="fa-solid fa-circle"></i> show all</a></span>
+                                <span><a href="#" id="filter-hide-all" class="active-links">
+                                        <i class="fa-regular fa-circle"></i> hide all</a></span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
             </div>
-        </div>
-    </aside>
-    <!-- Main Component -->
-    <div class="main">
-        <nav class="navbar navbar-expand px-1 bg-primary">
-            <!-- Button for sidebar toggle -->
-            <button class="btn btn-sm" type="button" data-bs-theme="dark" id="asidetoggle">
-                <i class="fa-solid fa-bars pe-2"></i>
-            </button>
-            <a class="navbar-brand" href="#" id="asidetoggle2">PaxmaP</a>
-            <div class="collapse navbar-collapse" id="navbarColor01">
-                <ul class="navbar-nav mr-auto">
-                    <!--
+        </aside>
+        <!-- Main Component -->
+        <div class="main">
+            <nav class="navbar navbar-expand px-1 bg-primary">
+                <!-- Button for sidebar toggle -->
+                <button class="btn btn-sm" type="button" data-bs-theme="dark" id="asidetoggle">
+                    <i class="fa-solid fa-bars pe-2"></i>
+                </button>
+                <a class="navbar-brand" href="#" id="asidetoggle2">PaxmaP</a>
+                <div class="collapse navbar-collapse" id="navbarColor01">
+                    <ul class="navbar-nav mr-auto">
+                        <!--
                     <li class="nav-item active">
                         <a class="nav-link" href="#">Home <span class="sr-only">(current)</span></a>
                     </li>
@@ -215,190 +198,243 @@
                         <a class="nav-link" href="#">About</a>
                     </li>
                     //-->
-                </ul>
-                <div class="dropdown">
-                    <button class="btn btn-primary dropdown-toggle navdropdown" type="button" data-bs-toggle="dropdown"
-                        aria-expanded="false" id="ddserverbtn"></button>
-                    <ul class="dropdown-menu" id="ddserverlist" aria-labelledby="ddserverbtn">
                     </ul>
-                </div>
-                <div class="dropdown">
-                    <button class="btn btn-primary dropdown-toggle navdropdown" type="button" data-bs-toggle="dropdown"
-                        aria-expanded="false" id="ddlangbtn">English</button>
-                    <ul class="dropdown-menu" id="ddlanglist" aria-labelledby="ddlanglist">
-                        <li><button class="dropdown-item langlist" type="button" data-pmap-lang="en" onclick="onLangSelect(this);">English</button></li>
-                        <li><button class="dropdown-item langlist" type="button" data-pmap-lang="de" onclick="onLangSelect(this);">Deutsch</button></li>
-                        <li><button class="dropdown-item langlist" type="button" data-pmap-lang="fr" onclick="onLangSelect(this);">Français</button></li>
-                    </ul>
-                </div>
-                <a class="nav-link active" href="#" id="loginLink"">Login</a>
+                    <div class="dropdown">
+                        <button class="btn btn-primary dropdown-toggle navdropdown" type="button"
+                            data-bs-toggle="dropdown" aria-expanded="false" id="ddserverbtn"></button>
+                        <ul class="dropdown-menu" id="ddserverlist" aria-labelledby="ddserverbtn">
+                        </ul>
+                    </div>
+                    <div class="dropdown">
+                        <button class="btn btn-primary dropdown-toggle navdropdown" type="button"
+                            data-bs-toggle="dropdown" aria-expanded="false" id="ddlangbtn">English</button>
+                        <ul class="dropdown-menu" id="ddlanglist" aria-labelledby="ddlanglist">
+                            <li><button class="dropdown-item langlist" type="button" data-pmap-lang="en"
+                                    onclick="onLangSelect(this);">English</button></li>
+                            <li><button class="dropdown-item langlist" type="button" data-pmap-lang="de"
+                                    onclick="onLangSelect(this);">Deutsch</button></li>
+                            <li><button class="dropdown-item langlist" type="button" data-pmap-lang="fr"
+                                    onclick="onLangSelect(this);">Français</button></li>
+                        </ul>
+                    </div>
+                    <a class="nav-link active" href="#" id="loginLink"">Login</a>
                 <img src=" https://cdn.discordapp.com/avatars/282246894787493889/016a09c75cc8d73a2b3d8e2ac6eef43b.png"
-                    alt="Avatar" id="avatar" class="avatar d-none">
-                    <span id="navUsername" class="d-none"></span>
-                    <a class="nav-link active d-none" href="#" id="logoutLink"">Logout</a>
+                        alt="Avatar" id="avatar" class="avatar d-none">
+                        <span id="navUsername" class="d-none"></span>
+                        <a class="nav-link active d-none" href="#" id="logoutLink"">Logout</a>
             </div>
 
         </nav>
         <main class=" content">
-                        <div id="map"></div>
-                        </main>
-                        <footer class="mt-0 text-secondary">
-                            <p class="mb-0"><small><strong>&copy; 2024 by RtgQuack</strong> -All intellectual property
-                                    and assets
-                                    related to <a href="https://playpaxdei.com/en-us" target="_blank"
-                                        class="text-secondary">Pax Dei
-                                        game</a> are reserved by <a href="https://themainframe.com/en/" target="_blank"
-                                        class="text-secondary">MAINFRAME INDUSTRIES</a>. This site is fan-made and not
-                                    affiliated with
-                                    Pax Dei game or MAINFRAME.</small></p>
-                        </footer>
+                            <div id="map">
+                                <div role="tooltip" id="maptooltip" class="maptooltip hidden"></div>
+                                <div id="tooltipstartposition"
+                                    style="position: absolute; width: 1px; height: 1px; z-index: 9999; top: 1px; left:30px">
+                                    &nbsp;</div>
+                            </div>
+                            </main>
+                            <footer class="mt-0 text-secondary">
+                                <p class="mb-0"><small><strong>&copy; 2024 by RtgQuack</strong> -All intellectual
+                                        property
+                                        and assets
+                                        related to <a href="https://playpaxdei.com/en-us" target="_blank"
+                                            class="text-secondary">Pax Dei
+                                            game</a> are reserved by <a href="https://themainframe.com/en/"
+                                            target="_blank" class="text-secondary">MAINFRAME INDUSTRIES</a>. This site
+                                        is fan-made and not
+                                        affiliated with
+                                        Pax Dei game or MAINFRAME.</small></p>
+                            </footer>
+                </div>
+        </div>
+
+        <!-- Bootstrap Modal -->
+        <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <form id="loginform" action="#">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="loginModalLabel">Login</h5>
+                            <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal"
+                                aria-label="Close">X</button>
+                        </div>
+                        <div class="modal-body text-start bg-secondary">
+                            <div>
+                                <label for="loginusername" class="form-label mt-4">User Name</label>
+                                <input type="text" class="form-control" name="loginusername"
+                                    aria-describedby="emailHelp" placeholder="Enter username" required>
+                            </div>
+                            <div>
+                                <label for="loginpassword" class="form-label mt-4">Password</label>
+                                <input type="password" class="form-control" name="loginpassword" placeholder="Password"
+                                    autocomplete="off" required>
+                            </div>
+                        </div>
+                        <div class="modal-footer justify-content-between">
+                            <a href="/api/auth/discord" id="discord-login" class="btn"
+                                style="background-color: #5865F2"><i class="fa-brands fa-discord"></i> Login with
+                                Discord</a>
+                            <button type="submit" id="submit-login" class="btn btn-primary">Login</button>
+                        </div>
+                    </div>
+                </form>
             </div>
-    </div>
+        </div>
 
-
-
-    <!-- Bootstrap Modal -->
-    <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <form id="loginform" action="#">
+        <!-- Modal -->
+        <div class="modal fade" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-scrollable modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="loginModalLabel">Login</h5>
+                        <h5 class="modal-title" id="exampleModalLabel">PaxmaP Help</h5>
                         <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal"
                             aria-label="Close">X</button>
                     </div>
-                    <div class="modal-body text-start bg-secondary">
-                        <div>
-                            <label for="loginusername" class="form-label mt-4">User Name</label>
-                            <input type="text" class="form-control" name="loginusername" aria-describedby="emailHelp"
-                                placeholder="Enter username" required>
-                        </div>
-                        <div>
-                            <label for="loginpassword" class="form-label mt-4">Password</label>
-                            <input type="password" class="form-control" name="loginpassword" placeholder="Password"
-                                autocomplete="off" required>
-                        </div>
+                    <div class="modal-body bg-light text-dark">
+                        <h1>Map</h1>
+                        <p>Hold left mouse-button to move map, Mousewheel to zoom-in and -out. In the top left of the
+                            map
+                            you'll
+                            find the Fullscren-Switch. At the left bottom
+                            is the map-switch to change maps.</p>
+                        <h1>Filter / History</h1>
+                        <p>Click on the Categories to open a list for all item-types. Click orange circles to toggle
+                            visibility of items or item-groups. Last enabled item is added to the history. Click element
+                            in
+                            History to show it on map.</p>
+                        <h1>Presets (new January '25)</h1>
+                        <p>Press "store" to store your current filter settings. Click the preset name to activate.
+                            Doubleclick the preset name to
+                            rename.</p>
+                        <h1>Markers</h1>
+                        <p>All markers have a tooltip with his item name. Markers with a orange circle have additional
+                            information in his tooltip. </p>
+                        <h1>Add / Edit / Delete Marker</h1>
+                        <p>Add, Edit and Delete is available only if you're logged in.</p>
+                        <p>Click the "+new" link right to a history item to add a new location of this item on the map.
+                            After the next reload of the map the proper icon will appear.</p>
+                        <p>Doubleclick on a marker acitvates his edit mode. You can change the position of the marker,
+                            edit
+                            his
+                            description or delete him.</p>
+                        <p>You can edit or delete only <strong>your own</strong> markers. Dedicated marker editors can
+                            edit
+                            or
+                            delete any marker.</p>
+                        <h1>Server selection (new January '25)</h1>
+                        <p>Select your current Pax Dei server you're playing on to get access to server specific
+                            categories like &laquo;Points of Interest&raquo; or &laquo;Roleplay&raquo;.</p>
+                        <h1>Data we store</h1>
+                        <p>If you log we store your username on our server. If you add markers we assign them you the
+                            stored
+                            user. Filters and Presets are stored locally on your browser.</p>
                     </div>
-                    <div class="modal-footer justify-content-between">
-                        <a href="/api/auth/discord" id="discord-login" class="btn" style="background-color: #5865F2"><i
-                                class="fa-brands fa-discord"></i> Login with Discord</a>
-                        <button type="submit" id="submit-login" class="btn btn-primary">Login</button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal -->
-    <div class="modal fade" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-scrollable modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">PaxmaP Help</h5>
-                    <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal"
-                        aria-label="Close">X</button>
-                </div>
-                <div class="modal-body bg-light text-dark">
-                    <h1>Map</h1>
-                    <p>Hold left mouse-button to move map, Mousewheel to zoom-in and -out. In the top left of the map
-                        you'll
-                        find the Fullscren-Switch. At the left bottom
-                        is the map-switch to change maps.</p>
-                    <h1>Filter / History</h1>
-                    <p>Click on the Categories to open a list for all item-types. Click orange circles to toggle
-                        visibility of items or item-groups. Last enabled item is added to the history. Click element in
-                        History to show it on map.</p>
-                    <h1>Presets (new January '25)</h1>
-                    <p>Press "store" to store your current filter settings. Click the preset name to activate. Doubleclick the preset name to
-                        rename.</p>
-                    <h1>Markers</h1>
-                    <p>All markers have a tooltip with his item name. Markers with a orange circle have additional information in his tooltip. </p>
-                    <h1>Add / Edit / Delete Marker</h1>
-                    <p>Add, Edit and Delete is available only if you're logged in.</p>
-                    <p>Click the "+new" link right to a history item to add a new location of this item on the map.
-                        After the next reload of the map the proper icon will appear.</p>
-                    <p>Doubleclick on a marker acitvates his edit mode. You can change the position of the marker, edit
-                        his
-                        description or delete him.</p>
-                    <p>You can edit or delete only <strong>your own</strong> markers. Dedicated marker editors can edit
-                        or
-                        delete any marker.</p>
-                    <h1>Server selection (new January '25)</h1>
-                    <p>Select your current Pax Dei server you're playing on to get access to server specific categories like &laquo;Points of Interest&raquo; or &laquo;Roleplay&raquo;.</p>
-                    <h1>Data we store</h1>
-                    <p>If you log we store your username on our server. If you add markers we assign them you the stored
-                        user. Filters and Presets are stored locally on your browser.</p>
                 </div>
             </div>
         </div>
-    </div>
 
-    <template id="tplhistoryheader">
-        <li class="sidebar-header">
-            <i class="fa-sharp fa-solid fa-clock-rotate-left"></i>
-            History
-        </li>
-    </template>
+        <template id="tplhistoryheader">
+            <li class="sidebar-header">
+                <i class="fa-sharp fa-solid fa-clock-rotate-left"></i>
+                History
+            </li>
+        </template>
 
-    <template id="tplhistory">
-        <li class="sidebar-item">
-            <div class="d-flex justify-content-start">
-                <a href="#" class="sidebar-link sidebar-link-small" data-pmap-slugt="" data-pmap-slug="" onClick="onFilterElemClick(event); return false;">
-                    <img src="/images/icons/respanshrine.png" class="categoryicon" data-pmap-historycaticon="">
-                    <span>Starcase</span></a>
-                <a href="#" class="history-action active-links d-none" data-pmap-slugt="" data-pmap-slug=""
-                    onClick="onCreateMarker(event); return false;">
-                    <i class="fa-regular fa-plus filtericon"></i> new</a>
-            </div>
-        </li>
-    </template>
+        <template id="tplhistory">
+            <li class="sidebar-item">
+                <div class="d-flex justify-content-start">
+                    <a href="#" class="sidebar-link sidebar-link-small" data-pmap-slugt="" data-pmap-slug=""
+                        onClick="onFilterElemClick(event); return false;">
+                        <img src="/images/icons/respanshrine.png" class="categoryicon" data-pmap-historycaticon="">
+                        <span>Starcase</span></a>
+                    <a href="#" class="history-action active-links d-none" data-pmap-slugt="" data-pmap-slug=""
+                        onClick="onCreateMarker(event); return false;">
+                        <i class="fa-regular fa-plus filtericon"></i> new</a>
+                </div>
+            </li>
+        </template>
 
-    <template id="tplsidebarinner">
-        <li class="sidebar-item">
-            <a href="#" class="sidebar-link sidebar-link-small filterelem" data-pmap-slugt="" data-pmap-slug="" data-pmap-type="item">
-                <img src="/images/icons/respanshrine.png" class="categoryicon">
-                &nbsp;<span class="sidebartext">Dungeon</span></a>
-        </li>
-    </template>
+        <template id="tplsidebarinner">
+            <li class="sidebar-item">
+                <a href="#" class="sidebar-link sidebar-link-small filterelem" data-pmap-slugt="" data-pmap-slug=""
+                    data-pmap-type="item">
+                    <img src="/images/icons/respanshrine.png" class="categoryicon">
+                    &nbsp;<span class="sidebartext">Dungeon</span></a>
+            </li>
+        </template>
 
 
-    <template id="tplsidebarouter">
-        <li class="sidebar-item">
-            <a href="#" class="sidebar-link collapsed filtergroup" data-pmap-slugt="" data-pmap-type="category"
-                data-bs-target="ctslug" aria-expanded="false" aria-controls="ctslug">
-                <i class="fa-solid fa-caret-down collapseicon"></i>
-                <!--            <a href="#" class="sidebar-link collapsed filtergroup" data-pmap-slugt="" data-pmap-type="category"
+        <template id="tplsidebarouter">
+            <li class="sidebar-item">
+                <a href="#" class="sidebar-link collapsed filtergroup" data-pmap-slugt="" data-pmap-type="category"
+                    data-bs-target="ctslug" aria-expanded="false" aria-controls="ctslug">
+                    <i class="fa-solid fa-caret-down collapseicon"></i>
+                    <!--            <a href="#" class="sidebar-link collapsed filtergroup" data-pmap-slugt="" data-pmap-type="category"
             data-bs-toggle="collapse" data-bs-target="ctslug" aria-expanded="false" aria-controls="ctslug"> //-->
-                <span class="sidebartext">Dungeons</span>&nbsp;
-                <i class="fa-regular fa-circle filtericon notactive"></i>
-            </a>
-            <ul id="ctslug" class="sidebar-dropdown list-unstyled pmcollapse" data-bs-parent="#sidebar">
-            </ul>
-        </li>
-    </template>
+                    <span class="sidebartext">Dungeons</span>&nbsp;
+                    <i class="fa-regular fa-circle filtericon notactive"></i>
+                </a>
+                <ul id="ctslug" class="sidebar-dropdown list-unstyled pmcollapse" data-bs-parent="#sidebar">
+                </ul>
+            </li>
+        </template>
 
-    <template id="tplddservers">
-        <li><button class="dropdown-item" type="button" data-pmap-serverid="">Action</button></li>
-    </template>
+        <template id="tplddservers">
+            <li><button class="dropdown-item" type="button" data-pmap-serverid="">Action</button></li>
+        </template>
 
-    <script>
-        // Open the modal on click of the Login link
-        document.getElementById('loginLink').addEventListener('click', function () {
-            var loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
-            loginModal.show();
-        });
+        <template id="tpltest">
+            <div class="head">Titatätel dabida</div>
+            <div class="body">Yoho Fadabada babba bada!</div>
+        </template>
 
-        document.getElementById('asidetoggle').addEventListener('click', function () {
-            document.querySelector("#sidebar").classList.toggle("collapsed");
-        });
-        document.getElementById('asidetoggle2').addEventListener('click', function () {
-            document.querySelector("#sidebar").classList.toggle("collapsed");
-        });
-    </script>
+        <template id="tpleditlocation">
+            <div class="panehead">
+                <i class="fa-solid fa-location-dot"></i>
+                <span class="paneheadtext">edit </span>
+                <a href="#" class="float-right editmarkerclose"><i class="fa-solid fa-lg fa-xmark"></i></a>
+            </div>
 
-    <script src='common/butterup.min.js'></script>
-    <script src=" https://cdn.jsdelivr.net/npm/js-cookie@3.0.5/dist/js.cookie.min.js "></script>
-    <script src='common/map.js'></script>
-    </body>
+            <div class="paneform">
+                <form action="" id="editmarkerform">
+                    <textarea id="editdescription" name="description" rows="2"
+                        placeholder="Optional description"></textarea>
+                </form>
+            </div>
+            <div class="paneinfo">
+            </div>
+            <div class="panebottom d-flex justify-content-between">
+                <a href="#" class="active-links editmarkerclose"><i class="fa-solid fa-xmark"></i>
+                    cancel</a>
+                <a href="#" class="active-links editmarkerdelete"><i class="fa-solid fa-trash"></i>
+                    delete</a>
+                <a href="#" class="active-links editmarkersave"><i class="fa-solid fa-floppy-disk"></i>
+                    save</a>
+                <a href="#" class="active-links editmarkerclip"><i class="fa-solid fa-paste"></i>
+                    copy to clipboard</a>
+            </div>
+            <div class="panehelp">Drag marker to his position, if you like add some notes, then click 'save'</div>
+        </template>
+
+        <script>
+            // Open the modal on click of the Login link
+            document.getElementById('loginLink').addEventListener('click', function () {
+                var loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+                loginModal.show();
+            });
+
+            document.getElementById('asidetoggle').addEventListener('click', function () {
+                document.querySelector("#sidebar").classList.toggle("collapsed");
+            });
+            document.getElementById('asidetoggle2').addEventListener('click', function () {
+                document.querySelector("#sidebar").classList.toggle("collapsed");
+            });
+        </script>
+
+        <script src='common/butterup.min.js'></script>
+        <script src=" https://cdn.jsdelivr.net/npm/js-cookie@3.0.5/dist/js.cookie.min.js "></script>
+        <script src="https://unpkg.com/@popperjs/core@2"></script>
+        <script src='common/map.js'></script>
+</body>
 
 </html>
