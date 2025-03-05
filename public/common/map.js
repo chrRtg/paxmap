@@ -241,7 +241,7 @@ fetchCategoriesAndLocations().then(([categories, locations, servers]) => {
     //console.log('mapobjectcategories', mapobjectcategories);
     //console.log('mapdata', mapdata);
     //console.log('locations', locations);
-    console.log('servers', servers);
+    //console.log('servers', servers);
     //console.log('category_lookuptable', category_lookuptable);
     // console.log('logged in (init)? ', user_is_loggedin);
 }).catch(error => {
@@ -950,7 +950,7 @@ function CreateMapCategorystorage(categories) {
                 id: categories[key].cat_id,
                 name: categories[key]['cat_name_' + language] ? categories[key]['cat_name_' + language] : categories[key]['cat_name'],
                 ct: ct_slug,
-                icon: 'storage/' + categories[key].cat_icon,
+                icon: (categories[key].cat_icon ? 'storage/' + categories[key].cat_icon : 'images/icons/img404.png') ,
             };
             // add a map layer for this subcategory into each map
             basemaps.forEach((mapval) => {
@@ -1277,11 +1277,6 @@ function filterToggleCategory(ct_slug, c_slug) {
     renderFilterState();
 }
 
-// function showFilterCategory(ct_slug, c_slug) {
-//     filterstate[ct_slug][c_slug] = true;
-//     renderFilterState();
-// }
-
 /**
  * Show a category type and all child categories on the map
  * set proper filter UI
@@ -1361,6 +1356,8 @@ function setFilterCategoryTypeIconPartial(ct_slug) {
         icon.classList.add("fa-circle-half-stroke");
     }
 }
+
+
 /**
  * show a category on the map
  * set filter icon to active
@@ -1386,6 +1383,7 @@ function showFilterCategory(ct_slug, c_slug) {
         historyicon.classList.add("active");
     }
 }
+
 
 /**
  * hide a single category on the map
@@ -1924,9 +1922,9 @@ function initMapActions(map) {
     map.addEventListener("zoomend", handleMapZoomChange);
     map.addEventListener("moveend", handleMapMoveChange);
 
-    getUserMapSettings(); // restore last pos and zoom level
     getUserFilterSettings(); // restore filter settings from localstorage
     getUserHistory();
+    getUserMapSettings(); // restore last pos and zoom level
 }
 
 
@@ -1968,11 +1966,23 @@ function getUserMapSettings() {
                 // zoom into position
                 map.setView([pos.lat, pos.lon], 6);
 
+                // enable the category, even if all hidden
+                showFilterCategory(reduceString(pos.cattype_slug), reduceString(pos.cat_slug));
 
-                let marker = map.getMarkerById(pos.pd_id);
-                if(marker) {
-                    MarkerInfo(marker);
-                }
+                // sometimes the markers are not instanciated, therefore
+                // we try each 500ms five times to locate him.
+                let marker = null;
+                const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+                (async () => {
+                    for (let i = 0; i < 5; i++) {
+                        marker = map.getMarkerById(pos.pd_id);
+                        if (marker) {
+                            MarkerInfo(marker);
+                            break;
+                        }
+                        await sleep(500);
+                    }
+                })();
 
                 // does the user must switch the server?
                 if(pos.pdserver_id && pos.pdserver_id != currentserver) {

@@ -291,43 +291,57 @@
                             aria-label="Close">X</button>
                     </div>
                     <div class="modal-body bg-light text-dark">
-                        <h1>Map</h1>
-                        <p>Hold left mouse-button to move map, Mousewheel to zoom-in and -out. In the top left of the
-                            map
-                            you'll
-                            find the Fullscren-Switch. At the left bottom
-                            is the map-switch to change maps.</p>
-                        <h1>Filter / History</h1>
-                        <p>Click on the Categories to open a list for all item-types. Click orange circles to toggle
-                            visibility of items or item-groups. Last enabled item is added to the history. Click element
-                            in
-                            History to show it on map.</p>
-                        <h1>Presets (new January '25)</h1>
-                        <p>Press "store" to store your current filter settings. Click the preset name to activate.
-                            Doubleclick the preset name to
-                            rename.</p>
+                        <h1>Map Navigation</h1>
+                        <ul>
+                            <li><strong>Moving and Zooming</strong>: Hold the left mouse button to move the map, and use the mouse wheel to zoom in and out.</li>
+                            <li><strong>Full Screen Mode</strong>: Find the full-screen switch in the top left corner of the map.</li>
+                            <li><strong>Map Switcher</strong>: Located at the bottom left, this allows you to change maps.</li>
+                        </ul>
+                        
+                        <h1>Filter and History</h1>
+                        <ul>
+                            <li><strong>Categories</strong>: Click on categories to open a list of all item types.</li>
+                            <li><strong>Visibility Toggle</strong>: Click on orange circles to toggle the visibility of items or item groups.</li>
+                            <li><strong>History</strong>: The last enabled item is added to the history. Click on an item in the history to show it on the map.</li>
+                        </ul>
+                        
+                        <h1>Presets</h1>
+                        <ul>
+                            <li><strong>Storing Presets</strong>: Press "store" to save your current filter settings.</li>
+                            <li><strong>Activating Presets</strong>: Click on a preset name to activate it.</li>
+                            <li><strong>Renaming Presets</strong>: Double-click a preset name to rename it.</li>
+                        </ul>
+                        
                         <h1>Markers</h1>
-                        <p>All markers have a tooltip with his item name. Markers with a orange circle have additional
-                            information in his tooltip. </p>
-                        <h1>Add / Edit / Delete Marker</h1>
-                        <p>Add, Edit and Delete is available only if you're logged in.</p>
-                        <p>Click the "+new" link right to a history item to add a new location of this item on the map.
-                            After the next reload of the map the proper icon will appear.</p>
-                        <p>Doubleclick on a marker acitvates his edit mode. You can change the position of the marker,
-                            edit
-                            his
-                            description or delete him.</p>
-                        <p>You can edit or delete only <strong>your own</strong> markers. Dedicated marker editors can
-                            edit
-                            or
-                            delete any marker.</p>
-                        <h1>Server selection (new January '25)</h1>
-                        <p>Select your current Pax Dei server you're playing on to get access to server specific
-                            categories like &laquo;Points of Interest&raquo; or &laquo;Roleplay&raquo;.</p>
-                        <h1>Data we store</h1>
-                        <p>If you log we store your username on our server. If you add markers we assign them you the
-                            stored
-                            user. Filters and Presets are stored locally on your browser.</p>
+                        <ul>
+                            <li><strong>Tooltips</strong>: All markers have tooltips with their item names. Markers with an orange circle provide additional information in their tooltips.</li>
+                        </ul>
+                        
+                        <h1>Info and Share (New March '25)</h1>
+                        <ul>
+                            <li><strong>Marker Details</strong>: Click on a marker to view details.</li>
+                            <li><strong>Sharing Locations</strong>: Use the "copy to clipboard" feature to copy a link to your clipboard. Share this link with friends to share the location.</li>
+                        </ul>
+                        
+                        <h1>Add, Edit, Delete Marker</h1>
+                        <ul>
+                            <li><strong>Login Requirement</strong>: Adding, editing, and deleting markers are available only if you are logged in.</li>
+                            <li><strong>Adding New Markers</strong>: Click the "+new" link next to a history item to add a new location for that item on the map. After reloading the map, the proper icon will appear.</li>
+                            <li><strong>Editing Markers</strong>: Double-click on a marker to enter edit mode. You can change its position, edit its description, or delete it.</li>
+                            <li><strong>Editing Permissions</strong>: You can edit or delete only your own markers. Dedicated marker editors can edit or delete any marker.</li>
+                        </ul>
+                        
+                        <h1>Server Selection (New January '25)</h1>
+                        <ul>
+                            <li><strong>Server Selection</strong>: Choose your current Pax Dei server to access server-specific categories like "Points of Interest" or "Roleplay."</li>
+                        </ul>
+                        
+                        <h1>Data Storage</h1>
+                        <ul>
+                            <li><strong>Login Data</strong>: If you log in, we store your username on our server.</li>
+                            <li><strong>Marker Data</strong>: If you add markers, they are linked to your user record.</li>
+                            <li><strong>Filters, History and Presets</strong>: These are stored locally in your browser.</li>
+                        </ul>
                     </div>
                 </div>
             </div>
