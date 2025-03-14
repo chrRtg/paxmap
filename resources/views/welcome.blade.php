@@ -293,59 +293,123 @@
                     <div class="modal-body bg-light text-dark">
                         <h1>Map Navigation</h1>
                         <ul>
-                            <li><strong>Moving and Zooming</strong>: Hold the left mouse button to move the map, and use the mouse wheel to zoom in and out.</li>
-                            <li><strong>Full Screen Mode</strong>: Find the full-screen switch in the top left corner of the map.</li>
-                            <li><strong>Map Switcher</strong>: Located at the bottom left, this allows you to change maps.</li>
+                            <li><strong>Moving and Zooming</strong>: Hold the left mouse button to move the map, and use
+                                the mouse wheel to zoom in and out.</li>
+                            <li><strong>Full Screen Mode</strong>: Find the full-screen switch in the top left corner of
+                                the map.</li>
+                            <li><strong>Map Switcher</strong>: Located at the bottom left, this allows you to change
+                                maps.</li>
                         </ul>
-                        
+
                         <h1>Filter and History</h1>
                         <ul>
                             <li><strong>Categories</strong>: Click on categories to open a list of all item types.</li>
-                            <li><strong>Visibility Toggle</strong>: Click on orange circles to toggle the visibility of items or item groups.</li>
-                            <li><strong>History</strong>: The last enabled item is added to the history. Click on an item in the history to show it on the map.</li>
+                            <li><strong>Visibility Toggle</strong>: Click on orange circles to toggle the visibility of
+                                items or item groups.</li>
+                            <li><strong>History</strong>: The last enabled item is added to the history. Click on an
+                                item in the history to show it on the map.</li>
                         </ul>
-                        
+
                         <h1>Presets</h1>
                         <ul>
-                            <li><strong>Storing Presets</strong>: Press "store" to save your current filter settings.</li>
+                            <li><strong>Storing Presets</strong>: Press "store" to save your current filter settings.
+                            </li>
                             <li><strong>Activating Presets</strong>: Click on a preset name to activate it.</li>
                             <li><strong>Renaming Presets</strong>: Double-click a preset name to rename it.</li>
                         </ul>
-                        
+
                         <h1>Markers</h1>
                         <ul>
-                            <li><strong>Tooltips</strong>: All markers have tooltips with their item names. Markers with an orange circle provide additional information in their tooltips.</li>
+                            <li><strong>Tooltips</strong>: All markers have tooltips with their item names. Markers with
+                                an orange circle provide additional information in their tooltips.</li>
                         </ul>
-                        
+
                         <h1>Info and Share (New March '25)</h1>
                         <ul>
                             <li><strong>Marker Details</strong>: Click on a marker to view details.</li>
-                            <li><strong>Sharing Locations</strong>: Use the "copy to clipboard" feature to copy a link to your clipboard. Share this link with friends to share the location.</li>
+                            <li><strong>Sharing Locations</strong>: Use the "copy to clipboard" feature to copy a link
+                                to your clipboard. Share this link with friends to share the location.</li>
                         </ul>
-                        
+
                         <h1>Add, Edit, Delete Marker</h1>
                         <ul>
-                            <li><strong>Login Requirement</strong>: Adding, editing, and deleting markers are available only if you are logged in.</li>
-                            <li><strong>Adding New Markers</strong>: Click the "+new" link next to a history item to add a new location for that item on the map. After reloading the map, the proper icon will appear.</li>
-                            <li><strong>Editing Markers</strong>: Double-click on a marker to enter edit mode. You can change its position, edit its description, or delete it.</li>
-                            <li><strong>Editing Permissions</strong>: You can edit or delete only your own markers. Dedicated marker editors can edit or delete any marker.</li>
+                            <li><strong>Login Requirement</strong>: Adding, editing, and deleting markers are available
+                                only if you are logged in.</li>
+                            <li><strong>Adding New Markers</strong>: Click the "+new" link next to a history item to add
+                                a new location for that item on the map. After reloading the map, the proper icon will
+                                appear.</li>
+                            <li><strong>Editing Markers</strong>: Double-click on a marker to enter edit mode. You can
+                                change its position, edit its description, or delete it.</li>
+                            <li><strong>Editing Permissions</strong>: You can edit or delete only your own markers.
+                                Dedicated marker editors can edit or delete any marker.</li>
                         </ul>
-                        
+
                         <h1>Server Selection (New January '25)</h1>
                         <ul>
-                            <li><strong>Server Selection</strong>: Choose your current Pax Dei server to access server-specific categories like "Points of Interest" or "Roleplay."</li>
+                            <li><strong>Server Selection</strong>: Choose your current Pax Dei server to access
+                                server-specific categories like "Points of Interest" or "Roleplay."</li>
                         </ul>
-                        
+
                         <h1>Data Storage</h1>
                         <ul>
                             <li><strong>Login Data</strong>: If you log in, we store your username on our server.</li>
-                            <li><strong>Marker Data</strong>: If you add markers, they are linked to your user record.</li>
-                            <li><strong>Filters, History and Presets</strong>: These are stored locally in your browser.</li>
+                            <li><strong>Marker Data</strong>: If you add markers, they are linked to your user record.
+                            </li>
+                            <li><strong>Filters, History and Presets</strong>: These are stored locally in your browser.
+                            </li>
                         </ul>
                     </div>
                 </div>
             </div>
         </div>
+
+        <!-- server select / new user Modal -->
+        <div class="modal fade" id="serverselectModal" tabindex="-1" aria-labelledby="serverselectModalLabel"
+            aria-hidden="true">
+            <div class="modal-dialog modal-dialog-scrollable modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">pax vobiscum Paxian</h5>
+                        <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal"
+                            aria-label="Close">X</button>
+                    </div>
+                    <div class="modal-body bg-light text-dark">
+                        <div>As a first step please select the Pax Dei server you play on. This is neccessary because
+                            this map supports player build structures which appear only on one server.</div>
+                        <div>&nbsp;</div>
+                        <h1>select your Server</h1>
+                        <div class="list-group" id="ddserverlistnew"></div>
+                        <div>&nbsp;</div>
+                        <h1>Some more information?</h1>
+                        <div>For more Information use the <button class="btn btn-info btn-sm" type="button" data-bs-theme="dark"
+                                data-bs-toggle="modal" data-bs-target="#helpModal"><i
+                                    class="fa-solid fa-circle-info"></i> Help</button> Button in the top left.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- server select / new user Modal -->
+        <div class="modal fade" id="wrongserverModal" tabindex="-1" aria-labelledby="wrongserverModal" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-scrollable modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">wrong server</h5>
+                        <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal"
+                            aria-label="Close">X</button>
+                    </div>
+                    <div class="modal-body bg-light text-dark">
+                        <div>The location you want to show is on <span class="servername" id="wrongserverShould"></span>, but your current server is <span class="servername" id="wrongserverIs"></span>. Switch your server setting?</div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="button" id="wrongserverSwitch" class="btn btn-primary" data-pmap-serverid="">Change Server</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
 
         <template id="tplhistoryheader">
             <li class="sidebar-header">
@@ -395,6 +459,9 @@
 
         <template id="tplddservers">
             <li><button class="dropdown-item" type="button" data-pmap-serverid="">Action</button></li>
+        </template>
+        <template id="tplddserversnew">
+            <a href="#" class="list-group-item list-group-item-action" data-pmap-serverid="">Action</a>
         </template>
 
         <template id="tpltest">
@@ -446,8 +513,8 @@
         </script>
 
         <script src='common/butterup.min.js'></script>
-        <script src=" https://cdn.jsdelivr.net/npm/js-cookie@3.0.5/dist/js.cookie.min.js "></script>
-        <script src="https://unpkg.com/@popperjs/core@2"></script>
+        <script src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.5/dist/js.cookie.min.js "></script>
+        <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2/dist/umd/popper.min.js"></script>
         <script src='common/map.js'></script>
 </body>
 

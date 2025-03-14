@@ -320,6 +320,10 @@ i.collapseicon.show {
   font-size: 1.3rem;
 }
 
+.modal-body .servername {
+  font-weight: 600;
+}
+
 /*
  * Map
  */

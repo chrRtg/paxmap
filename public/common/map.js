@@ -23,6 +23,8 @@ let collapse_editmarkerpane = null;
 let obj_newmarker = null // object which helds information about a marker to be set
 let arr_newmarkerlist = []; // array with all markers added in this session
 let current_editmarker; // current marker in edit-state
+let show_marker = null; // keeps all information about a dedicated marker the map should show
+
 
 // Butterup Toast Settings
 butterup.options.maxToasts = 5; // default
@@ -31,7 +33,7 @@ butterup.options.toastLife = 2500; // in ms
 // Map tooltip
 let map_tooltip = Object();
 
-let history = new Array();
+let history = [];
 let filterstate = new Object();
 let category_lookuptable = [];
 const MAX_HISTORY_LEN = 5;
@@ -197,29 +199,36 @@ new L.basemapsSwitcher(basemaps, {
 }).addTo(map);
 
 
+// create list of servers
+fetchServers();
+
+// new user without server set?, select your server
+hasCurrentServer();
+
+// p parameter handling
+checkMarkerHighlight();
+
+
 // fetch categories and locations from the API. If boh are fetched process them in fetchCategoriesAndLocations()
 async function fetchCategoriesAndLocations() {
-    const [categoriesResponse, locationsResponse, serversResponse] = await Promise.all([
+    const [categoriesResponse, locationsResponse] = await Promise.all([
         fetch('/api/categories'),
-        fetch('/api/pdlocations'),
-        fetch('/api/pdservers')
+        fetch('/api/pdlocations')
     ]);
 
     locations = await locationsResponse.json();
     const categories = await categoriesResponse.json();
-    const servers = await serversResponse.json();
 
-    return [categories, locations, servers];
+    return [categories, locations];
 }
 
 // resolves the promise from the multiple fetch(), categories and locatoins were fetched and ready for further processing
-fetchCategoriesAndLocations().then(([categories, locations, servers]) => {
+fetchCategoriesAndLocations().then(([categories, locations]) => {
 
     initMapTooltip();
 
     LoginFromHTML();
 
-    initServers(servers);
     initLanguage();
 
     // parse categories into data structure
@@ -843,20 +852,34 @@ function onCancelAddMarker(e) {
 
 function onCancelInfoMarker(e) {
     destroyMapTooltip();
+    if(show_marker) {
+        show_marker = null;
+    }
 }
 
 // ############################################################
 // Servers Handling
 //
 
+function fetchServers() {
+    fetch('/api/pdservers')
+    .then(response => response.json())
+    .then(data => initServers(data))
+    .catch(error => toastError(error, 'Error while fetching a location'));
+}
+
 /**
- * Initializes the server list dropdown.
+ * Initializes the server list dropdown 
+ * for the list in the header and the new User modal
  * 
  * @param {Array} servers - An array of server objects.
  */
 function initServers(servers) {
     const serverdd_tpl = document.querySelector("#tplddservers");
     const serverdd_list = document.querySelector("#ddserverlist");
+
+    const serverddnew_tpl = document.querySelector("#tplddserversnew");
+    const serverdd_listnew = document.querySelector("#ddserverlistnew");
 
     currentserver = localStorage.getItem('pdserver');
     document.querySelector('#ddserverbtn').textContent = 'select Pax Dei Server';
@@ -865,6 +888,7 @@ function initServers(servers) {
     for (const sitem of servers) {
         serverlist[sitem.id] = sitem.region + ' - ' + sitem.name;
 
+        // dropdown
         const serverdd_tpl_clone = serverdd_tpl.content.cloneNode(true);
         const dditem = serverdd_tpl_clone.querySelector(".dropdown-item");
         dditem.textContent = sitem.region + ' - ' + sitem.name;
@@ -875,6 +899,14 @@ function initServers(servers) {
             document.querySelector('#ddserverbtn').textContent = dditem.textContent;
         }
         serverdd_list.append(serverdd_tpl_clone);
+
+        // new user modal
+        const serverddnew_tpl_clone = serverddnew_tpl.content.cloneNode(true);
+        const ddnewitem = serverddnew_tpl_clone.querySelector('a');
+        ddnewitem.textContent = sitem.region + ' - ' + sitem.name;
+        ddnewitem.addEventListener("click", onServerSelect);
+        serverddnew_tpl_clone.querySelector('[data-pmap-serverid=""]').setAttribute('data-pmap-serverid', sitem.id);
+        serverdd_listnew.append(serverddnew_tpl_clone);
     }
 
 }
@@ -1072,6 +1104,10 @@ function fillMapdata(locations, mapdata) {
         // Add marker to map data layer
         if (location.mapname && mapdata[location.mapname]) {
             mapdata[location.mapname]['mapdatalayer'][ctSlug][cSlug].addLayer(marker);
+        }
+
+        if(show_marker && show_marker['location_id'] ==  location.pd_id) {
+            show_marker['marker'] = marker;
         }
     });
 }
@@ -1453,7 +1489,6 @@ function initPresetElem(presetid) {
 }
 
 
-
 /**
  * Make Preset-Element editable on double click, Handle regular click
  * 
@@ -1509,6 +1544,7 @@ function initPresetEditable(presetid) {
     });
 }
 
+
 /**
  * Save the new preset name in local storage
  * 
@@ -1532,6 +1568,7 @@ function setPresetName(presetelem) {
     presetitemtext = null;
 }
 
+
 /**
  * Load and activate the selected preset
  * 
@@ -1549,6 +1586,7 @@ function activatePreset(elemname) {
 
     toastSuccess('Preset &raquo;' + tmp_storedpreset['name'] + '&laquo; loaded');
 }
+
 
 /**
  * Save current filterstate as a preset
@@ -1934,75 +1972,102 @@ function initMapActions(map) {
  * @returns false if setting not found in local storage
  */
 function getUserMapSettings() {
+    // if a location should get highlighted and it's not server specfic or location server is current server
+    if(show_marker && currentserver && (!show_marker['server_id'] || (show_marker['server_id'] && currentserver && show_marker['server_id'] == currentserver))) {
+        // if neccessary, activate map the marker is on
+        basemapSwithMap(show_marker['map_id'], show_marker['loc'].mapname); 
+        // set map to location position and zoom level
+        map.setView([show_marker['loc'].lat, show_marker['loc'].lon], 6);
+        // make location type visible and enable in filter
+        filterstate[reduceString(show_marker['loc'].cattype_slug)][reduceString(show_marker['loc'].cat_slug)] = true;
+        renderFilterState();
 
-    lc_usermapsettings = localStorage.getItem('usermapsettings');
+        MarkerInfo(show_marker['marker']);
+        removeURLParameter('p');
+        return;
+    } 
+
+    // no specific location requested, restore previous view (Map/Position/Zoom)
+    const lc_usermapsettings = localStorage.getItem('usermapsettings');
     if (!lc_usermapsettings) {
         return false;
     }
-
     usermapsettings = JSON.parse(lc_usermapsettings);
 
+    if (usermapsettings[currentmapname]) {
+        // set location from former session
+        map.setView([usermapsettings[currentmapname].y, usermapsettings[currentmapname].x], usermapsettings[currentmapname].zoom);
+    }
+}
+
+
+
+/**
+ * If a "p" parameter is given in the URL one location should be highlighted
+ * 
+ */
+function checkMarkerHighlight() {
     // did we got a position from the get parameter?
     let params = new URLSearchParams(document.location.search);
     let pparam = params.get("p");
 
-    if(pparam) {
-        // check if format is 'numnber-number-number'
-        const is_pparam = pparam.match(/^\d{1,6}$/);
-        if (is_pparam) {
-            // find location and zoom in
-            let pos = locations.find(e => e.pd_id === parseInt(pparam));
-            if (pos) {
-                // do we must switch maps
-                if(mapdata[currentmapname]['mapid'] != pos.map_id) {
-                    // switch to right map
-                    let sbasemap = document.getElementById('LSwitchBasemap-' + pos.mapname)
-                    if(sbasemap) {
-                        sbasemap.click();
-                        sbasemap.classList.remove('hidden');
-                    }
-                }
+    if (pparam && pparam.match(/^\d{1,6}$/)) {
+        fetch('/api/pdlocations?l='+pparam)
+            .then(response => response.json())
+            .then(data => setMarkerHighlight(data))
+            .catch(error => toastError(error, 'Error while fetching a location'));
+    }
+}
 
-                // zoom into position
-                map.setView([pos.lat, pos.lon], 6);
+/**
+ * Calback after fetch single location in checkMarkerHighlight()
+ * prepare neccessary actions to show detailed location
+ * 
+ * @param {*} data 
+ */
+function setMarkerHighlight(data) {
+    if(data.length == 1) {
+        // if location is on a different server, offer swithcing servers
+        if(currentserver && data[0].pdserver_id && data[0].pdserver_id != currentserver) {
+            let tmp_slist = serverlist;
+            // console.log('servers', serverlist);
+            const wrongServerModalElement = document.getElementById('wrongserverModal');
+            document.getElementById('wrongserverShould').innerHTML = tmp_slist[data[0].pdserver_id];
+            document.getElementById('wrongserverIs').innerHTML = tmp_slist[currentserver];
 
-                // enable the category, even if all hidden
-                showFilterCategory(reduceString(pos.cattype_slug), reduceString(pos.cat_slug));
+            const wrongserverSwitchElem = document.getElementById('wrongserverSwitch');
+            wrongserverSwitchElem.setAttribute('data-pmap-serverid', data[0].pdserver_id);
+            wrongserverSwitchElem.addEventListener("click", onServerSelect);
 
-                // sometimes the markers are not instanciated, therefore
-                // we try each 500ms five times to locate him.
-                let marker = null;
-                const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-                (async () => {
-                    for (let i = 0; i < 5; i++) {
-                        marker = map.getMarkerById(pos.pd_id);
-                        if (marker) {
-                            MarkerInfo(marker);
-                            break;
-                        }
-                        await sleep(500);
-                    }
-                })();
-
-                // does the user must switch the server?
-                if(pos.pdserver_id && pos.pdserver_id != currentserver) {
-                    toastInfo('Switch Server: &raquo;<b>' + serverlist[pos.pdserver_id] + '</b>&laquo;. The location is only on that server available.');
-                }
-
-                removeURLParameter('p');
-                return;
-            } else {
-                toastWarn('Could not find the location on this map and server');
-            } 
+            const wrongServerModal = bootstrap.Modal.getOrCreateInstance(wrongServerModalElement)
+            wrongServerModal.show();
         } else {
-            toastWarn('Unknown location');
+            // if no specific or correct server prepare to show location
+            show_marker = [];
+            show_marker['location_id'] = data[0].pd_id;
+            show_marker['map_id'] = data[0].map_id;
+            show_marker['server_id'] = data[0].pdserver_id;
+            show_marker['loc'] = data[0];
+            show_marker['marker'] = null;
         }
     }
+}
 
-    // or do we have last location from former session?
-    if (usermapsettings[currentmapname]) {
-        map.setView([usermapsettings[currentmapname].y, usermapsettings[currentmapname].x], usermapsettings[currentmapname].zoom);
+
+/**
+ * Users without a server in the local storage we treat as new users and force
+ * them to select a server first.
+ * @returns bool hasServer
+ */
+function hasCurrentServer() {
+    currentserver = localStorage.getItem('pdserver');
+    if(!currentserver) {
+        const newUserModalElement = document.getElementById('serverselectModal');
+        const newUserModal = bootstrap.Modal.getOrCreateInstance(newUserModalElement)
+        newUserModal.show();
+        return(false);
     }
+    return(true);
 }
 
 
@@ -2048,6 +2113,25 @@ function getUserHistory() {
         history = JSON.parse(lc_history);
         renderHistory();
     }
+}
+
+
+/**
+ * Switch Maps via basemapsSwitch
+ * mimicks ui switch
+ * 
+ * @param {*} mapid 
+ * @param {*} maptechname 
+ */
+function basemapSwithMap(mapid, maptechname) {
+    if(mapdata[currentmapname]['mapid'] != mapid) {
+        // switch to right map
+        let sbasemap = document.getElementById('LSwitchBasemap-' + maptechname)
+        if(sbasemap) {
+            sbasemap.click();
+            sbasemap.classList.remove('hidden');
+        }
+    }    
 }
 
 /**

@@ -23,6 +23,7 @@ class PdlocationApiController extends BaseController
     {
         // Get the 'mapname' query parameter from the request
         $map_id = $request->query('mapid');
+        $loc_id = $request->query('l');
 
         // Build the query to fetch Pdlocations with their associated categories and category types
         $query = Pdlocation::join('categories', 'categories.id', '=', 'pdlocations.categorie_id')
@@ -38,6 +39,13 @@ class PdlocationApiController extends BaseController
                 ->where('map_id', '=', $map_id)
                 ->get();
         }
+
+        if ($loc_id) {
+            $query
+                ->where('pdlocations.id', '=', $loc_id)
+                ->get();
+        }
+
 
         // Execute the query and retrieve the results
         $locations = $query->get([

@@ -12,7 +12,7 @@ class PdserverApiController extends BaseController
     public function index(Request $request)
     {
         // Build the query to fetch all Pdserver
-        $pdserver = DB::table('pdservers')->get();
+        $pdserver = DB::table('pdservers')->orderBy('position')->get();
         return response()->json($pdserver);
     }
 }
