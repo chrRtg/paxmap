@@ -26,7 +26,6 @@ class PdserverResource extends Resource
         return $form
             ->schema([
                 Forms\Components\TextInput::make('region')
-                    ->unique(ignoreRecord: true)
                     ->required() // cannot empty
                     ->maxLength(length: 80), // max char 255
 
@@ -40,14 +39,16 @@ class PdserverResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-        ->paginated([25, 50, 100, 'all'])
+            ->paginated([25, 50, 100, 'all'])
+            ->defaultSort('position')
+            ->reorderable('position')
             ->columns([
                 Tables\Columns\TextColumn::make('region')
                     ->searchable()
                     ->sortable(),
                     Tables\Columns\TextColumn::make('name')
                     ->searchable()
-                    ->sortable(),                                    //
+                    ->sortable(),
             ])
             ->filters([
                 //
