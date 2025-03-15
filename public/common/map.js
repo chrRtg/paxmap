@@ -1,14 +1,15 @@
 
-// array with basemaps is in the format understood by L.basemapsSwitcher
+var mapdata = new Object(); // create mapdata object to store map locations in layers
 var currentmapname = 'ancien';
+var prevmapname = '';
+var maplist = [];
 var currentserver = 0;
 var serverlist = [];
-var maplist = [];
-var prevmapname = '';
 var usermapsettings = new Object(); // data structure to keep per map last position, zoom, filters and more - to be persisted in a cookie
 
 let user_is_loggedin = false;
 let userprofile = null;
+
 let language = 'fr';
 const languages = {
     'en': 'English',
@@ -24,7 +25,6 @@ let obj_newmarker = null // object which helds information about a marker to be 
 let arr_newmarkerlist = []; // array with all markers added in this session
 let current_editmarker; // current marker in edit-state
 let show_marker = null; // keeps all information about a dedicated marker the map should show
-
 
 // Butterup Toast Settings
 butterup.options.maxToasts = 5; // default
@@ -111,6 +111,7 @@ L.Control.Coordinates.include({
     }
 });
 
+// getMarkerById() method
 L.Map.include({
     getMarkerById: function (id) {
         var marker = null;
@@ -135,6 +136,7 @@ L.control.resetView({
 // Check if user is logged in and set the navbar accordingly
 init();
 
+// array with basemaps is in the format understood by L.basemapsSwitcher
 const basemaps = [
     {
         layer: L.tileLayer('map_tiles/ancien/{z}/{x}/{y}.png?v=2501148', {}).addTo(map), //DEFAULT MAP
@@ -173,9 +175,6 @@ const basemaps = [
     }
 ];
 
-// create mapdata object to store map locations in layers
-var mapdata = new Object();
-var catalog = new Object();
 
 // setup datastructures per map
 basemaps.forEach((mapval) => {
@@ -203,9 +202,9 @@ new L.basemapsSwitcher(basemaps, {
 fetchServers();
 
 // new user without server set?, select your server
-hasCurrentServer();
+userHasServer();
 
-// p parameter handling
+// p parameter handling, prepare marker
 checkMarkerHighlight();
 
 
@@ -2059,7 +2058,7 @@ function setMarkerHighlight(data) {
  * them to select a server first.
  * @returns bool hasServer
  */
-function hasCurrentServer() {
+function userHasServer() {
     currentserver = localStorage.getItem('pdserver');
     if(!currentserver) {
         const newUserModalElement = document.getElementById('serverselectModal');

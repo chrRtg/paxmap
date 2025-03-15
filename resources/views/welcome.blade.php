@@ -123,7 +123,7 @@
                         </div>
                         <div class="panebottom d-flex justify-content-between">
                             <a href="#" class="active-links addmarkerpaneclose"><i class="fa-solid fa-xmark"></i>
-                                cancel</a>
+                                close</a>
                             <a href="#" class="active-links addmarkerpanesave"><i class="fa-solid fa-floppy-disk"></i>
                                 save marker</a>
                         </div>
