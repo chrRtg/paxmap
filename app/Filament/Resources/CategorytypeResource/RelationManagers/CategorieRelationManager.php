@@ -13,7 +13,7 @@ use Guava\FilamentModalRelationManagers\Concerns\CanBeEmbeddedInModals;
 
 class CategorieRelationManager extends RelationManager
 {
-    use CanBeEmbeddedInModals;
+    //use CanBeEmbeddedInModals;
     protected static string $relationship = 'categorie';
     public function form(Form $form): Form
     {
