@@ -52,9 +52,12 @@
         href="https://cdn.jsdelivr.net/npm/@drustack/leaflet.resetview/dist/L.Control.ResetView.min.css">
     <script src="https://cdn.jsdelivr.net/npm/@drustack/leaflet.resetview/dist/L.Control.ResetView.min.js"></script>
 
-    <link href='common/butterup.min.css' rel='stylesheet' />
-    <script src='common/L.switchBasemap.js'></script>
-    <link href='common/L.switchBasemap.css' rel='stylesheet' />
+    <link href="/common/flag-icons/css/flag-icons.css" rel="stylesheet">
+
+    
+    <link href='/common/butterup.min.css' rel='stylesheet' />
+    <script src='/common/L.switchBasemap.js'></script>
+    <link href='/common/L.switchBasemap.css' rel='stylesheet' />
     <script>
         let loginmessage = '{!! Session::get('loginmessage') !!} ';
     </script>
@@ -182,49 +185,44 @@
                     <i class="fa-solid fa-bars pe-2"></i>
                 </button>
                 <a class="navbar-brand" href="#" id="asidetoggle2">PaxmaP</a>
-                <div class="collapse navbar-collapse" id="navbarColor01">
-                    <ul class="navbar-nav mr-auto">
-                        <!--
-                    <li class="nav-item active">
-                        <a class="nav-link" href="#">Home <span class="sr-only">(current)</span></a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">Features</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">Pricing</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">About</a>
-                    </li>
-                    //-->
-                    </ul>
-                    <div class="dropdown">
-                        <button class="btn btn-primary dropdown-toggle navdropdown" type="button"
-                            data-bs-toggle="dropdown" aria-expanded="false" id="ddserverbtn"></button>
-                        <ul class="dropdown-menu" id="ddserverlist" aria-labelledby="ddserverbtn">
-                        </ul>
-                    </div>
-                    <div class="dropdown">
-                        <button class="btn btn-primary dropdown-toggle navdropdown" type="button"
-                            data-bs-toggle="dropdown" aria-expanded="false" id="ddlangbtn">English</button>
-                        <ul class="dropdown-menu" id="ddlanglist" aria-labelledby="ddlanglist">
-                            <li><button class="dropdown-item langlist" type="button" data-pmap-lang="en"
-                                    onclick="onLangSelect(this);">English</button></li>
-                            <li><button class="dropdown-item langlist" type="button" data-pmap-lang="de"
-                                    onclick="onLangSelect(this);">Deutsch</button></li>
-                            <li><button class="dropdown-item langlist" type="button" data-pmap-lang="fr"
-                                    onclick="onLangSelect(this);">Français</button></li>
-                        </ul>
-                    </div>
-                    <a class="nav-link active" href="#" id="loginLink"">Login</a>
-                <img src=" https://cdn.discordapp.com/avatars/282246894787493889/016a09c75cc8d73a2b3d8e2ac6eef43b.png"
-                        alt="Avatar" id="avatar" class="avatar d-none">
-                        <span id="navUsername" class="d-none"></span>
-                        <a class="nav-link active d-none" href="#" id="logoutLink"">Logout</a>
-            </div>
+                <div class="collapse navbar-collapse justify-content-end" id="navbarColor01">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="ddserverbtn" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa-solid fa-globe"></i> Select your Server</a>
+                            <ul class="dropdown-menu" id="ddserverlist" aria-labelledby="ddserverbtn">
+                            </ul>
+                        </li>
 
-        </nav>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="ddlangbtn" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="fi fi-en"></span> English
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="ddlangbtn">
+                                <li><a class="dropdown-item" href="#"data-pmap-lang="en" onclick="onLangSelect(this);"><span class="fi fi-en"></span> English</a></li>
+                                <li><a class="dropdown-item" href="#"data-pmap-lang="de" onclick="onLangSelect(this);"><span class="fi fi-de"></span> Deutsch</a></li>
+                                <li><a class="dropdown-item" href="#"data-pmap-lang="fr" onclick="onLangSelect(this);"><span class="fi fi-fr"></span> Français</a></li>
+                            </ul>
+                        </li>
+
+                        <a class="nav-link active" href="#" id="loginLink""><b>Login</b></a>
+
+                        <li class="nav-item dropdown d-none" id="userDropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarProfile" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <img src="" id="avatar" class="rounded-circle" height="26" alt="Avatar" loading="lazy" />
+                                &nbsp;<span id="navUsername" class="navusername"></span>
+                            </a>
+                            <ul class="dropdown-menu" style="left: -20px" aria-labelledby="navbarProfile">
+                                <li><a class="dropdown-item" href="#">My profile</a></li>
+                                <li><a class="dropdown-item" href="#">Settings</a></li>
+                                <li><a class="dropdown-item" href="#" id="logoutLink">Logout</a></li>
+                            </ul>
+                        </li>
+
+
+                    </ul>
+                </div>
+            </nav>
         <main class=" content">
                             <div id="map">
                                 <div role="tooltip" id="maptooltip" class="maptooltip hidden"></div>

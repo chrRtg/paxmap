@@ -881,7 +881,7 @@ function initServers(servers) {
     const serverdd_listnew = document.querySelector("#ddserverlistnew");
 
     currentserver = localStorage.getItem('pdserver');
-    document.querySelector('#ddserverbtn').textContent = 'select Pax Dei Server';
+    document.querySelector('#ddserverbtn').innerHTML = '<i class="fa-solid fa-globe"></i> select Pax Dei Server';
 
     // add servers to list
     for (const sitem of servers) {
@@ -895,7 +895,7 @@ function initServers(servers) {
         serverdd_tpl_clone.querySelector('[data-pmap-serverid=""]').setAttribute('data-pmap-serverid', sitem.id);
 
         if (sitem.id == currentserver) {
-            document.querySelector('#ddserverbtn').textContent = dditem.textContent;
+            document.querySelector('#ddserverbtn').innerHTML = '<i class="fa-solid fa-globe"></i> ' + dditem.textContent;
         }
         serverdd_list.append(serverdd_tpl_clone);
 
@@ -926,7 +926,7 @@ function initLanguage() {
         localStorage.setItem('pdlang', currentlang);
     }
     language = currentlang;
-    document.querySelector('#ddlangbtn').textContent = languages[currentlang];
+    document.querySelector('#ddlangbtn').innerHTML = `<span class="fi fi-${currentlang}"></span> ${languages[currentlang]}`;
 }
 
 function onLangSelect(elem) {
@@ -1833,8 +1833,9 @@ function fetchUserProfile(token) {
  * @param {*} result
  */
 function onGetUserProfile(result) {
-    //console.log('user profile', result);
+    // console.log('user profile', result);
     userprofile = JSON.parse(result);
+    console.log('user profile parsed', JSON.parse(userprofile.user.guild_list));
 }
 
 /**
@@ -1867,20 +1868,18 @@ function checkPermission(userpermission) {
 }
 
 /**
- * Hides in the Navbar the Logout Link and clears the Username
- * Shows instead the Login Link
+ * Shows the Login Link and hides the User Dropdown and clears the Username and Avatar
  */
 function showLogin() {
     const elem_loginlink = document.getElementById("loginLink");
     const elem_username = document.getElementById("navUsername");
-    const elem_logoutlink = document.getElementById("logoutLink");
     const elem_avatar = document.getElementById("avatar");
+    const elem_userdd = document.getElementById("userDropdown");
 
-    elem_avatar.classList.add("d-none");
+    elem_avatar.src = '/images/avatar.svg';
+    elem_userdd.remove("d-none");
     elem_loginlink.classList.remove("d-none");
-    elem_username.classList.add("d-none");
     elem_username.innerText = '';
-    elem_logoutlink.classList.add("d-none");
 
     // set user to logged out
     user_is_loggedin = false;
@@ -1890,22 +1889,25 @@ function showLogin() {
 /**
  * Called after a successfull Login.
  * 
- * Hides in the Navbar the Login Link,  Shows instead the Logout Link and clears the Username
+ * Hides the Login Link and shows the User Dropdown and populates the Username and Avatar
  * @param {*} username
  */
 function handleLogin(username, avatar) {
     const elem_loginlink = document.getElementById("loginLink");
     const elem_username = document.getElementById("navUsername");
-    const elem_logoutlink = document.getElementById("logoutLink");
+    const elem_userdd = document.getElementById("userDropdown");
 
     elem_loginlink.classList.add("d-none");
-    elem_username.classList.remove("d-none");
-    elem_username.innerText = username + ' | ';
-    elem_logoutlink.classList.remove("d-none");
+    elem_userdd.classList.remove("d-none");
+    elem_username.innerText = username;
 
     if (avatar) {
+console.log('avataaar: ' + avatar);
         const elem_avatar = document.getElementById("avatar");
         elem_avatar.classList.remove("d-none");
+        elem_avatar.src = avatar;
+    } else {
+        elem_avatar.src = '/images/avatar.svg';
     }
 
     // set user to loggedIn

@@ -17,11 +17,14 @@ FLUSH PRIVILEGES;
 
 laravel .env konfigurieren
 
+artisan storage:link
+
 ## Update
 
 php artisan permission:cache-reset
 php artisan view:clear
 php artisan view:cache
+php artisan filament:clear-cached-components
 
 ### Update 'locales'
 import po_fr.sql and po_de.sql
