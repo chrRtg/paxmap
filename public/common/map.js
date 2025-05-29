@@ -9,6 +9,7 @@ var usermapsettings = new Object(); // data structure to keep per map last posit
 
 let user_is_loggedin = false;
 let userprofile = null;
+let currentclan = null; // current clan of the user, if logged in
 
 let language = 'fr';
 const languages = {
@@ -1833,9 +1834,12 @@ function fetchUserProfile(token) {
  * @param {*} result
  */
 function onGetUserProfile(result) {
-    // console.log('user profile', result);
+    console.log('user profile', result);
     userprofile = JSON.parse(result);
-    console.log('user profile parsed', JSON.parse(userprofile.user.guild_list));
+
+    // if we have a user profile, we can init the clan selection
+    initClan();
+    initLocationScope();
 }
 
 /**
@@ -1902,7 +1906,6 @@ function handleLogin(username, avatar) {
     elem_username.innerText = username;
 
     if (avatar) {
-console.log('avataaar: ' + avatar);
         const elem_avatar = document.getElementById("avatar");
         elem_avatar.classList.remove("d-none");
         elem_avatar.src = avatar;
@@ -1925,6 +1928,159 @@ function Logout() {
     renderHistory();
     showLogin();
 }
+
+
+/**********************************************
+ * Profile Dropdown
+ */
+
+/**
+ * Initialize the location scope selection
+ */
+function initLocationScope() {
+    setLocationScopeRadios();
+}
+
+/**
+ * Set the event listeners for the location scope radio buttons
+ */
+function setLocationScopeRadios() {
+    const radioButtons = document.querySelectorAll('input[name="radioLocationScope"]');
+    radioButtons.forEach(radio => {
+        radio.addEventListener('change', function (e) {
+            if (this.checked) {
+                console.log('Selected value:', this.id);
+                // ### tbd here is next
+            }
+        });
+    });
+}
+
+
+/**
+ * Initialize the clan selection in the profile dropdown
+ */
+function initClan() {
+
+    currentclan = localStorage.getItem('clan');
+
+    const elem_clanLink = document.getElementById('selectClanLink');
+    const elem_clanRadio = document.getElementById('radioScopeClan');
+
+    if (userprofile && userprofile.user && userprofile.user.guild_list) {
+        // user has clans according to discord
+        // setup clan select modal
+        initClanSelect(JSON.parse(userprofile.user.guild_list));
+
+        // radio button for clan scope
+        // if user has already selected a clan
+        if( currentclan) {
+            elem_clanRadio.disabled  = false;
+            setClanRadioLabel('Clan <span class="small">(' + JSON.parse(currentclan).name + ')</span>');
+            elem_clanLink.textContent = 'Change Clan';
+        }
+
+        // show UI elements
+        elem_clanLink.closest('li').classList.remove('d-none');
+        elem_clanRadio.closest('li').classList.remove('d-none');
+        elem_clanLink.addEventListener('click', selectClanLinkClickHandler);
+    } else {
+        // user is not in a clan - hide anything
+        elem_clanLink.closest('li').classList.add('d-none');
+        elem_clanRadio.closest('li').classList.add('d-none');
+    }
+}
+
+
+/**
+ * Handler for the select clan link click in the profile dropdown
+ * On Click the modal for clan selection is shown
+ * 
+ * @param {*} evt 
+ */
+function selectClanLinkClickHandler(evt) {
+    const selectClanModalElement = document.getElementById('clanselectModal');
+    const selectClanModal = bootstrap.Modal.getOrCreateInstance(selectClanModalElement)
+    selectClanModal.show();
+}
+
+
+/**
+ * Prepare list of clans in the clan select modal
+ * 
+ * @param {*} clans 
+ */
+function initClanSelect(clans) {
+    const clanddnew_tpl = document.querySelector("#tplddclans");
+    const clandd_list = document.querySelector("#ddclanlist");
+
+    for (const citem of clans) {
+
+        // new user modal
+        const clanddnew_tpl_clone = clanddnew_tpl.content.cloneNode(true);
+        const ddnewitem = clanddnew_tpl_clone.querySelector('a');
+        ddnewitem.textContent = citem.name;
+        ddnewitem.addEventListener("click", onclanSelect);
+        clanddnew_tpl_clone.querySelector('[data-pmap-clanid=""]').setAttribute('data-pmap-clanid', citem.id);
+        clandd_list.append(clanddnew_tpl_clone);
+    }
+
+}
+
+/**
+ * Handler for the clan selection in the clan select modal
+ * @param {*} evt 
+ */
+function onclanSelect(evt) {
+    evt.preventDefault();
+    const clanid = evt.currentTarget.getAttribute('data-pmap-clanid');
+
+    if (userprofile && userprofile.user && userprofile.user.guild_list) {
+        // user has clans according to discord
+        let clanlist = JSON.parse(userprofile.user.guild_list);
+        currentclan = getClanByID(clanid);
+        localStorage.setItem('clan', JSON.stringify(currentclan));
+
+        setClanRadioLabel('Clan <span class="small">(' + currentclan.name + ')</span>');
+    }
+
+    closeModalById('clanselectModal');
+}
+
+
+/**
+ * Setter for the clan radio label  
+ * @param {*} clanname 
+ */
+function setClanRadioLabel(clanname) {
+    const elem_clanRadioLabel = document.getElementById('radioScopeClanLabel');
+    if (elem_clanRadioLabel) {
+        elem_clanRadioLabel.innerHTML = clanname;
+    }
+}
+
+
+/**
+ * find Clan in userprofile.user.guild_list by id
+ * @param {*} needle 
+ * @returns Guild Object or undefined if not found
+ */
+function getClanByID(needle) {
+    if (userprofile && userprofile.user && userprofile.user.guild_list) {
+        // user has clans according to discord
+        let clanlist = JSON.parse(userprofile.user.guild_list);
+        for (const citem of clanlist) {
+            if (citem.id == needle) {
+                return citem;
+            }
+        }
+    }
+}
+
+
+/***********************************************
+ * INITIALIZE
+ */
 
 /**
  * Initialize anything required BEFORE the map and data structures is initialized
