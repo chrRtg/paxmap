@@ -101,7 +101,7 @@ class SocialiteController extends Controller
         $guildList = [];
         if($guilds) {
             foreach($guilds as $guild) {
-                $guildList[$guild['id']] = $guild['name'];
+                array_push($guildList, array("id" => $guild['id'], "name" => $guild['name']));
             }
         }
         return $guildList;
