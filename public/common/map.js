@@ -10,7 +10,7 @@ var usermapsettings = new Object(); // data structure to keep per map last posit
 let user_is_loggedin = false;
 let userprofile = null;
 let currentclan = null; // current clan of the user, if logged in
-
+let currentlocationscope = 'all'; // current location-scope - all/clan/user
 let language = 'fr';
 const languages = {
     'en': 'English',
@@ -185,7 +185,7 @@ basemaps.forEach((mapval) => {
     mapdata[mapname]['mapname'] = mapval.name;
     usermapsettings[mapname] = { 'zoom': 1, 'x': 2048, 'y': 2048 };
 
-    maplist[mapval.mapid] = {'name': mapval.name, 'sname':mapname}; 
+    maplist[mapval.mapid] = { 'name': mapval.name, 'sname': mapname };
 
     // datalayer is master-maplaser to held all locations of a map
     // if we enable a map we'll addLayer() with his data and removeLayer for previous map
@@ -326,7 +326,7 @@ function MarkerInfo(marker) {
 
     const editMarkerClip = tooltip.querySelector(".editmarkerclip");
     editMarkerClip.classList.remove('d-none');
-    editMarkerClip.addEventListener("click", function(e) {
+    editMarkerClip.addEventListener("click", function (e) {
         copyToClipboard(`${document.location.origin}?p=${location.pd_id}`);
         onCancelInfoMarker();
     });
@@ -799,7 +799,8 @@ function onSaveAddMarker(e) {
         "description": description_text,
         "categorie_id": obj_newmarker.c_id,
         "map_id": mapdata[currentmapname]['mapid'],
-        "pdserver_id": mapspec_val
+        "pdserver_id": mapspec_val,
+        "locationscope": currentlocationscope,
     });
     const requestOptions = {
         method: "POST",
@@ -852,7 +853,7 @@ function onCancelAddMarker(e) {
 
 function onCancelInfoMarker(e) {
     destroyMapTooltip();
-    if(show_marker) {
+    if (show_marker) {
         show_marker = null;
     }
 }
@@ -863,9 +864,9 @@ function onCancelInfoMarker(e) {
 
 function fetchServers() {
     fetch('/api/pdservers')
-    .then(response => response.json())
-    .then(data => initServers(data))
-    .catch(error => toastError(error, 'Error while fetching a location'));
+        .then(response => response.json())
+        .then(data => initServers(data))
+        .catch(error => toastError(error, 'Error while fetching a location'));
 }
 
 /**
@@ -982,7 +983,7 @@ function CreateMapCategorystorage(categories) {
                 id: categories[key].cat_id,
                 name: categories[key]['cat_name_' + language] ? categories[key]['cat_name_' + language] : categories[key]['cat_name'],
                 ct: ct_slug,
-                icon: (categories[key].cat_icon ? 'storage/' + categories[key].cat_icon : 'images/icons/img404.png') ,
+                icon: (categories[key].cat_icon ? 'storage/' + categories[key].cat_icon : 'images/icons/img404.png'),
             };
             // add a map layer for this subcategory into each map
             basemaps.forEach((mapval) => {
@@ -1106,7 +1107,7 @@ function fillMapdata(locations, mapdata) {
             mapdata[location.mapname]['mapdatalayer'][ctSlug][cSlug].addLayer(marker);
         }
 
-        if(show_marker && show_marker['location_id'] ==  location.pd_id) {
+        if (show_marker && show_marker['location_id'] == location.pd_id) {
             show_marker['marker'] = marker;
         }
     });
@@ -1834,7 +1835,6 @@ function fetchUserProfile(token) {
  * @param {*} result
  */
 function onGetUserProfile(result) {
-    console.log('user profile', result);
     userprofile = JSON.parse(result);
 
     // if we have a user profile, we can init the clan selection
@@ -1938,19 +1938,59 @@ function Logout() {
  * Initialize the location scope selection
  */
 function initLocationScope() {
-    setLocationScopeRadios();
+    LocationScopeRadiosInit();
+    LocationScopeRadiosHandler();
 }
+
+
+/**
+ * Initialize the location scope radio buttons
+ * Reads the current location scope from localStorage and sets the radio buttons accordingly
+ * If no location scope is set, it defaults to 'all'.
+ */
+function LocationScopeRadiosInit() {
+    currentlocationscope = localStorage.getItem('locationscope') || 'all';
+    switch (currentlocationscope) {
+        case 'all':
+            document.getElementById('radioScopeAll').checked = true;
+            break;
+        case 'me':
+            document.getElementById('radioScopeMe').checked = true;
+            break;
+        case 'clan':
+            // if set to clan, but user has not selected a clan, fallback to all as default
+            if(currentclan) {
+                document.getElementById('radioScopeClan').checked = true;
+            } else {
+                document.getElementById('radioScopeAll').checked = true;
+                currentlocationscope = 'all'; 
+            }
+            break;
+    }
+}      
+
 
 /**
  * Set the event listeners for the location scope radio buttons
+ * Event stores selection to currentlocationscope and loca1Storage "locationscope"
  */
-function setLocationScopeRadios() {
+function LocationScopeRadiosHandler() {
     const radioButtons = document.querySelectorAll('input[name="radioLocationScope"]');
     radioButtons.forEach(radio => {
         radio.addEventListener('change', function (e) {
             if (this.checked) {
-                console.log('Selected value:', this.id);
-                // ### tbd here is next
+                switch (this.id) {
+                    case 'radioScopeAll':
+                        currentlocationscope = 'all';
+                        break;
+                    case 'radioScopeMe':
+                        currentlocationscope = 'me';
+                        break;
+                    case 'radioScopeClan':
+                        currentlocationscope = 'clan';
+                        break;
+                }
+                localStorage.setItem('locationscope', currentlocationscope);
             }
         });
     });
@@ -1974,8 +2014,8 @@ function initClan() {
 
         // radio button for clan scope
         // if user has already selected a clan
-        if( currentclan) {
-            elem_clanRadio.disabled  = false;
+        if (currentclan) {
+            elem_clanRadio.disabled = false;
             setClanRadioLabel('Clan <span class="small">(' + JSON.parse(currentclan).name + ')</span>');
             elem_clanLink.textContent = 'Change Clan';
         }
@@ -2041,6 +2081,7 @@ function onclanSelect(evt) {
         currentclan = getClanByID(clanid);
         localStorage.setItem('clan', JSON.stringify(currentclan));
 
+        document.getElementById('radioScopeClan').disabled = false;
         setClanRadioLabel('Clan <span class="small">(' + currentclan.name + ')</span>');
     }
 
@@ -2130,9 +2171,9 @@ function initMapActions(map) {
  */
 function getUserMapSettings() {
     // if a location should get highlighted and it's not server specfic or location server is current server
-    if(show_marker && currentserver && (!show_marker['server_id'] || (show_marker['server_id'] && currentserver && show_marker['server_id'] == currentserver))) {
+    if (show_marker && currentserver && (!show_marker['server_id'] || (show_marker['server_id'] && currentserver && show_marker['server_id'] == currentserver))) {
         // if neccessary, activate map the marker is on
-        basemapSwithMap(show_marker['map_id'], show_marker['loc'].mapname); 
+        basemapSwithMap(show_marker['map_id'], show_marker['loc'].mapname);
         // set map to location position and zoom level
         map.setView([show_marker['loc'].lat, show_marker['loc'].lon], 6);
         // make location type visible and enable in filter
@@ -2142,7 +2183,7 @@ function getUserMapSettings() {
         MarkerInfo(show_marker['marker']);
         removeURLParameter('p');
         return;
-    } 
+    }
 
     // no specific location requested, restore previous view (Map/Position/Zoom)
     const lc_usermapsettings = localStorage.getItem('usermapsettings');
@@ -2169,7 +2210,7 @@ function checkMarkerHighlight() {
     let pparam = params.get("p");
 
     if (pparam && pparam.match(/^\d{1,6}$/)) {
-        fetch('/api/pdlocations?l='+pparam)
+        fetch('/api/pdlocations?l=' + pparam)
             .then(response => response.json())
             .then(data => setMarkerHighlight(data))
             .catch(error => toastError(error, 'Error while fetching a location'));
@@ -2183,9 +2224,9 @@ function checkMarkerHighlight() {
  * @param {*} data 
  */
 function setMarkerHighlight(data) {
-    if(data.length == 1) {
+    if (data.length == 1) {
         // if location is on a different server, offer swithcing servers
-        if(currentserver && data[0].pdserver_id && data[0].pdserver_id != currentserver) {
+        if (currentserver && data[0].pdserver_id && data[0].pdserver_id != currentserver) {
             let tmp_slist = serverlist;
             // console.log('servers', serverlist);
             const wrongServerModalElement = document.getElementById('wrongserverModal');
@@ -2218,13 +2259,13 @@ function setMarkerHighlight(data) {
  */
 function userHasServer() {
     currentserver = localStorage.getItem('pdserver');
-    if(!currentserver) {
+    if (!currentserver) {
         const newUserModalElement = document.getElementById('serverselectModal');
         const newUserModal = bootstrap.Modal.getOrCreateInstance(newUserModalElement)
         newUserModal.show();
-        return(false);
+        return (false);
     }
-    return(true);
+    return (true);
 }
 
 
@@ -2281,14 +2322,14 @@ function getUserHistory() {
  * @param {*} maptechname 
  */
 function basemapSwithMap(mapid, maptechname) {
-    if(mapdata[currentmapname]['mapid'] != mapid) {
+    if (mapdata[currentmapname]['mapid'] != mapid) {
         // switch to right map
         let sbasemap = document.getElementById('LSwitchBasemap-' + maptechname)
-        if(sbasemap) {
+        if (sbasemap) {
             sbasemap.click();
             sbasemap.classList.remove('hidden');
         }
-    }    
+    }
 }
 
 /**
@@ -2573,3 +2614,4 @@ function setMultipleAttributesonElement(elem, elemAttributes) {
  */
 const triggerEvent = (el, eventType, detail) =>
     el.dispatchEvent(new CustomEvent(eventType, { detail }));
+;
