@@ -11,10 +11,18 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('pdguilds', function (Blueprint $table) {
-            $table->unsignedBigInteger('id');
-            $table->string('name');
+        Schema::create('pddiscoveredlocations', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->unsignedBigInteger('location_id')->index('pddiscoveredlocations_pdlocation_id_foreign');
+            $table->unsignedBigInteger('user_id')->index('pddiscoveredlocations_user_id_foreign');
+            $table->unsignedBigInteger('clan_id')->nullable();
             $table->timestamps();
+        });
+
+
+        Schema::table('pddiscoveredlocations', function (Blueprint $table) {
+            $table->foreign(['location_id'])->references(['id'])->on('pdlocations')->onUpdate('no action')->onDelete('no action');
+            $table->foreign(['user_id'])->references(['id'])->on('users')->onUpdate('no action')->onDelete('no action');
         });
 
         Schema::table('users', function($table) {
@@ -28,9 +36,14 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('pdguilds');
+        Schema::table('pddiscoveredlocations', function (Blueprint $table) {
+            $table->dropForeign('pddiscoveredlocations_pdlocation_id_foreign');
+            $table->dropForeign('pddiscoveredlocations_user_id_foreign');
+        });
 
-        Schema::table('users', function($table) {
+        Schema::dropIfExists('pddiscoveredlocations');
+
+        Schema::table('users', function ($table) {
             $table->dropColumn('guild_id');
             $table->dropColumn('guild_list');
         });

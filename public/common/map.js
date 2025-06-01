@@ -315,7 +315,7 @@ function MarkerInfo(marker) {
     let panetext = (location.description ? '<div class="description">' + location.description + '<br></div>' : '');
     panetext += 'Map: ' + mapdata[currentmapname]['mapname'] + '<br>';
     panetext += (location.pdserver_id ? 'Server: ' + serverlist[location.pdserver_id] + '<br>' : '');
-    panetext += 'Location: ' + lat + ' / ' + lng + '  (' + location.pd_id + ')' + '<br>';
+    panetext += 'Location: ' + parseInt(lng) + ' / ' + parseInt(lat) + '  (' + location.pd_id + ')' + '<br>';
 
     paneinfo.innerHTML = panetext;
 
@@ -793,6 +793,8 @@ function onSaveAddMarker(e) {
     myHeaders.append("Accept", "application/json");
     myHeaders.append("Content-Type", "application/json");
 
+    const currentclan_id = (JSON.parse(currentclan).id ? JSON.parse(currentclan).id : null);
+
     const raw = JSON.stringify({
         "lon": marker_latlng.lng.toFixed(3),
         "lat": marker_latlng.lat.toFixed(3),
@@ -800,7 +802,7 @@ function onSaveAddMarker(e) {
         "categorie_id": obj_newmarker.c_id,
         "map_id": mapdata[currentmapname]['mapid'],
         "pdserver_id": mapspec_val,
-        "locationscope": currentlocationscope,
+        "user_clan": currentclan_id,
     });
     const requestOptions = {
         method: "POST",
@@ -1874,14 +1876,14 @@ function checkPermission(userpermission) {
 /**
  * Shows the Login Link and hides the User Dropdown and clears the Username and Avatar
  */
-function showLogin() {
+function showLoginLink() {
     const elem_loginlink = document.getElementById("loginLink");
     const elem_username = document.getElementById("navUsername");
     const elem_avatar = document.getElementById("avatar");
     const elem_userdd = document.getElementById("userDropdown");
 
     elem_avatar.src = '/images/avatar.svg';
-    elem_userdd.remove("d-none");
+    elem_userdd.classList.add("d-none");
     elem_loginlink.classList.remove("d-none");
     elem_username.innerText = '';
 
@@ -1926,7 +1928,7 @@ function Logout() {
     Cookies.remove('useravatar');
     history = [];
     renderHistory();
-    showLogin();
+    showLoginLink();
 }
 
 
@@ -2144,6 +2146,8 @@ function initLogin() {
 
     if (cookie_token && cookie_user) {
         handleLogin(cookie_user, Cookies.get('useravatar'));
+    } else {
+        showLoginLink();
     }
 }
 
