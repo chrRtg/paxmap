@@ -28,7 +28,11 @@ class PdlocationApiController extends BaseController
         // Get the 'mapname' query parameter from the request
         $map_id = $request->query('mapid');
         $loc_id = $request->query('l');
-
+        $scope = $request->query('scope');
+        $clan_id = $request->query('clan_id');
+        Log::debug('scope from request: ' . $scope);
+        Log::debug('clanid from request: ' . $clan_id);
+        
         // Return the locations as a JSON response
         return response()->json(
             $this->getLocations($map_id, $loc_id)
@@ -113,8 +117,6 @@ class PdlocationApiController extends BaseController
         if (!$location_original->isEmpty()) {
             // we have a duplicate location            
             $location_id = $location_original->first()->id;
-            // store location-discovered with clan and userid
-            $this->savePddiscoveredlocation($location_id, auth()->user()->id, $request->input('clan_id'));
             $method = 'discovered';
         } else {
             // store the location if never seen by anyone
@@ -123,6 +125,8 @@ class PdlocationApiController extends BaseController
             $method = 'created';
         }
 
+        // store location-discovered with clan and userid
+        $this->savePddiscoveredlocation($location_id, auth()->user()->id, $request->input('clan_id'));
 
         // fetch the resulting location with all its relations
         $pdlocation = $this->getLocations(null, $location_id);
@@ -150,7 +154,9 @@ class PdlocationApiController extends BaseController
      */
     public function update(Request $request, $id)
     {
-        if (!auth()->user()->can('update_pdlocation')) {
+        $pdlocation = Pdlocation::findOrFail($id);
+
+        if (!auth()->user()->can('update_pdlocation') && auth()->user()->id !== $pdlocation->user_id) {
             return $this->sendError('Failure', 'you are not allowed to edit existing locations');
         }
 
@@ -160,7 +166,6 @@ class PdlocationApiController extends BaseController
             'description' => 'nullable',
         ]);
 
-        $pdlocation = Pdlocation::findOrFail($id);
         $pdlocation->update($validatedData);
 
         return response()->json($pdlocation);
@@ -180,6 +185,9 @@ class PdlocationApiController extends BaseController
         $pdlocation = Pdlocation::findOrFail($request->id);
 
         if (auth()->user()->can('delete_pdlocation') || auth()->user()->id === $pdlocation->user_id) {
+            // delete all entries in the Pddiscoveredlocation table for this location
+            Pddiscoveredlocation::where('location_id', $pdlocation->id)->delete();
+            // delete the Pdlocation itself
             $pdlocation->delete();
         } else {
             return $this->sendError('Failure', 'you are not allowed to delete this locations');

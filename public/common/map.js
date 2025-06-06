@@ -9,8 +9,8 @@ var usermapsettings = new Object(); // data structure to keep per map last posit
 
 let user_is_loggedin = false;
 let userprofile = null;
-let currentclan = null; // current clan of the user, if logged in
-let currentlocationscope = 'all'; // current location-scope - all/clan/user
+let currentclan = localStorage.getItem('clan') || null; // current clan of the user, if logged in
+let currentlocationscope =  localStorage.getItem('locationscope') || 'all'; // current location-scope - all/clan/user
 let language = 'fr';
 const languages = {
     'en': 'English',
@@ -210,10 +210,15 @@ checkMarkerHighlight();
 
 
 // fetch categories and locations from the API. If boh are fetched process them in fetchCategoriesAndLocations()
+const getloc_params = new URLSearchParams({ 
+    scope: currentlocationscope,
+    clan_id: (currentclan && JSON.parse(currentclan).id ? JSON.parse(currentclan).id : null),
+});
+
 async function fetchCategoriesAndLocations() {
     const [categoriesResponse, locationsResponse] = await Promise.all([
         fetch('/api/categories'),
-        fetch('/api/pdlocations')
+        fetch(`/api/pdlocations?${getloc_params}`)
     ]);
 
     locations = await locationsResponse.json();
@@ -614,10 +619,18 @@ function onSaveEditMarker() {
         redirect: "follow"
     };
 
-    fetch("/api/pdlocations/" + myCustomId, requestOptions)
-        .then((response) => response.text())
-        .then((result) => onSaveEditMarkerCallback(result))
-        .catch((error) => toastError(error, 'Error while saving your updated marker'));
+    fetch(`/api/pdlocations/${myCustomId}`, requestOptions)
+        .then(response => {
+            if (!response.ok) {
+                toastError(response.status, 'HTTP error!');
+            }
+            return response.text();
+        })
+        .then(result => onSaveEditMarkerCallback(result))
+        .catch(error => {
+            toastError(error, 'Error while saving your updated marker');
+        });
+
 }
 
 
@@ -805,7 +818,7 @@ function onSaveAddMarker(e) {
         "categorie_id": obj_newmarker.c_id,
         "map_id": mapdata[currentmapname]['mapid'],
         "pdserver_id": mapspec_val,
-        "user_clan": currentclan_id,
+        "clan_id": currentclan_id,
     });
     const requestOptions = {
         method: "POST",
@@ -836,8 +849,6 @@ function onSaveAddMarker(e) {
             // create marker for location
             putMarkerToMap(data.location); // put on map
             locations.push(data.location); // add to locations array
-
-            console.log(data);
         })
         .catch(error => {
             toastError(error, 'Error while saving your marker');
@@ -1981,7 +1992,7 @@ function initLocationScope() {
  * If no location scope is set, it defaults to 'all'.
  */
 function LocationScopeRadiosInit() {
-    currentlocationscope = localStorage.getItem('locationscope') || 'all';
+
     switch (currentlocationscope) {
         case 'all':
             document.getElementById('radioScopeAll').checked = true;
@@ -2033,8 +2044,6 @@ function LocationScopeRadiosHandler() {
  * Initialize the clan selection in the profile dropdown
  */
 function initClan() {
-
-    currentclan = localStorage.getItem('clan');
 
     const elem_clanLink = document.getElementById('selectClanLink');
     const elem_clanRadio = document.getElementById('radioScopeClan');
