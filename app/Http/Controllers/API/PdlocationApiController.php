@@ -41,7 +41,8 @@ class PdlocationApiController extends BaseController
      * @param mixed $loc_id The ID of the location to filter by.
      * @return Pdlocation[]|\Illuminate\Database\Eloquent\Collection|\Illuminate\Database\Eloquent\Collection<int, Pdlocation>
      */
-    private function getLocations($map_id=null, $loc_id=null) {
+    private function getLocations($map_id = null, $loc_id = null)
+    {
 
         // Build the query to fetch Pdlocations with their associated categories and category types
         $query = Pdlocation::join('categories', 'categories.id', '=', 'pdlocations.categorie_id')
@@ -49,7 +50,7 @@ class PdlocationApiController extends BaseController
             ->join('maps', 'maps.id', '=', 'pdlocations.map_id')
             ->orderBy('categorytypes.machine_name')
             ->orderBy('categories.slug')
-            ->Where('categories.enabled', '=' , '1');
+            ->Where('categories.enabled', '=', '1');
 
         // Apply map filter if 'mapid' is provided
         if ($map_id) {
@@ -99,28 +100,38 @@ class PdlocationApiController extends BaseController
      * @param \App\Http\Requests\Admin\PdlocationStoreRequest $request The request object containing the data for the new Pdlocation.
      * @return \Illuminate\Http\JsonResponse A JSON response containing the created Pdlocation.
      */
-    public function create(PdlocationStoreRequest  $request)
+    public function create(PdlocationStoreRequest $request)
     {
-        if(!auth()->user()->can('create_pdlocation')) {
+        if (!auth()->user()->can('create_pdlocation')) {
             return $this->sendError('Failure', 'you are not allowed to create locations');
         }
 
-        // ### check for duplicate location
+        $method = '';
+
+        // check for duplicate location
         $location_original = $this->checkDuplicate($request);
-        if(!$location_original->isEmpty()) {
+        if (!$location_original->isEmpty()) {
             // we have a duplicate location            
             $location_id = $location_original->first()->id;
             // store location-discovered with clan and userid
             $this->savePddiscoveredlocation($location_id, auth()->user()->id, $request->input('clan_id'));
-
-            // we have a duplicate location, so we fetch the existing location to return it
-            $pdlocation = $this->getLocations(null, $location_id);
+            $method = 'discovered';
         } else {
             // store the location if never seen by anyone
             $pdlocation = Pdlocation::create($request->validated());
+            $location_id = $pdlocation->id;
+            $method = 'created';
         }
 
-        return response()->json($pdlocation, 201);
+
+        // fetch the resulting location with all its relations
+        $pdlocation = $this->getLocations(null, $location_id);
+
+        return response()->json([
+            'location' => $pdlocation->first(),
+            'method' => $method,
+            'status' => 'success'
+        ], 201);
     }
 
 
@@ -139,7 +150,7 @@ class PdlocationApiController extends BaseController
      */
     public function update(Request $request, $id)
     {
-        if(!auth()->user()->can('update_pdlocation')) {
+        if (!auth()->user()->can('update_pdlocation')) {
             return $this->sendError('Failure', 'you are not allowed to edit existing locations');
         }
 
@@ -166,9 +177,9 @@ class PdlocationApiController extends BaseController
      */
     public function delete(Request $request, $id)
     {
-        $pdlocation=Pdlocation::findOrFail($request->id);
+        $pdlocation = Pdlocation::findOrFail($request->id);
 
-        if(auth()->user()->can('delete_pdlocation') || auth()->user()->id === $pdlocation->user_id) {
+        if (auth()->user()->can('delete_pdlocation') || auth()->user()->id === $pdlocation->user_id) {
             $pdlocation->delete();
         } else {
             return $this->sendError('Failure', 'you are not allowed to delete this locations');
@@ -199,19 +210,19 @@ class PdlocationApiController extends BaseController
             'id, SQRT((? - pdlocations.lat) * (? - pdlocations.lat) + (? - pdlocations.lon) * (? - pdlocations.lon)) AS distance',
             [$input_lat, $input_lat, $input_lon, $input_lon]
         )
-        ->where('categorie_id', $request->input('categorie_id'))
-        ->where('map_id', $request->input('map_id'))
-        ->having('distance', '<', self::DUP_DISTANCE)
-        ->orderBy('distance')
-        ->limit(1); // one is enogh, cause it's the closest
+            ->where('categorie_id', $request->input('categorie_id'))
+            ->where('map_id', $request->input('map_id'))
+            ->having('distance', '<', self::DUP_DISTANCE)
+            ->orderBy('distance')
+            ->limit(1); // one is enogh, cause it's the closest
 
-        if($request->input('map_id')) {
+        if ($request->input('map_id')) {
             $query->where('map_id', '=', $request->input('map_id'));
         }
 
         return $query->get();
     }
-    
+
     /**
      * If a location has been discovered by the user or clan,
      * store the discovery in the Pddiscoveredlocation table.
@@ -220,7 +231,8 @@ class PdlocationApiController extends BaseController
      * @param mixed $clan_id
      * @return bool true if the discovery was saved, false if it already exists
      */
-    private function savePddiscoveredlocation($location_id, $user_id, $clan_id = null) {
+    private function savePddiscoveredlocation($location_id, $user_id, $clan_id = null)
+    {
         // Check for existing record with same location_id and (user_id or clan_id)
         $exists = Pddiscoveredlocation::where('location_id', $location_id)
             ->where('user_id', $user_id)
@@ -233,8 +245,8 @@ class PdlocationApiController extends BaseController
         // Create new record
         $pdlocation = Pddiscoveredlocation::create([
             'location_id' => $location_id,
-            'clan_id'     => $clan_id,
-            'user_id'     => $user_id
+            'clan_id' => $clan_id,
+            'user_id' => $user_id
         ]);
 
         return true;
@@ -250,7 +262,7 @@ class PdlocationApiController extends BaseController
     public function categories(Request $request)
     {
         // fetch list of categories and their category types to create ta dropdown for selection
-            $categories = DB::table('categories')
+        $categories = DB::table('categories')
             ->join('categorytypes', 'categorytypes.id', '=', 'categories.categorytype_id')
             ->select(["categories.id as cat_id", "categories.name as cat_name", "categories.name_de as cat_name_de", "categories.name_fr as cat_name_fr", "categories.slug as cat_slug", "categories.file as cat_icon", "categories.categorytype_id as cattype_id", "categorytypes.name as cattype_name", "categorytypes.name_de as cattype_name_de", "categorytypes.name_fr as cattype_name_fr", "categorytypes.machine_name as cattype_slug", "categorytypes.mapspecific as cattype_mapspec"])
             ->where('categories.enabled', 1)

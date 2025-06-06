@@ -295,6 +295,13 @@ function onMarkerInfo(e) {
 }
 
 function MarkerInfo(marker) {
+
+    // if a marker is in Edit mode, cancel his edit state
+   if (current_editmarker) {
+        onCancelEditMarker(); // cancel previous marker
+        current_editmarker = null; 
+    }
+
     var location_key = findLocationById(marker.options.myCustomId);
     var location = locations[location_key];
     const { lat, lng } = marker.getLatLng();
@@ -500,8 +507,6 @@ function onCancelEditMarker() {
     // reset var with current edit-marker after use
     current_editmarker = null;
 
-    console.log('marker', marker);
-
     if (!marker) {
         return;
     }
@@ -555,8 +560,6 @@ function onDeleteEditMarker() {
         .then((response) => response.text())
         .then((result) => toastSuccess('Marker deleted'))
         .catch((error) => toastError(error, 'Error while deleting your marker'));
-
-
 }
 
 /**
@@ -778,7 +781,7 @@ function onSaveAddMarker(e) {
     // Description as popup text to marker
     const description_text = document.getElementById('editdescription').value;
 
-    // Take care of map specific locations
+    // Take care of loccation specific to a server
     const mapspec = mapobjectcategories[obj_newmarker.ct_slug].mapspec;
     var mapspec_val = null;
     if (mapspec && !currentserver) {
@@ -815,21 +818,37 @@ function onSaveAddMarker(e) {
         .then(response => {
             if (!response.ok) {
                 toastError('Location not saved, error: ' + response.status);
-            } else {
-                toastSuccess('Marker created')
             }
-            return response.json();
+            return response.json(); // or response.text() if not JSON
         })
-        .catch((error) => toastError(error, 'Error while saving your marker'));
+        .then(data => {
+            if(data.method === 'created') {
+                toastSuccess('New location created');
+            } else { 
+                toastSuccess('New location discovered');
+            }
+            // cleanUp 
+            if (obj_newmarker) {
+                map.removeLayer(arr_newmarkerlist[obj_newmarker.uuid]); // remove interim marker from map
+                arr_newmarkerlist[obj_newmarker.uuid] = null; // remove from array
+                obj_newmarker = {}; // clean object (after adding to db)
+            }
+            // create marker for location
+            putMarkerToMap(data.location); // put on map
+            locations.push(data.location); // add to locations array
 
+            console.log(data);
+        })
+        .catch(error => {
+            toastError(error, 'Error while saving your marker');
+            console.error('There was a problem with the fetch operation:', error);
+        });
 
-    // clean up
+    // immediate disable interaction with the interim marker
     if (obj_newmarker) {
         arr_newmarkerlist[obj_newmarker.uuid].dragging.disable();
-        arr_newmarkerlist[obj_newmarker.uuid]._icon.classList.remove("drag_marker");
     }
 
-    obj_newmarker = {}; // clean object (after adding to db)
     destroyMapTooltip();
 }
 
@@ -1052,67 +1071,78 @@ function BuildCategorySelection(mapobjectcategories) {
 function fillMapdata(locations, mapdata) {
 
     locations.forEach((location) => {
-        const ctSlug = reduceString(location.cattype_slug);
-        const cSlug = reduceString(location.cat_slug);
-
-        // if categorytype of location is specific to a server check if current location matches current selected server
-        if (location.cattype_mapspec != 0 && currentserver != location.pdserver_id) {
-            // no match, skip, don't show the location
-            return;
-        }
-
-        // if category of icon not exists, skip this
-        if (!mapdata[currentmapname]['mapdatalayer'][ctSlug][cSlug]) {
-            return;
-        }
-
-        var tooltip_text = category_lookuptable[cSlug].name;
-        var marker_class = 'marker_icon_bg';
-        if (location.description) {
-            tooltip_text += '<br>' + location.description;
-            marker_class = 'marker_descicon_bg'
-        }
-
-        // define icon
-        var pdIcon = L.icon({
-            iconUrl: category_lookuptable[cSlug].icon,
-            iconSize: [32, 32], // size of the icon
-            iconAnchor: [16, 16], // point of the icon which will correspond to marker's location
-            shadowAnchor: [32, 16],
-            className: marker_class
-        });
-
-        // Create a new marker
-        const marker = new L.Marker([location.lat, location.lon], {
-            draggable: false,
-            myCustomId: location.pd_id,
-            ct_slug: ctSlug,
-            c_slug: cSlug,
-            icon: pdIcon,
-        });
-
-        marker.bindTooltip(tooltip_text, {
-            permanent: false,
-            direction: 'bottom',
-            offset: L.point(0, 14),
-            noWrap: false,
-            opacity: 0.9
-        });
-
-        // the Handler detects and distinguished between single and doubleclick
-        marker.on('click', (e) => {
-            onEventMarkerClick(e);
-        });
-
-        // Add marker to map data layer
-        if (location.mapname && mapdata[location.mapname]) {
-            mapdata[location.mapname]['mapdatalayer'][ctSlug][cSlug].addLayer(marker);
-        }
-
-        if (show_marker && show_marker['location_id'] == location.pd_id) {
-            show_marker['marker'] = marker;
-        }
+        // create marker
+        putMarkerToMap(location);
     });
+}
+
+/**
+ * Put a location marker to the map.
+ * @param {*} location 
+ * @returns 
+ */
+function putMarkerToMap(location) {
+
+    const ctSlug = reduceString(location.cattype_slug);
+    const cSlug = reduceString(location.cat_slug);
+
+    // if categorytype of location is specific to a server check if current location matches current selected server
+    if (location.cattype_mapspec != 0 && currentserver != location.pdserver_id) {
+        // no match, skip, don't show the location
+        return;
+    }
+
+    // if category of icon not exists, skip this
+    if (!mapdata[currentmapname]['mapdatalayer'][ctSlug][cSlug]) {
+        return;
+    }
+    
+    var tooltip_text = category_lookuptable[cSlug].name;
+    var marker_class = 'marker_icon_bg';
+    if (location.description) {
+        tooltip_text += '<br>' + location.description;
+        marker_class = 'marker_descicon_bg'
+    }
+
+    // define icon
+    var pdIcon = L.icon({
+        iconUrl: category_lookuptable[cSlug].icon,
+        iconSize: [32, 32], // size of the icon
+        iconAnchor: [16, 16], // point of the icon which will correspond to marker's location
+        shadowAnchor: [32, 16],
+        className: marker_class
+    });
+
+    // Create a new marker
+    const marker = new L.Marker([location.lat, location.lon], {
+        draggable: false,
+        myCustomId: location.pd_id,
+        ct_slug: ctSlug,
+        c_slug: cSlug,
+        icon: pdIcon,
+    });
+
+    marker.bindTooltip(tooltip_text, {
+        permanent: false,
+        direction: 'bottom',
+        offset: L.point(0, 14),
+        noWrap: false,
+        opacity: 0.9
+    });
+
+    // the Handler detects and distinguished between single and doubleclick
+    marker.on('click', (e) => {
+        onEventMarkerClick(e);
+    });
+
+    // Add marker to map data layer
+    if (location.mapname && mapdata[location.mapname]) {
+        mapdata[location.mapname]['mapdatalayer'][ctSlug][cSlug].addLayer(marker);
+    }
+
+    if (show_marker && show_marker['location_id'] == location.pd_id) {
+        show_marker['marker'] = marker;
+    }
 }
 
 
