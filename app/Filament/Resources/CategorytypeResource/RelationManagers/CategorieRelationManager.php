@@ -35,6 +35,7 @@ class CategorieRelationManager extends RelationManager
                 ->maxLength(80), // max char 255
 
             Forms\Components\Checkbox::make('enabled'),
+            Forms\Components\Checkbox::make('public'),
             Forms\Components\FileUpload::make('file')
                 ->image()
                 ->panelLayout('compact')
@@ -55,11 +56,13 @@ class CategorieRelationManager extends RelationManager
                 Tables\Columns\ImageColumn::make('file'),
                 Tables\Columns\BooleanColumn::make('enabled')
                     ->sortable(),
-                    Tables\Columns\TextColumn::make('name')
+                Tables\Columns\BooleanColumn::make('public')
                     ->sortable(),
-                    Tables\Columns\TextColumn::make('name_de')
+                Tables\Columns\TextColumn::make('name')
                     ->sortable(),
-                    Tables\Columns\TextColumn::make('name_fr')
+                Tables\Columns\TextColumn::make('name_de')
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('name_fr')
                     ->sortable(),
             ])
             ->filters([

@@ -9,6 +9,7 @@ use App\Models\Pddiscoveredlocation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class PdlocationApiController extends BaseController
 {
@@ -25,27 +26,40 @@ class PdlocationApiController extends BaseController
      */
     public function index(Request $request)
     {
-        // Get the 'mapname' query parameter from the request
+        // get the get parameters from the request
         $map_id = $request->query('mapid');
         $loc_id = $request->query('l');
         $scope = $request->query('scope');
         $clan_id = $request->query('clan_id');
-        Log::debug('scope from request: ' . $scope);
-        Log::debug('clanid from request: ' . $clan_id);
-        
+
+        // get the user ID if the user is authenticated
+        $user_id = null;
+        // get the authenticated user ID from Sanctum token
+        $token = PersonalAccessToken::findToken($request->cookie('atok'));
+        if($token) {
+            $user_id = $token->tokenable_id;
+        }
+
         // Return the locations as a JSON response
         return response()->json(
-            $this->getLocations($map_id, $loc_id)
+            $this->getLocations($map_id, $loc_id, $user_id, $clan_id, $scope)
         );
     }
 
-    /**
+ /**
      * Get a list of Pdlocations with their associated categories and category types.
+     *
+     * This method builds a query to fetch Pdlocations, applying filters based on the provided parameters.
+     * It supports filtering by map ID, location ID, user ID, and clan ID, and orders the results accordingly.
+     *
      * @param mixed $map_id The ID of the map to filter by.
      * @param mixed $loc_id The ID of the location to filter by.
-     * @return Pdlocation[]|\Illuminate\Database\Eloquent\Collection|\Illuminate\Database\Eloquent\Collection<int, Pdlocation>
+     * @param mixed $user_id The ID of the user to filter by (for personal scope).
+     * @param mixed $clan_id The ID of the clan to filter by (for clan scope).
+     * @param string|null $scope The scope of the request ('me' for personal, 'clan' for clan).
+     * @return \Illuminate\Database\Eloquent\Collection A collection of Pdlocations with their associated data.
      */
-    private function getLocations($map_id = null, $loc_id = null)
+    private function getLocations($map_id = null, $loc_id = null, $user_id = null, $clan_id = null, $scope = null)
     {
 
         // Build the query to fetch Pdlocations with their associated categories and category types
@@ -59,16 +73,35 @@ class PdlocationApiController extends BaseController
         // Apply map filter if 'mapid' is provided
         if ($map_id) {
             $query
-                ->where('map_id', '=', $map_id)
-                ->get();
+                ->where('map_id', '=', $map_id);
         }
 
+        // get a single location
         if ($loc_id) {
             $query
-                ->where('pdlocations.id', '=', $loc_id)
-                ->get();
+                ->where('pdlocations.id', '=', $loc_id);
         }
 
+        //get only locations created or discovered by the user
+        if ($scope == 'me' && $user_id) {
+            $query
+                ->join('pddiscoveredlocations', 'pddiscoveredlocations.location_id', '=', 'pdlocations.id')
+                ->where(function ($query) use ($user_id) {
+                    $query->where('pddiscoveredlocations.user_id', '=', $user_id)
+                        ->orWhere('pdlocations.user_id', '=', $user_id)
+                        ->orWhere('categories.public', '=', '1');
+                });
+        }
+
+        // get only locations created or discovered by someone in the clan
+        if ($scope == 'clan' && $clan_id) {
+            $query
+                ->join('pddiscoveredlocations', 'pddiscoveredlocations.location_id', '=', 'pdlocations.id')
+                ->where(function ($query) use ($clan_id) {
+                    $query->where('pddiscoveredlocations.clan_id', '=', $clan_id)
+                        ->orWhere('categories.public', '=', '1');
+                });
+        }
 
         // Execute the query and retrieve the results
         $locations = $query->get([

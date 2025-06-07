@@ -311,6 +311,8 @@ function MarkerInfo(marker) {
     var location = locations[location_key];
     const { lat, lng } = marker.getLatLng();
 
+console.log(location);
+
     // replace tooltip with template
     const tooltip = document.getElementById('maptooltip');
     const tpl_tooltipcontent = document.getElementById('tpleditlocation');
@@ -1976,8 +1978,8 @@ function handleLogin(username, avatar) {
     elem_userdd.classList.remove("d-none");
     elem_username.innerText = username;
 
+    const elem_avatar = document.getElementById("avatar");
     if (avatar) {
-        const elem_avatar = document.getElementById("avatar");
         elem_avatar.classList.remove("d-none");
         elem_avatar.src = avatar;
     } else {
@@ -2021,21 +2023,28 @@ function initLocationScope() {
  */
 function LocationScopeRadiosInit() {
 
+    console.log('currentlocationscope: ' + currentlocationscope);
+    locscopemsg = document.getElementById('locationscopemsg')
+
     switch (currentlocationscope) {
         case 'all':
             document.getElementById('radioScopeAll').checked = true;
+            locscopemsg.textContent = '';
             break;
         case 'me':
             document.getElementById('radioScopeMe').checked = true;
+            locscopemsg.textContent = 'only your locations';
             break;
         case 'clan':
             // if set to clan, but user has not selected a clan, fallback to all as default
             if(currentclan) {
                 document.getElementById('radioScopeClan').checked = true;
+                locscopemsg.textContent = 'only your and your clan locations';
             } else {
                 document.getElementById('radioScopeAll').checked = true;
                 currentlocationscope = 'all'; 
-            }
+                locscopemsg.textContent = '';
+        }
             break;
     }
 }      
@@ -2062,6 +2071,7 @@ function LocationScopeRadiosHandler() {
                         break;
                 }
                 localStorage.setItem('locationscope', currentlocationscope);
+                window.location.reload();
             }
         });
     });

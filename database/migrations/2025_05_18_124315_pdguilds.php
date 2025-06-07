@@ -29,6 +29,11 @@ return new class extends Migration
             $table->integer('guild_id');
             $table->text('guild_list');
         });
+
+        Schema::table('categories', function($table) {
+            $table->boolean('public')->default(false)->after('enabled')->index();
+            $table->boolean('enabled')->index();
+        });
     }
 
     /**

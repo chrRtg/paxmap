@@ -185,6 +185,7 @@
                     <i class="fa-solid fa-bars pe-2"></i>
                 </button>
                 <a class="navbar-brand" href="#" id="asidetoggle2">PaxmaP</a>
+                <div id="locationscopemsg" class="small"></div>
                 <div class="collapse navbar-collapse justify-content-end" id="navbarColor01">
                     <ul class="navbar-nav">
                         <li class="dropdown">

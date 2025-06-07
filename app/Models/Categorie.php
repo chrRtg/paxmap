@@ -19,6 +19,7 @@ class Categorie extends Model
         'description',
         'weight',
         'enabled',
+        'public',
         'name_de',
         'name_fr',
         'categorytype_id',
@@ -40,6 +41,7 @@ class Categorie extends Model
      */
     protected $casts = [
         'enabled' => 'boolean',
+        'public' => 'boolean',
     ];
 
     public function categoryType(): BelongsTo
