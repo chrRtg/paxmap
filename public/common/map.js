@@ -849,7 +849,7 @@ function onSaveAddMarker(e) {
                 obj_newmarker = {}; // clean object (after adding to db)
             }
             // create marker for location
-            putMarkerToMap(data.location); // put on map
+            addMarkerToMap(data.location); // put on map
             locations.push(data.location); // add to locations array
         })
         .catch(error => {
@@ -1090,7 +1090,7 @@ function fillMapdata(locations, mapdata) {
 
     locations.forEach((location) => {
         // create marker
-        putMarkerToMap(location);
+        addMarkerToMap(location);
     });
 }
 
@@ -1099,7 +1099,7 @@ function fillMapdata(locations, mapdata) {
  * @param {*} location 
  * @returns 
  */
-function putMarkerToMap(location) {
+function addMarkerToMap(location) {
 
     const ctSlug = reduceString(location.cattype_slug);
     const cSlug = reduceString(location.cat_slug);
@@ -1117,9 +1117,17 @@ function putMarkerToMap(location) {
     
     var tooltip_text = category_lookuptable[cSlug].name;
     var marker_class = 'marker_icon_bg';
+    // if location has a description, add it to the tooltip and highlight the marker
     if (location.description) {
         tooltip_text += '<br>' + location.description;
         marker_class = 'marker_descicon_bg'
+    }
+
+    // if location is owned by the user, highlight the marker background
+    if (userprofile && userprofile.user) {
+        if (location.user_id === userprofile.user.id) {
+            marker_class += ' marker_ownericon_bg'
+        }
     }
 
     // define icon

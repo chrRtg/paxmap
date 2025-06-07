@@ -236,6 +236,9 @@ i.collapseicon.show {
   border: 1px solid #dd751e;
   background-color: rgb(255, 255, 255, 20%);
 }
+.marker_ownericon_bg {
+  background-color: rgba(221, 116, 30, 0.2) !important;
+}
 
 .marker_icon_bg {
   border-radius: 3rem 3rem;
