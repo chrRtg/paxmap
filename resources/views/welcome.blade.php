@@ -480,10 +480,14 @@
 
     <template id="tplsidebarinner">
         <li class="sidebar-item">
-            <a href="#" class="sidebar-link sidebar-link-small filterelem" data-pmap-slugt="" data-pmap-slug=""
-                data-pmap-type="item">
-                <img src="/images/icons/respanshrine.png" class="categoryicon">
-                &nbsp;<span class="sidebartext">Dungeon</span></a>
+            <div class="d-flex justify-content-start filterelem">
+                <a href="#" class="sidebar-link sidebar-link-small filterelem" data-pmap-slugt="" data-pmap-slug="" data-pmap-type="item">
+                    <img src="/images/icons/respanshrine.png" class="categoryicon">
+                    &nbsp;<span class="sidebartext">dummy</span></a>
+                <a href="#" class="filter-add-action active-links d-none" data-pmap-slugt="" data-pmap-slug=""
+                    onClick="onCreateMarker(event); return false;">
+                    <i class="fa-regular fa-plus filtericon"></i></a>
+            </div>
         </li>
     </template>
 

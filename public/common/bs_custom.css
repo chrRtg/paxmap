@@ -136,8 +136,17 @@ a.history-action {
   padding: 0rem 0.2rem;
   color: #dd741e7c;
 }
-a.history-action:hover {
+a.filter-add-action {
+  padding: 0rem 0.2rem;
+  color: #dd741e32;
+}
+
+a.history-action:hover, a.filter-add-action:hover {
   color: #dd741eff;
+}
+
+div.filterelem:hover a.filter-add-action {
+  color: #dd741e;
 }
 
 div.preset-item {

@@ -668,6 +668,8 @@ function onCreateMarker(evt) {
 
     // show this kind of category on the map
     showFilterCategory(ct_slug, c_slug);
+    addHistory(ct_slug, c_slug, name); // if we add a new marker we want to show it in the history
+    renderFilterState(); // update filter view
 
     // if a marker is in Edit mode, cancel him
     if (current_editmarker) onCancelEditMarker();
@@ -809,7 +811,7 @@ function onSaveAddMarker(e) {
     myHeaders.append("Accept", "application/json");
     myHeaders.append("Content-Type", "application/json");
 
-    const currentclan_id = (JSON.parse(currentclan).id ? JSON.parse(currentclan).id : null);
+    const currentclan_id = (currentclan && JSON.parse(currentclan).id ? JSON.parse(currentclan).id : null);
 
     const raw = JSON.stringify({
         "lon": marker_latlng.lng.toFixed(3),
@@ -1063,7 +1065,12 @@ function BuildCategorySelection(mapobjectcategories) {
 
             let tplinner_clone = tpl_sidebar_inner.content.cloneNode(true);
             tplinner_clone.querySelector(".sidebartext").textContent = cvalue.name;
-            setMultipleAttributesonElement(tplinner_clone.querySelector('[data-pmap-slug=""]'), { "data-pmap-slug": cvalue.slug, "data-pmap-slugt": value.slug });
+            setMultipleAttributesonElement(tplinner_clone.querySelectorAll('[data-pmap-slug=""]'), { "data-pmap-slug": cvalue.slug, "data-pmap-slugt": value.slug });
+            if (user_is_loggedin) {
+                let add_link = tplinner_clone.querySelector(".filter-add-action");
+                add_link.classList.remove("d-none");
+            }
+
             tplinner_clone.querySelector("img.categoryicon").src = category_lookuptable[cvalue.slug].icon;
             document.querySelector('#ctslug-' + value.slug).append(tplinner_clone);
             //console.log(`${ckey}: ${cvalue.name}: ${cvalue.slug}`);
@@ -1213,9 +1220,7 @@ function ActivateFilterEvents() {
  * @param {*} evt
  */
 function onFilterShowAll(evt) {
-    for (let ct_slug in mapdata[currentmapname]['mapdatalayer']) {
-        activateFilterCategoryType(ct_slug);
-    }
+    filterShowAll();
 }
 
 /**
@@ -1280,6 +1285,14 @@ function onFilterElemClick(evt) {
     filterToggleCategory(ct_slug, c_slug);
 }
 
+/**
+ * Show all categories on the current map
+ */
+function filterShowAll() {
+    for (let ct_slug in mapdata[currentmapname]['mapdatalayer']) {
+        activateFilterCategoryType(ct_slug);
+    }
+}
 
 /**
  * renders and set the active and incactive states in the filter
@@ -1347,6 +1360,10 @@ function renderFilterState() {
  * @param {*} c_slug
  */
 function filterToggleCategory(ct_slug, c_slug) {
+
+    if(!ct_slug || !c_slug) {
+        return;
+    }
 
     if (filterstate[ct_slug][c_slug] == true) {
         filterstate[ct_slug][c_slug] = false;
@@ -1681,6 +1698,9 @@ function addHistory(ct_slug, c_slug, name) {
     // limit length of history
     history = history.slice(0, MAX_HISTORY_LEN);
 
+    // enable element in the filter
+    filterstate[ct_slug][c_slug] = true;
+
     renderHistory();
 }
 
@@ -1892,7 +1912,7 @@ function onGetUserProfile(result) {
  * @returns true if one condition matches, otherwise false
  */
 function hasUserPermission(userpermission, elem_userid) {
-    if (!userprofile || !elem_userid) return false;
+    if (!userprofile || !userprofile.user || !elem_userid) return false;
 
     // if user has the permission by role or is owner of the elem
     if (checkPermission(userpermission) || elem_userid === userprofile.user.id) {
@@ -2119,8 +2139,8 @@ function onclanSelect(evt) {
     if (userprofile && userprofile.user && userprofile.user.guild_list) {
         // user has clans according to discord
         let clanlist = JSON.parse(userprofile.user.guild_list);
-        currentclan = getClanByID(clanid);
-        localStorage.setItem('clan', JSON.stringify(currentclan));
+        currentclan = JSON.stringify(getClanByID(clanid));
+        localStorage.setItem('clan', currentclan);
 
         document.getElementById('radioScopeClan').disabled = false;
         setClanRadioLabel('Clan <span class="small">(' + currentclan.name + ')</span>');
@@ -2339,9 +2359,11 @@ function getUserFilterSettings() {
         }
 
         filterstate = storage_filterstate;
-
-        renderFilterState();
+    } else {
+        // if user ha no filters let's assume it's a new user and set all categories to visible
+        filterShowAll();
     }
+    renderFilterState();
 }
 
 /**
@@ -2634,9 +2656,11 @@ function copyToClipboard(text) {
  * attributesToSet is/are the attribute(s).
  * Example Call: setMultipleAttributes(elem, {disabled: '', style: 'color:white; background-color:blue;'});
  */
-function setMultipleAttributesonElement(elem, elemAttributes) {
-    Object.keys(elemAttributes).forEach(attribute => {
-        elem.setAttribute(attribute, elemAttributes[attribute]);
+function setMultipleAttributesonElement(elements, elemAttributes) {
+    elements.forEach(element => {
+        Object.keys(elemAttributes).forEach(attribute => {
+            element.setAttribute(attribute, elemAttributes[attribute]);
+        });
     });
 }
 
