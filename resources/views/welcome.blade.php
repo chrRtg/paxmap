@@ -12,7 +12,7 @@
     <meta property="og:title" content="PaxmaP – Interactive Map for Pax Dei MMO" />
     <meta property="og:description" content="PaxmaP is the ultimate interactive map for the Pax Dei MMO. Discover locations, resources, and secrets across Merrie, Kerys, Inis Gallia, Lyonesse, and Ancien." />
     <meta property="og:url" content="https://map.paxtools.info/" />
-    <meta property="og:image" content="https://map.paxtools.info/common/paxmap-preview.png" />
+    <meta property="og:image" content="https://map.paxtools.info/common/paxmap-preview.png?v=250608" />
     <meta property="og:image:height" content="630">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:alt" content="PaxmaP – Interactive Map for Pax Dei MMO">
@@ -22,7 +22,7 @@
     <meta name="twitter:image:width" content="1200">
     <meta name="twitter:image:height" content="630">
     <meta name="twitter:image:alt" content="PaxmaP – Interactive Map for Pax Dei MMO">
-    <meta name="twitter:image" content="https://map.paxtools.info/common/paxmap-preview.png">
+    <meta name="twitter:image" content="https://map.paxtools.info/common/paxmap-preview.png?v=250608">
 
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
