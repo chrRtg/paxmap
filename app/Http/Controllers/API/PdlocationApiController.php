@@ -13,7 +13,7 @@ use Laravel\Sanctum\PersonalAccessToken;
 
 class PdlocationApiController extends BaseController
 {
-    private const DUP_DISTANCE = 5; // distance to look for duplicates
+    private const DUP_DISTANCE = 4; // distance to look for duplicates
 
     /**
      * Display a listing of the Pdlocation resources.

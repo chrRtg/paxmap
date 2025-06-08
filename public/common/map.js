@@ -2023,7 +2023,6 @@ function initLocationScope() {
  */
 function LocationScopeRadiosInit() {
 
-    console.log('currentlocationscope: ' + currentlocationscope);
     locscopemsg = document.getElementById('locationscopemsg')
 
     switch (currentlocationscope) {
@@ -2159,9 +2158,8 @@ function onclanSelect(evt) {
         let clanlist = JSON.parse(userprofile.user.guild_list);
         currentclan = JSON.stringify(getClanByID(clanid));
         localStorage.setItem('clan', currentclan);
-
         document.getElementById('radioScopeClan').disabled = false;
-        setClanRadioLabel('Clan <span class="small">(' + currentclan.name + ')</span>');
+        setClanRadioLabel('Clan <span class="small">(' + JSON.parse(currentclan).name + ')</span>');
     }
 
     closeModalById('clanselectModal');

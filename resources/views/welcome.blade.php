@@ -213,7 +213,7 @@
 
                         <a class="nav-link" href="#" id="loginLink""><b>Login</b></a>
 
-                        <li class="dropdown" id="userDropdown">
+                        <li class=" dropdown" id="userDropdown">
                             <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarProfile"
                                 role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <img src="" id="avatar" class="rounded-circle" height="26" alt="Avatar"
@@ -223,33 +223,39 @@
                             <form>
                                 <ul class="dropdown-menu" style="left: -94px; width:230px;"
                                     aria-labelledby="navbarProfile">
-                                    <li><h6 class="dropdown-header">Show locations for:</h6></li>
+                                    <li>
+                                        <h6 class="dropdown-header">Show locations for:</h6>
+                                    </li>
                                     <li class="form-check" style="padding-left: 3em;">
-                                        <input class="form-check-input" type="radio"
-                                            name="radioLocationScope" id="radioScopeAll" checked>
+                                        <input class="form-check-input" type="radio" name="radioLocationScope"
+                                            id="radioScopeAll" checked>
                                         <label class="form-check-label" for="radioScopeAll">
                                             all
                                         </label>
                                     </li>
                                     <li class="form-check" style="padding-left: 3em;">
-                                        <input class="form-check-input" type="radio" name="radioLocationScope" id="radioScopeMe">
+                                        <input class="form-check-input" type="radio" name="radioLocationScope"
+                                            id="radioScopeMe">
                                         <label class="form-check-label" for="radioScopeMe">
                                             only mine
                                         </label>
                                     </li>
                                     <li class="form-check d-none" style="padding-left: 3em;">
-                                        <input class="form-check-input" type="radio"
-                                            name="radioLocationScope" id="radioScopeClan" disabled>
+                                        <input class="form-check-input" type="radio" name="radioLocationScope"
+                                            id="radioScopeClan" disabled>
                                         <label class="form-check-label" for="radioScopeClan" id="radioScopeClanLabel">
                                             select Clan to enable
                                         </label>
                                     </li>
-                                    <li class="d-none"><a class="dropdown-item" href="#" id="selectClanLink">Select Clan</a></li>
-                                    <li><hr class="dropdown-divider"></li>
+                                    <li class="d-none"><a class="dropdown-item" href="#" id="selectClanLink">Select
+                                            Clan</a></li>
+                                    <li>
+                                        <hr class="dropdown-divider">
+                                    </li>
                                     <li><a class="dropdown-item" href="#" id="logoutLink">Logout</a></li>
                                 </ul>
                             </form>
-                        </li>
+                            </li>
                     </ul>
                 </div>
             </nav>
@@ -263,7 +269,8 @@
             </main>
             <footer class="mt-0 text-secondary">
                 <p class="mb-0"><small><strong>&copy; 2025 by RtgQuack</strong> -All intellectual
-                        property and assets related to <a href="https://playpaxdei.com/en-us" target="_blank" class="text-secondary">Pax Dei
+                        property and assets related to <a href="https://playpaxdei.com/en-us" target="_blank"
+                            class="text-secondary">Pax Dei
                             game</a> are reserved by <a href="https://themainframe.com/en/" target="_blank"
                             class="text-secondary">MAINFRAME INDUSTRIES</a>. This site
                         is fan-made and not affiliated with Pax Dei game or MAINFRAME.</small></p>
@@ -318,9 +325,10 @@
                     <ul>
                         <li><strong>Server Selection</strong>: Choose your current Pax Dei server to access
                             server-specific categories like "Points of Interest" or "Roleplay."</li>
-                        <li><strong>Login via Discord</strong>: Adding, editing, and deleting locations as well 
+                        <li><strong>Login via Discord</strong>: Adding, editing, and deleting locations as well
                             using the "me" or the "clan" filters are available only if you are logged in.</li>
-                        <li><strong>have Fun</strong>: Navigate the maps and use the filters to discover the map of Pax Dei.</li>
+                        <li><strong>have Fun</strong>: Navigate the maps and use the filters to discover the map of Pax
+                            Dei.</li>
                     </ul>
 
                     <h1>Map Navigation</h1>
@@ -334,8 +342,9 @@
                         <li><strong>Tooltips</strong>: All locations have tooltips with their item names. Markers with
                             an orange circle provide additional information in their tooltips.</li>
                         <li><strong>Marker Details</strong>: Click on a location to view details.</li>
-                        <li><strong>Sharing Locations</strong>: Use the "copy to clipboard" feature in the Marker Detail 
-                            to copy a link of the location to your clipboard. Share this link with friends to share the location.</li>
+                        <li><strong>Sharing Locations</strong>: Use the "copy to clipboard" feature in the Marker Detail
+                            to copy a link of the location to your clipboard. Share this link with friends to share the
+                            location.</li>
                     </ul>
 
                     <h1>Filter and History</h1>
@@ -369,16 +378,20 @@
 
                     <h1>Roleplay</h1>
                     <ul>
-                        <li><strong>Visibility</strong>: After login you find a drop down below your username. Here you can 
+                        <li><strong>Visibility</strong>: After login you find a drop down below your username. Here you
+                            can
                             select to view "All" locations, only yours or yours and from your clan.</li>
-                        <li><strong>Clan</strong>: In the dropdown select "Change Clan" to select your clan Discord server.</li>
+                        <li><strong>Clan</strong>: In the dropdown select "Change Clan" to select your clan Discord
+                            server.</li>
                     </ul>
 
                     <h1>Data Storage</h1>
                     <ul>
                         <li><strong>Login Data</strong>: If you log in, we store your username on our server.</li>
-                        <li><strong>Marker Data</strong>: If you add locations, they are linked to your user record.</li>
-                        <li><strong>Filters, History, Presets and Settings</strong>: These are stored locally in your browser.</li>
+                        <li><strong>Marker Data</strong>: If you add locations, they are linked to your user record.
+                        </li>
+                        <li><strong>Filters, History, Presets and Settings</strong>: These are stored locally in your
+                            browser.</li>
                     </ul>
                 </div>
             </div>
@@ -477,7 +490,8 @@
     <template id="tplsidebarinner">
         <li class="sidebar-item">
             <div class="d-flex justify-content-start filterelem">
-                <a href="#" class="sidebar-link sidebar-link-small filterelem" data-pmap-slugt="" data-pmap-slug="" data-pmap-type="item">
+                <a href="#" class="sidebar-link sidebar-link-small filterelem" data-pmap-slugt="" data-pmap-slug=""
+                    data-pmap-type="item">
                     <img src="/images/icons/respanshrine.png" class="categoryicon">
                     &nbsp;<span class="sidebartext">dummy</span></a>
                 <a href="#" class="filter-add-action active-links d-none" data-pmap-slugt="" data-pmap-slug=""
@@ -559,6 +573,13 @@
         });
         document.getElementById('asidetoggle2').addEventListener('click', function () {
             document.querySelector("#sidebar").classList.toggle("collapsed");
+        });
+
+        // fix for BS5 modal blur issue: https://github.com/twbs/bootstrap/issues/41005
+        window.addEventListener('hide.bs.modal', () => {
+            if (document.activeElement instanceof HTMLElement) {
+                document.activeElement.blur();
+            }
         });
     </script>
 
