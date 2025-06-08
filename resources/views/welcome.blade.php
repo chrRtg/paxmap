@@ -262,15 +262,11 @@
                 </div>
             </main>
             <footer class="mt-0 text-secondary">
-                <p class="mb-0"><small><strong>&copy; 2024 by RtgQuack</strong> -All intellectual
-                        property
-                        and assets
-                        related to <a href="https://playpaxdei.com/en-us" target="_blank" class="text-secondary">Pax Dei
+                <p class="mb-0"><small><strong>&copy; 2025 by RtgQuack</strong> -All intellectual
+                        property and assets related to <a href="https://playpaxdei.com/en-us" target="_blank" class="text-secondary">Pax Dei
                             game</a> are reserved by <a href="https://themainframe.com/en/" target="_blank"
                             class="text-secondary">MAINFRAME INDUSTRIES</a>. This site
-                        is fan-made and not
-                        affiliated with
-                        Pax Dei game or MAINFRAME.</small></p>
+                        is fan-made and not affiliated with Pax Dei game or MAINFRAME.</small></p>
             </footer>
         </div>
     </div>
@@ -318,14 +314,28 @@
                         aria-label="Close">X</button>
                 </div>
                 <div class="modal-body bg-light text-dark">
+                    <h1>first steps</h1>
+                    <ul>
+                        <li><strong>Server Selection</strong>: Choose your current Pax Dei server to access
+                            server-specific categories like "Points of Interest" or "Roleplay."</li>
+                        <li><strong>Login via Discord</strong>: Adding, editing, and deleting locations as well 
+                            using the "me" or the "clan" filters are available only if you are logged in.</li>
+                        <li><strong>have Fun</strong>: Navigate the maps and use the filters to discover the map of Pax Dei.</li>
+                    </ul>
+
                     <h1>Map Navigation</h1>
                     <ul>
                         <li><strong>Moving and Zooming</strong>: Hold the left mouse button to move the map, and use
                             the mouse wheel to zoom in and out.</li>
-                        <li><strong>Full Screen Mode</strong>: Find the full-screen switch in the top left corner of
-                            the map.</li>
                         <li><strong>Map Switcher</strong>: Located at the bottom left, this allows you to change
                             maps.</li>
+                        <li><strong>Full Screen Mode</strong>: Find the full-screen switch in the top left corner of
+                            the map.</li>
+                        <li><strong>Tooltips</strong>: All locations have tooltips with their item names. Markers with
+                            an orange circle provide additional information in their tooltips.</li>
+                        <li><strong>Marker Details</strong>: Click on a location to view details.</li>
+                        <li><strong>Sharing Locations</strong>: Use the "copy to clipboard" feature in the Marker Detail 
+                            to copy a link of the location to your clipboard. Share this link with friends to share the location.</li>
                     </ul>
 
                     <h1>Filter and History</h1>
@@ -339,51 +349,36 @@
 
                     <h1>Presets</h1>
                     <ul>
-                        <li><strong>Storing Presets</strong>: Press "store" to save your current filter settings.
-                        </li>
+                        <li><strong>Storing Presets</strong>: Press "store" to save your current filter settings.</li>
                         <li><strong>Activating Presets</strong>: Click on a preset name to activate it.</li>
                         <li><strong>Renaming Presets</strong>: Double-click a preset name to rename it.</li>
                     </ul>
 
-                    <h1>Markers</h1>
-                    <ul>
-                        <li><strong>Tooltips</strong>: All markers have tooltips with their item names. Markers with
-                            an orange circle provide additional information in their tooltips.</li>
-                    </ul>
 
-                    <h1>Info and Share (New March '25)</h1>
+                    <h1>Add, Edit or Delete Location</h1>
                     <ul>
-                        <li><strong>Marker Details</strong>: Click on a marker to view details.</li>
-                        <li><strong>Sharing Locations</strong>: Use the "copy to clipboard" feature to copy a link
-                            to your clipboard. Share this link with friends to share the location.</li>
-                    </ul>
-
-                    <h1>Add, Edit, Delete Marker</h1>
-                    <ul>
-                        <li><strong>Login Requirement</strong>: Adding, editing, and deleting markers are available
-                            only if you are logged in.</li>
-                        <li><strong>Adding New Markers</strong>: Click the "+new" link next to a history item to add
+                        <li><strong>Adding New Locations</strong>: Click the "+" link next to a category to add
                             a new location for that item on the map. After reloading the map, the proper icon will
                             appear.</li>
-                        <li><strong>Editing Markers</strong>: Double-click on a marker to enter edit mode. You can
+                        <li><strong>Editing Locations</strong>: Double-click on a location to enter edit mode. You can
                             change its position, edit its description, or delete it.</li>
-                        <li><strong>Editing Permissions</strong>: You can edit or delete only your own markers.
-                            Dedicated marker editors can edit or delete any marker.</li>
+                        <li><strong>Editing Permissions</strong>: You can edit or delete only locations you had created.
+                            Dedicated location editors can edit or delete any location.</li>
+                        <li><strong>your Locations</strong>: Locations you created have a light orange background.</li>
                     </ul>
 
-                    <h1>Server Selection (New January '25)</h1>
+                    <h1>Roleplay</h1>
                     <ul>
-                        <li><strong>Server Selection</strong>: Choose your current Pax Dei server to access
-                            server-specific categories like "Points of Interest" or "Roleplay."</li>
+                        <li><strong>Visibility</strong>: After login you find a drop down below your username. Here you can 
+                            select to view "All" locations, only yours or yours and from your clan.</li>
+                        <li><strong>Clan</strong>: In the dropdown select "Change Clan" to select your clan Discord server.</li>
                     </ul>
 
                     <h1>Data Storage</h1>
                     <ul>
                         <li><strong>Login Data</strong>: If you log in, we store your username on our server.</li>
-                        <li><strong>Marker Data</strong>: If you add markers, they are linked to your user record.
-                        </li>
-                        <li><strong>Filters, History and Presets</strong>: These are stored locally in your browser.
-                        </li>
+                        <li><strong>Marker Data</strong>: If you add locations, they are linked to your user record.</li>
+                        <li><strong>Filters, History, Presets and Settings</strong>: These are stored locally in your browser.</li>
                     </ul>
                 </div>
             </div>
@@ -467,14 +462,14 @@
 
     <template id="tplhistory">
         <li class="sidebar-item">
-            <div class="d-flex justify-content-start">
+            <div class="d-flex justify-content-start filterelem">
                 <a href="#" class="sidebar-link sidebar-link-small" data-pmap-slugt="" data-pmap-slug=""
                     onClick="onFilterElemClick(event); return false;">
                     <img src="/images/icons/respanshrine.png" class="categoryicon" data-pmap-historycaticon="">
                     <span>Starcase</span></a>
                 <a href="#" class="history-action active-links d-none" data-pmap-slugt="" data-pmap-slug=""
                     onClick="onCreateMarker(event); return false;">
-                    <i class="fa-regular fa-plus filtericon"></i> new</a>
+                    <i class="fa-regular fa-plus filtericon"></i></a>
             </div>
         </li>
     </template>
