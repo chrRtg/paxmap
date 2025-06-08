@@ -32,7 +32,7 @@ return new class extends Migration
 
         Schema::table('categories', function($table) {
             $table->boolean('public')->default(false)->after('enabled')->index();
-            $table->boolean('enabled')->index();
+            $table->index('enabled');
         });
     }
 
