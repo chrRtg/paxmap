@@ -4,9 +4,25 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="">
     <meta name="author" content="RtgQUack">
-    <title>PaxmaP - interactive map for Pax Dei</title>
+    <title>PaxmaP – Interactive Map for Pax Dei MMO</title>
+    <meta name="description" content="PaxmaP is the ultimate interactive map for the Pax Dei MMO. Discover locations, resources, and secrets across Merrie, Kerys, Inis Gallia, Lyonesse, and Ancien." />
+    <meta name="keywords" content="Pax Dei, interactive map, PaxmaP, MMO, Merrie, Kerys, Inis Gallia, Lyonesse, Ancien, resources, secrets, minables, animals, plants" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="PaxmaP – Interactive Map for Pax Dei MMO" />
+    <meta property="og:description" content="PaxmaP is the ultimate interactive map for the Pax Dei MMO. Discover locations, resources, and secrets across Merrie, Kerys, Inis Gallia, Lyonesse, and Ancien." />
+    <meta property="og:url" content="https://map.paxtools.info/" />
+    <meta property="og:image" content="https://map.paxtools.info/common/paxmap-preview.png" />
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:alt" content="PaxmaP – Interactive Map for Pax Dei MMO">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="PaxmaP – Interactive Map for Pax Dei MMO">
+    <meta name="twitter:description" content="PaxmaP is the ultimate interactive map for the Pax Dei MMO. Discover locations, resources, and secrets across Merrie, Kerys, Inis Gallia, Lyonesse, and Ancien.">
+    <meta name="twitter:image:width" content="1200">
+    <meta name="twitter:image:height" content="630">
+    <meta name="twitter:image:alt" content="PaxmaP – Interactive Map for Pax Dei MMO">
+    <meta name="twitter:image" content="https://map.paxtools.info/common/paxmap-preview.png">
 
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -315,13 +331,17 @@
     <div class="modal fade" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-scrollable modal-lg">
             <div class="modal-content">
+                <article>
                 <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">PaxmaP Help</h5>
+                    <h1 class="modal-title" id="exampleModalLabel">PaxmaP Help</h1>
                     <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal"
                         aria-label="Close">X</button>
                 </div>
                 <div class="modal-body bg-light text-dark">
-                    <h1>first steps</h1>
+                    <p>Explore the rich world of <strong>Pax Dei</strong> with PaxmaP – your essential interactive map.
+                        Discover minables, plants, animals, bridges, hidden backdoors, and other secrets across the regions of
+                        Merrie, Kerys, Inis Gallia, Lyonesse, and Ancien.</p>
+                    <h2>first steps</h2>
                     <ul>
                         <li><strong>Server Selection</strong>: Choose your current Pax Dei server to access
                             server-specific categories like "Points of Interest" or "Roleplay."</li>
@@ -331,7 +351,7 @@
                             Dei.</li>
                     </ul>
 
-                    <h1>Map Navigation</h1>
+                    <h2>Map Navigation</h2>
                     <ul>
                         <li><strong>Moving and Zooming</strong>: Hold the left mouse button to move the map, and use
                             the mouse wheel to zoom in and out.</li>
@@ -347,7 +367,7 @@
                             location.</li>
                     </ul>
 
-                    <h1>Filter and History</h1>
+                    <h2>Filter and History</h2>
                     <ul>
                         <li><strong>Categories</strong>: Click on categories to open a list of all item types.</li>
                         <li><strong>Visibility Toggle</strong>: Click on orange circles to toggle the visibility of
@@ -356,7 +376,7 @@
                             item in the history to show it on the map.</li>
                     </ul>
 
-                    <h1>Presets</h1>
+                    <h2>Presets</h2>
                     <ul>
                         <li><strong>Storing Presets</strong>: Press "store" to save your current filter settings.</li>
                         <li><strong>Activating Presets</strong>: Click on a preset name to activate it.</li>
@@ -364,7 +384,7 @@
                     </ul>
 
 
-                    <h1>Add, Edit or Delete Location</h1>
+                    <h2>Add, Edit or Delete Location</h2>
                     <ul>
                         <li><strong>Adding New Locations</strong>: Click the "+" link next to a category to add
                             a new location for that item on the map. After reloading the map, the proper icon will
@@ -376,7 +396,7 @@
                         <li><strong>your Locations</strong>: Locations you created have a light orange background.</li>
                     </ul>
 
-                    <h1>Roleplay</h1>
+                    <h2>Roleplay</h2>
                     <ul>
                         <li><strong>Visibility</strong>: After login you find a drop down below your username. Here you
                             can
@@ -385,7 +405,7 @@
                             server.</li>
                     </ul>
 
-                    <h1>Data Storage</h1>
+                    <h2>Data Storage</h2>
                     <ul>
                         <li><strong>Login Data</strong>: If you log in, we store your username on our server.</li>
                         <li><strong>Marker Data</strong>: If you add locations, they are linked to your user record.
@@ -394,6 +414,7 @@
                             browser.</li>
                     </ul>
                 </div>
+            </article>
             </div>
         </div>
     </div>

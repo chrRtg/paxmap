@@ -324,10 +324,25 @@ i.collapseicon.show {
 }
 
 
-.modal-body h1 {
+h1.modal-title  {
+  font-size: 1.3rem;
+  color: rgb(255,255,255);
+}
+.modal-body h2 {
   font-size: 1.3rem;
   color: rgb(221, 117, 30);
 }
+
+.modal-body h1 {
+  font-size: 1.6rem;
+  color: rgb(221, 117, 30);
+}
+.modal-body h2 {
+  font-size: 1.3rem;
+  color: rgb(221, 117, 30);
+}
+
+
 
 .modal-body strong {
   color: rgb(96, 52, 16);
