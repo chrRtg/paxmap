@@ -333,7 +333,6 @@
     <div class="modal fade" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-scrollable modal-lg">
             <div class="modal-content">
-                <article>
                 <div class="modal-header">
                     <h1 class="modal-title" id="exampleModalLabel">PaxmaP Help</h1>
                     <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal"
@@ -416,7 +415,6 @@
                             browser.</li>
                     </ul>
                 </div>
-            </article>
             </div>
         </div>
     </div>
@@ -435,10 +433,10 @@
                     <div>As a first step please select the Pax Dei server you play on. This is neccessary because
                         this map supports player build structures which appear only on one server.</div>
                     <div>&nbsp;</div>
-                    <h1>select your Server</h1>
+                    <h2>select your Server</h2>
                     <div class="list-group" id="ddserverlistnew"></div>
                     <div>&nbsp;</div>
-                    <h1>Some more information?</h1>
+                    <h2>Some more information?</h2>
                     <div>For more Information use the <button class="btn btn-info btn-sm" type="button"
                             data-bs-theme="dark" data-bs-toggle="modal" data-bs-target="#helpModal"><i
                                 class="fa-solid fa-circle-info"></i> Help</button> Button in the top left.</div>
