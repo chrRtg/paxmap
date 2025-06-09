@@ -20,6 +20,7 @@ class Categorie extends Model
         'weight',
         'enabled',
         'public',
+        'type',
         'name_de',
         'name_fr',
         'categorytype_id',

@@ -372,3 +372,15 @@ h1.modal-title  {
 #map.showcross {
   cursor: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="36" height="48" viewBox="0 0 24 24"><g fill="none" stroke="%23FB8522" stroke-width="1.25"><circle cx="12" cy="12" r="8.5"></circle><path d="M1 12h5M18 12h5M12 6V1.04M12 23v-4.96M11.95 11.95h.1v.1h-.1z"></path></g></svg>') 18 26, crosshair;
 }
+
+#map .text-label {
+  color:rgb(255, 255, 255);
+  font-size: 2em;
+  font-weight: regular;
+  white-space: nowrap;
+    text-shadow:
+    -1px -1px 0 #000,
+     1px -1px 0 #000,
+    -1px  1px 0 #000,
+     1px  1px 0 #000;
+}

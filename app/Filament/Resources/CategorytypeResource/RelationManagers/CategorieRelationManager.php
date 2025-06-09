@@ -36,6 +36,14 @@ class CategorieRelationManager extends RelationManager
 
             Forms\Components\Checkbox::make('enabled'),
             Forms\Components\Checkbox::make('public'),
+            Forms\Components\Select::make('type')
+                ->options([
+                    'location' => 'Location',
+                    'text' => 'Text',
+                    'polygon' => 'Polygon',
+                ])
+                ->default('location')
+                ->required(),
             Forms\Components\FileUpload::make('file')
                 ->image()
                 ->panelLayout('compact')
@@ -58,6 +66,12 @@ class CategorieRelationManager extends RelationManager
                     ->sortable(),
                 Tables\Columns\BooleanColumn::make('public')
                     ->sortable(),
+                Tables\Columns\SelectColumn::make('type')
+                ->options([
+                    'location' => 'Location',
+                    'text' => 'Text',
+                    'polygon' => 'Polygon',
+                ]),
                 Tables\Columns\TextColumn::make('name')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('name_de')

@@ -311,8 +311,6 @@ function MarkerInfo(marker) {
     var location = locations[location_key];
     const { lat, lng } = marker.getLatLng();
 
-console.log(location);
-
     // replace tooltip with template
     const tooltip = document.getElementById('maptooltip');
     const tpl_tooltipcontent = document.getElementById('tpleditlocation');
@@ -423,7 +421,7 @@ function destroyMapTooltip() {
  * @param {event} e - the event
  */
 function onMarkerEdit(e) {
-
+    
     // check if user has right to edit
     const marker = e.target;
     var location_key = findLocationById(marker.options.myCustomId);
@@ -478,10 +476,9 @@ function onMarkerEdit(e) {
     });
 
     // fill Edit Pane with location data
-    var name = category_lookuptable[location.cat_slug].name;
     var description = location.description;
 
-    tooltip.querySelector(".paneheadtext").textContent = 'edit ' + name;
+    tooltip.querySelector(".paneheadtext").textContent = 'edit ' + location.cat_name;
     tooltip.querySelector(".panehelp").textContent = "Drag marker to his position, if you like add some notes, then click 'save'";
     tooltip.querySelector('#editdescription').value = description;
 
@@ -1012,11 +1009,13 @@ function CreateMapCategorystorage(categories) {
             mapobjectcategories[ct_slug]['categories'][c_slug] = {
                 tid: categories[key].cattype_id,
                 id: categories[key].cat_id,
+                type: categories[key].loc_type,
                 slug: c_slug,
                 name: categories[key]['cat_name_' + language] ? categories[key]['cat_name_' + language] : categories[key]['cat_name']
             };
             category_lookuptable[c_slug] = {
                 id: categories[key].cat_id,
+                type: categories[key].loc_type,
                 name: categories[key]['cat_name_' + language] ? categories[key]['cat_name_' + language] : categories[key]['cat_name'],
                 ct: ct_slug,
                 icon: (categories[key].cat_icon ? 'storage/' + categories[key].cat_icon : 'images/icons/img404.png'),
@@ -1068,7 +1067,7 @@ function BuildCategorySelection(mapobjectcategories) {
             let tplinner_clone = tpl_sidebar_inner.content.cloneNode(true);
             tplinner_clone.querySelector(".sidebartext").textContent = cvalue.name;
             setMultipleAttributesonElement(tplinner_clone.querySelectorAll('[data-pmap-slug=""]'), { "data-pmap-slug": cvalue.slug, "data-pmap-slugt": value.slug });
-            if (user_is_loggedin) {
+            if (checkAddMarkerPermission(cvalue.type)) {
                 let add_link = tplinner_clone.querySelector(".filter-add-action");
                 add_link.classList.remove("d-none");
             }
@@ -1080,6 +1079,28 @@ function BuildCategorySelection(mapobjectcategories) {
     }
 }
 
+
+/**
+ * Check if the user has the permission to add some kind of marker
+ * @param {*} location_type 
+ * @returns bool
+ */
+function checkAddMarkerPermission(location_type) {
+
+    if(!user_is_loggedin) {
+        return false; // no permission to add a marker if not logged in
+    }
+
+    if (location_type === 'location') {
+        return true; // any logged in user can add locations
+    } 
+
+    if (location_type === 'text') {
+        return checkPermission('force_delete_any_pdlocation'); // funny to use force_delete_any_pdlocation for this kind of check
+    } 
+
+    return false; // unknown location type, do not allow adding
+}
 
 /**
  * Fill map data with markers from locations.
@@ -1117,8 +1138,48 @@ function addMarkerToMap(location) {
         return;
     }
     
+    let marker = null;
+    switch (location.loc_type) {
+        case 'location':
+            marker = addLocationToMap(location, cSlug, ctSlug);
+            break;
+        case 'text':
+            marker = addTextToMap(location, cSlug, ctSlug);
+            break;
+        default:
+            console.warn('Unknown location type: ' + location.loc_type);
+    }
+
+    if (marker) {
+        // the Handler detects and distinguished between single and doubleclick
+        marker.on('click', (e) => {
+            onEventMarkerClick(e);
+        });
+
+        // Add marker to map data layer
+        if (location.mapname && mapdata[location.mapname]) {
+            mapdata[location.mapname]['mapdatalayer'][ctSlug][cSlug].addLayer(marker);
+        }
+
+        if (show_marker && show_marker['location_id'] == location.pd_id) {
+            show_marker['marker'] = marker;
+        }
+    }   // if marker is in new state, add it to the new marker list}
+}
+
+
+/**
+ * Creates a location-marker for a location and binds a tooltip to it.
+ * called by addMarkerToMap()
+ * @param {Object} location - The location object containing lat, lon, description, etc.
+ * @param {string} cSlug - The category slug.
+ * @param {string} ctSlug - The category type slug.
+ * @returns {L.Marker} - The created marker with tooltip.
+ */
+function addLocationToMap(location, cSlug, ctSlug) {
     var tooltip_text = category_lookuptable[cSlug].name;
     var marker_class = 'marker_icon_bg';
+
     // if location has a description, add it to the tooltip and highlight the marker
     if (location.description) {
         tooltip_text += '<br>' + location.description;
@@ -1158,19 +1219,33 @@ function addMarkerToMap(location) {
         opacity: 0.9
     });
 
-    // the Handler detects and distinguished between single and doubleclick
-    marker.on('click', (e) => {
-        onEventMarkerClick(e);
+    return marker;
+}
+
+
+/**
+ * Creates a text-marker and binds a tooltip to it.
+ * called by addMarkerToMap()
+ * @param {Object} location - The location object containing lat, lon, description, etc.
+ * @param {string} cSlug - The category slug.
+ * @param {string} ctSlug - The category type slug.
+ * @returns {L.Marker} - The created text-marker with tooltip.
+ */
+function addTextToMap(location, cSlug, ctSlug) {
+
+    const marker = L.marker([location.lat, location.lon], {
+        icon: L.divIcon({
+            html: '<div>' + location.description + '</div>',
+            className: 'text-label',
+            iconSize: null
+            }),
+        draggable: false,
+        myCustomId: location.pd_id,
+        ct_slug: ctSlug,
+        c_slug: cSlug,
     });
 
-    // Add marker to map data layer
-    if (location.mapname && mapdata[location.mapname]) {
-        mapdata[location.mapname]['mapdatalayer'][ctSlug][cSlug].addLayer(marker);
-    }
-
-    if (show_marker && show_marker['location_id'] == location.pd_id) {
-        show_marker['marker'] = marker;
-    }
+    return marker;
 }
 
 
@@ -1745,7 +1820,7 @@ function renderHistory() {
         tpl_history_clone.querySelector(".sidebar-link span").textContent = category_lookuptable[hitem.c_slug].name;
         tpl_history_clone.querySelector('[data-pmap-slugt=""]').setAttribute('data-pmap-slugt', hitem.ct_slug);
         tpl_history_clone.querySelector('[data-pmap-slug=""]').setAttribute('data-pmap-slug', hitem.c_slug);
-        if (user_is_loggedin) {
+        if (checkAddMarkerPermission(category_lookuptable[hitem.c_slug].type)) {
             let action_link = tpl_history_clone.querySelector(".history-action");
             action_link.classList.remove("d-none");
             action_link.setAttribute('data-pmap-slugt', hitem.ct_slug);
@@ -1943,6 +2018,7 @@ function checkPermission(userpermission) {
     }
     return false;
 }
+
 
 /**
  * Shows the Login Link and hides the User Dropdown and clears the Username and Avatar
@@ -2440,9 +2516,11 @@ function handleMapChange(event) {
  * @param {event} event
  */
 function handleMapZoomChange(event) {
+    // store current zoom to usersettings
     usermapsettings[currentmapname].zoom = event.target.getZoom();
-
     persistUserMapSettings();
+
+    textSizeByZoom(event.target.getZoom());
 }
 
 
@@ -2617,6 +2695,18 @@ function toastError(msg, title) {
     });
 }
 
+
+
+/**
+ * Set font size of all text-markers according to the zoom factor
+ * @param {*} zoom 
+ */
+function textSizeByZoom(zoom = 1) {
+    var factor = 1 + (zoom - 1) * 0.5;
+    document.querySelectorAll('#map .text-label').forEach(function(el) {
+        el.style.fontSize  = `${factor}em`;
+    });
+}
 
 
 /**
