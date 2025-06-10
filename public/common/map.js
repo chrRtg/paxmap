@@ -137,38 +137,47 @@ L.control.resetView({
 // Check if user is logged in and set the navbar accordingly
 init();
 
+
+var MAPVERSION = '250610';
+var MAPTILES = 'map_tiles';
+
+const url = new URL(window.location.href);
+if(url.searchParams.get('tmp')) {
+    MAPTILES = 'map_tiles_tmp';
+} 
+
 // array with basemaps is in the format understood by L.basemapsSwitcher
 const basemaps = [
     {
-        layer: L.tileLayer('map_tiles/ancien/{z}/{x}/{y}.png?v=2501148', {}).addTo(map), //DEFAULT MAP
+        layer: L.tileLayer(`${MAPTILES}/ancien/{z}/{x}/{y}.png?v=${MAPVERSION}`, {}).addTo(map), //DEFAULT MAP
         icon: './map_tiles/64/pd_ancien.png',
         name: 'Ancien',
         techname: reduceString('Ancien'),
         mapid: 8,
     },
     {
-        layer: L.tileLayer('map_tiles/kerys/{z}/{x}/{y}.png?v=250223', {}),
+        layer: L.tileLayer(`${MAPTILES}/kerys/{z}/{x}/{y}.png?v=${MAPVERSION}`, {}),
         icon: './map_tiles/64/pd_kerys.png',
         name: 'Kerys',
         techname: reduceString('Kerys'),
         mapid: 9,
     },
     {
-        layer: L.tileLayer('map_tiles/inis-gallia/{z}/{x}/{y}.png?v=250223', {}),
+        layer: L.tileLayer(`${MAPTILES}/inis-gallia/{z}/{x}/{y}.png?v=${MAPVERSION}`, {}),
         icon: './map_tiles/64/pd_inis-gallia.png',
         name: 'Inis-Gallia',
         techname: reduceString('Inis-Gallia'),
         mapid: 10,
     },
     {
-        layer: L.tileLayer('map_tiles/merrie/{z}/{x}/{y}.png?v=241210', {}),
+        layer: L.tileLayer(`${MAPTILES}/merrie/{z}/{x}/{y}.png?v=${MAPVERSION}`, {}),
         icon: './map_tiles/64/pd_merrie.png',
         name: 'Merrie',
         techname: reduceString('Merrie'),
         mapid: 11,
     },
     {
-        layer: L.tileLayer('map_tiles/lyonesse/{z}/{x}/{y}.png?v=250118', {}),
+        layer: L.tileLayer(`${MAPTILES}/lyonesse/{z}/{x}/{y}.png?v=${MAPVERSION}`, {}),
         icon: './map_tiles/64/pd_lyonesse.png',
         name: 'Lyonesse',
         techname: reduceString('Lyonesse'),
