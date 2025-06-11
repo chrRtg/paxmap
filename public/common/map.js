@@ -138,7 +138,7 @@ L.control.resetView({
 init();
 
 
-var MAPVERSION = '250610';
+var MAPVERSION = '250611';
 var MAPTILES = 'map_tiles';
 
 const url = new URL(window.location.href);
