@@ -26,8 +26,8 @@ return new class extends Migration
         });
 
         Schema::table('users', function($table) {
-            $table->integer('guild_id');
-            $table->text('guild_list');
+            $table->integer('guild_id')->nullable();
+            $table->text('guild_list')->nullable();
         });
 
         Schema::table('categories', function($table) {
