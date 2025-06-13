@@ -87,9 +87,8 @@ class RegisterController extends BaseController
 
         if (!$user) {
             return response()->json([
-                'error' => 'user not found'],
-                404
-            );
+            'result' => 'no-profile'
+        ]);
         }
 
         $roles = $user->roles()->get()->pluck('name')->flatten();
@@ -101,6 +100,7 @@ class RegisterController extends BaseController
         $allPermissions = $permissions->merge($rolePermissions)->unique();
 
         return response()->json([
+            'result' => 'found',
             'user' => $user,
             'roles' => $roles,
             'permissions' => $allPermissions

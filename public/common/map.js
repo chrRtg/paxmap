@@ -1981,7 +1981,7 @@ function fetchUserProfile(token) {
     };
 
     fetch("/api/profile", requestOptions)
-        .then((response) => response.text())
+        .then((response) => response.json())
         .then((result) => onGetUserProfile(result))
         .catch((error) => toastError(error, 'Error while fetching your profile'));;
 }
@@ -1992,9 +1992,12 @@ function fetchUserProfile(token) {
  * @param {*} result
  */
 function onGetUserProfile(result) {
-    userprofile = JSON.parse(result);
+    if(!result && result.result === 'found') {
+        return;
+    }
 
-    // if we have a user profile, we can init the clan selection
+    userprofile = result;
+
     initClan();
     initLocationScope();
 }
@@ -2006,10 +2009,8 @@ function onGetUserProfile(result) {
  * @returns true if one condition matches, otherwise false
  */
 function hasUserPermission(userpermission, elem_userid) {
-    if (!userprofile || !userprofile.user || !elem_userid) return false;
-
     // if user has the permission by role or is owner of the elem
-    if (checkPermission(userpermission) || elem_userid === userprofile.user.id) {
+    if (userprofile && userprofile.user && (checkPermission(userpermission) || elem_userid === userprofile.user.id)) {
         return (true);
     }
 
@@ -2022,6 +2023,8 @@ function hasUserPermission(userpermission, elem_userid) {
  * @returns
  */
 function checkPermission(userpermission) {
+    if(!userprofile || !userprofile.user || !userpermission) return false;
+
     for (let perm in userprofile.permissions) {
         if (userprofile.permissions[perm] == userpermission) return true;
     }
