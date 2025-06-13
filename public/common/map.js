@@ -261,6 +261,8 @@ fetchCategoriesAndLocations().then(([categories, locations]) => {
 
     initMapActions(map);
 
+    initCategorySearch();
+
     //console.log('mapobjectcategories', mapobjectcategories);
     //console.log('mapdata', mapdata);
     //console.log('locations', locations);
@@ -1050,14 +1052,6 @@ function BuildCategorySelection(mapobjectcategories) {
     const tpl_sidebar_outer = document.querySelector("#tplsidebarouter")
     const tpl_sidebar_inner = document.querySelector("#tplsidebarinner")
 
-
-
-let data = {
-    john: { age: 28, salary: 3000, name: 'Cc' },
-    jane: { age: 32, salary: 4000, name: 'Aa' },
-    doe: { age: 22, salary: 2500, name: 'Bb'}
-};
-
     for (const [key, value] of Object.entries(mapobjectcategories)) {
         // console.log(`${key}: ${value.name}: ${value.slug}`);
         filterstate[value.slug] = new Object();
@@ -1473,11 +1467,31 @@ function filterToggleCategory(ct_slug, c_slug) {
     }
 
     if (filterstate[ct_slug][c_slug] == true) {
-        filterstate[ct_slug][c_slug] = false;
+        hideCategory(ct_slug, c_slug);
     } else {
-        filterstate[ct_slug][c_slug] = true;
-        addHistory(ct_slug, c_slug, category_lookuptable[c_slug].name);
+        showCategory(ct_slug, c_slug);
     }
+}
+
+/**
+ * show a category item on the map, add it to the history and activate category
+ * @param {*} ct_slug 
+ * @param {*} c_slug 
+ */
+function showCategory(ct_slug, c_slug) {
+    filterstate[ct_slug][c_slug] = true;
+    addHistory(ct_slug, c_slug, category_lookuptable[c_slug].name);
+    renderFilterState();
+}
+
+
+/**
+ * hide a category item on the map, eactivate category in filter
+ * @param {*} ct_slug 
+ * @param {*} c_slug 
+ */
+function hideCategory(ct_slug, c_slug) {
+    filterstate[ct_slug][c_slug] = false;
     renderFilterState();
 }
 
@@ -2608,6 +2622,65 @@ function handleTestCase(event) {
     switchMap('Inis-Gallia');
 }
 
+
+// ################################################
+//
+// Autocomplete
+
+/**
+ * Initialize the Category search field
+ */
+function initCategorySearch() {
+    var searchfield = document.getElementById('catsearch');
+
+    searchfield.onfocus = function() {
+        this.value = '';
+    };
+
+    const ac = new Autocomplete(searchfield, {
+        maximumItems: 5,
+        threshold: 2,
+        onSelectItem: ({label, value}) => {
+            onCategorySearched(label, value);
+        }
+    });
+
+    // parse data in proper format for autosuggest
+    let ac_data = new Array();
+    for (const [ckey, cvalue] of Object.entries(category_lookuptable)) {
+        ac_data.push({
+            label: cvalue.name, 
+            value: ckey + '|' + cvalue.ct
+        });
+    }
+    ac.setData(ac_data);
+
+    searchfield.blur(); // remove inital focus
+
+}
+
+/**
+ * onEnter handler for Category search.
+ * put found item to history, topmost position, activate filter and show on map
+ * 
+ * @param {*} label 
+ * @param {*} value 
+ */
+function onCategorySearched(label, value) {
+
+    document.getElementById('sidebardiv').scrollTop = 0;
+
+    // empty searchfield after 3 secs, but only if it's not in use again
+    setTimeout(function() {
+        let searchfield =document.getElementById('catsearch');
+        if(searchfield !== document.activeElement) {
+            searchfield.value = '';
+        }
+    }, 3000);
+
+    let result = value.split('|');
+    showCategory(result[1], result[0]);
+}
 
 // ################################################
 //

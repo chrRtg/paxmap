@@ -5,9 +5,11 @@
 ::-webkit-scrollbar {
   width: 3px;
 }
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
   background-color: rgba(67, 38, 14);
   border-radius: 20px;
@@ -44,7 +46,7 @@
 
 /*
  * Navigation / Dropdown
- */ 
+ */
 
 .dropdown-toggle:hover {
   background-color: rgba(0, 0, 0, 0.2);
@@ -55,9 +57,9 @@ li.dropdown {
 }
 
 .dropdown-divider {
-  border-top: 1px solid  rgba(221, 117, 30, 0.5);
+  border-top: 1px solid rgba(221, 117, 30, 0.5);
 
-} 
+}
 
 h6.dropdown-header {
   color: rgba(221, 117, 30, 1);
@@ -107,6 +109,11 @@ h6.dropdown-header {
   padding: 0.5rem 0.75rem .375rem;
 }
 
+.sidebar-search {
+  margin-top: 1rem;
+  margin-bottom: 0.2rem;
+}
+
 a.sidebar-link {
   padding: .425rem 1.625rem;
   color: #e9ecef;
@@ -123,7 +130,7 @@ a.sidebar-link:hover {
 
 img.categoryicon {
   background-color: transparent;
-  width: 22px; 
+  width: 22px;
   height: 22px;
   padding: 1px;
 }
@@ -132,7 +139,8 @@ img.categoryicon.active {
   border: 1px solid rgb(221, 117, 30);
 }
 
-a.history-action, a.filter-add-action {
+a.history-action,
+a.filter-add-action {
   padding: 0rem 0.2rem;
   color: rgba(221, 116, 30, 0.25);
 }
@@ -144,7 +152,7 @@ div.filterelem:hover a.history-action {
 
 div.preset-item {
   font-size: 1rem;
-  padding: .225rem .75rem 0rem 2rem ;
+  padding: .225rem .75rem 0rem 2rem;
 }
 
 span.editable {
@@ -156,10 +164,10 @@ span.editable.disabled {
 }
 
 span.editable:hover {
-  text-decoration: underline dotted  rgb(221, 117, 30);
+  text-decoration: underline dotted rgb(221, 117, 30);
   cursor: pointer;
 }
-  
+
 span.editable[contenteditable="true"] {
   background-color: rgb(221, 117, 30, 30%);
   outline: 1px solid transparent;
@@ -168,7 +176,7 @@ span.editable[contenteditable="true"] {
 
 
 .active-links {
-  color:  rgb(221, 117, 30);
+  color: rgb(221, 117, 30);
 }
 
 a.sidebar-link i {
@@ -179,6 +187,7 @@ a.sidebar-link i {
 a.sidebar-link i.notactive {
   color: #dd741e7c;
 }
+
 a.sidebar-link i.active,
 a.non-collapsing i.active {
   color: #dd751e;
@@ -186,8 +195,9 @@ a.non-collapsing i.active {
 
 a.sidebar-link.sidebar-link-small {
   font-size: 0.9rem;
-  padding: .225rem .225rem .225rem 2rem ;
+  padding: .225rem .225rem .225rem 2rem;
 }
+
 a.sidebar-link.sidebar-link-small i {
   font-size: 0.7rem;
 }
@@ -200,6 +210,23 @@ i.collapseicon {
 i.collapseicon.show {
   transform: rotate(180deg);
   transition: transform 300ms linear;
+}
+
+input.sidebar-textinput {
+  background-color: rgb(57, 30, 7);
+  color: #ffffff;
+  width: 90%;
+  margin-left: 0.8rem;
+  margin-top: 0.3rem;
+  margin-bottom: 0.3rem;
+  font-size: 0.9rem;
+  padding: .225rem .225rem .225rem 2rem;
+  border: none;
+}
+
+input.sidebar-textinput:hover {
+  background-color: rgb(84, 44, 10);
+  color: #ffffff;
 }
 
 .pmcollapse {
@@ -229,6 +256,7 @@ i.collapseicon.show {
   border: 1px solid #dd751e;
   background-color: rgb(255, 255, 255, 20%);
 }
+
 .marker_ownericon_bg {
   background-color: rgba(221, 116, 30, 0.2) !important;
 }
@@ -255,6 +283,7 @@ i.collapseicon.show {
   0% {
     box-shadow: 0 0 0 0px rgba(255, 0, 0, 0.6);
   }
+
   100% {
     box-shadow: 0 0 0 20px rgba(0, 0, 0, 0);
   }
@@ -275,9 +304,10 @@ i.collapseicon.show {
   opacity: 1;
   visibility: visible;
 }
+
 .maptooltip.hidden {
-    opacity: 0;
-    visibility: hidden;
+  opacity: 0;
+  visibility: hidden;
 }
 
 .maptooltip .panehead {
@@ -308,8 +338,9 @@ i.collapseicon.show {
 }
 
 .maptooltip a {
-  color:rgb(221,117,30) !important;
+  color: rgb(221, 117, 30) !important;
 }
+
 .maptooltip textarea {
   width: 100%;
   padding: 0.3rem 0.3rem;
@@ -324,10 +355,11 @@ i.collapseicon.show {
 }
 
 
-h1.modal-title  {
+h1.modal-title {
   font-size: 1.3rem;
-  color: rgb(255,255,255);
+  color: rgb(255, 255, 255);
 }
+
 .modal-body h2 {
   font-size: 1.3rem;
   color: rgb(221, 117, 30);
@@ -337,6 +369,7 @@ h1.modal-title  {
   font-size: 1.6rem;
   color: rgb(221, 117, 30);
 }
+
 .modal-body h2 {
   font-size: 1.3rem;
   color: rgb(221, 117, 30);
@@ -367,20 +400,20 @@ h1.modal-title  {
   font-size: 12px;
   margin: 0;
   padding: 0;
-  }
+}
 
 #map.showcross {
   cursor: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="36" height="48" viewBox="0 0 24 24"><g fill="none" stroke="%23FB8522" stroke-width="1.25"><circle cx="12" cy="12" r="8.5"></circle><path d="M1 12h5M18 12h5M12 6V1.04M12 23v-4.96M11.95 11.95h.1v.1h-.1z"></path></g></svg>') 18 26, crosshair;
 }
 
 #map .text-label {
-  color:rgb(255, 255, 255);
+  color: rgb(255, 255, 255);
   font-size: 2em;
   font-weight: regular;
   white-space: nowrap;
-    text-shadow:
+  text-shadow:
     -1px -1px 0 #000,
-     1px -1px 0 #000,
-    -1px  1px 0 #000,
-     1px  1px 0 #000;
+    1px -1px 0 #000,
+    -1px 1px 0 #000,
+    1px 1px 0 #000;
 }

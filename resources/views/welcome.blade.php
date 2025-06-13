@@ -6,11 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="author" content="RtgQUack">
     <title>PaxmaP – Interactive Map for Pax Dei MMO</title>
-    <meta name="description" content="PaxmaP is the ultimate interactive map for the Pax Dei MMO. Discover locations, resources, and secrets across Merrie, Kerys, Inis Gallia, Lyonesse, and Ancien." />
-    <meta name="keywords" content="Pax Dei, interactive map, PaxmaP, MMO, Merrie, Kerys, Inis Gallia, Lyonesse, Ancien, resources, secrets, minables, animals, plants" />
+    <meta name="description"
+        content="PaxmaP is the ultimate interactive map for the Pax Dei MMO. Discover locations, resources, and secrets across Merrie, Kerys, Inis Gallia, Lyonesse, and Ancien." />
+    <meta name="keywords"
+        content="Pax Dei, interactive map, PaxmaP, MMO, Merrie, Kerys, Inis Gallia, Lyonesse, Ancien, resources, secrets, minables, animals, plants" />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="PaxmaP – Interactive Map for Pax Dei MMO" />
-    <meta property="og:description" content="PaxmaP is the ultimate interactive map for the Pax Dei MMO. Discover locations, resources, and secrets across Merrie, Kerys, Inis Gallia, Lyonesse, and Ancien." />
+    <meta property="og:description"
+        content="PaxmaP is the ultimate interactive map for the Pax Dei MMO. Discover locations, resources, and secrets across Merrie, Kerys, Inis Gallia, Lyonesse, and Ancien." />
     <meta property="og:url" content="https://map.paxtools.info/" />
     <meta property="og:image" content="https://map.paxtools.info/common/paxmap-preview.png?v=250608" />
     <meta property="og:image:height" content="630">
@@ -18,7 +21,8 @@
     <meta property="og:image:alt" content="PaxmaP – Interactive Map for Pax Dei MMO">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="PaxmaP – Interactive Map for Pax Dei MMO">
-    <meta name="twitter:description" content="PaxmaP is the ultimate interactive map for the Pax Dei MMO. Discover locations, resources, and secrets across Merrie, Kerys, Inis Gallia, Lyonesse, and Ancien.">
+    <meta name="twitter:description"
+        content="PaxmaP is the ultimate interactive map for the Pax Dei MMO. Discover locations, resources, and secrets across Merrie, Kerys, Inis Gallia, Lyonesse, and Ancien.">
     <meta name="twitter:image:width" content="1200">
     <meta name="twitter:image:height" content="630">
     <meta name="twitter:image:alt" content="PaxmaP – Interactive Map for Pax Dei MMO">
@@ -33,6 +37,7 @@
     <!-- Bootstrap core CSS -->
     <link href="/common/bootstrap.min.css" rel="stylesheet">
     <script src="/common/bootstrap.bundle.min.js"></script>
+    <script src='/common/autocomplete.js'></script>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.0/css/all.min.css"
         integrity="sha512-9xKTRVabjVeZmc+GUW8GgSmcREDunMM+Dt/GrzchfN8tkwHizc5RP4Ok/MXFFy5rIjJjzhndFScTceq5e6GvVQ=="
@@ -123,6 +128,14 @@
                     </div>
                 </nav> <!-- Sidebar Navigation -->
                 <div id="sidebar-content">
+                    <div class="sidebar-search">
+                        <form class="needs-validation" novalidate action="#">
+                            <div>
+                                <input type="text" class="sidebar-textinput autocomplete" id="catsearch"
+                                    placeholder="search for something"/>
+                            </div>
+                        </form>
+                    </div>
                     <ul class="sidebar-nav" id="sidebarhistory">
                         <li class="sidebar-header">
                             <i class="fa-sharp fa-solid fa-clock-rotate-left"></i>
@@ -162,24 +175,23 @@
                             <div class="preset-item">
                                 <span id="presettext1" class="editable disabled">Preset 1</span>
                                 <a href="#" class="history-action active-links float-right"
-                                    onclick="saveAsPreset('presettext1'); return false;">store</a>
+                                    onclick="saveAsPreset('presettext1'); return false;">save</a>
                             </div>
                         </li>
                         <li class="sidebar-item">
                             <div class="preset-item">
                                 <span id="presettext2" class="editable disabled">Preset 2</span>
                                 <a href="#" class="history-action active-links float-right"
-                                    onclick="saveAsPreset('presettext2'); return false;">store</a>
+                                    onclick="saveAsPreset('presettext2'); return false;">save</a>
                             </div>
                         </li>
                         <li class="sidebar-item">
                             <div class="preset-item">
                                 <span id="presettext3" class="editable disabled">Preset 3</span>
                                 <a href="#" class="history-action active-links float-right"
-                                    onclick="saveAsPreset('presettext3'); return false;">store</a>
+                                    onclick="saveAsPreset('presettext3'); return false;">save</a>
                             </div>
                         </li>
-
                     </ul>
                     <ul class="sidebar-nav" id="sidebarfilter">
                         <li class="sidebar-header">
@@ -340,7 +352,8 @@
                 </div>
                 <div class="modal-body bg-light text-dark">
                     <p>Explore the rich world of <strong>Pax Dei</strong> with PaxmaP – your essential interactive map.
-                        Discover minables, plants, animals, bridges, hidden backdoors, and other secrets across the regions of
+                        Discover minables, plants, animals, bridges, hidden backdoors, and other secrets across the
+                        regions of
                         Merrie, Kerys, Inis Gallia, Lyonesse, and Ancien.</p>
                     <h2>first steps</h2>
                     <ul>
@@ -379,7 +392,7 @@
 
                     <h2>Presets</h2>
                     <ul>
-                        <li><strong>Storing Presets</strong>: Press "store" to save your current filter settings.</li>
+                        <li><strong>Saving Presets</strong>: Press "save" to save your current filter settings to your browser.</li>
                         <li><strong>Activating Presets</strong>: Click on a preset name to activate it.</li>
                         <li><strong>Renaming Presets</strong>: Double-click a preset name to rename it.</li>
                     </ul>
