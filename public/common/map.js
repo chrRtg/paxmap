@@ -1050,6 +1050,14 @@ function BuildCategorySelection(mapobjectcategories) {
     const tpl_sidebar_outer = document.querySelector("#tplsidebarouter")
     const tpl_sidebar_inner = document.querySelector("#tplsidebarinner")
 
+
+
+let data = {
+    john: { age: 28, salary: 3000, name: 'Cc' },
+    jane: { age: 32, salary: 4000, name: 'Aa' },
+    doe: { age: 22, salary: 2500, name: 'Bb'}
+};
+
     for (const [key, value] of Object.entries(mapobjectcategories)) {
         // console.log(`${key}: ${value.name}: ${value.slug}`);
         filterstate[value.slug] = new Object();
@@ -1069,8 +1077,13 @@ function BuildCategorySelection(mapobjectcategories) {
 
         document.querySelector("#sidebarfilter").append(tplouter_clone);
 
+        // Sort categories by localized name
+        let sorted_category = Object.fromEntries(
+            Object.entries(mapobjectcategories[key]['categories']).sort(([, a], [, b]) => a.name.localeCompare(b.name))
+        );
+
         // add categories
-        for (const [ckey, cvalue] of Object.entries(mapobjectcategories[key]['categories'])) {
+        for (const [ckey, cvalue] of Object.entries(sorted_category)) {
             filterstate[value.slug][cvalue.slug] = false;
 
             let tplinner_clone = tpl_sidebar_inner.content.cloneNode(true);
