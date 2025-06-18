@@ -1194,19 +1194,17 @@ function addMarkerToMap(location) {
  */
 function addLocationToMap(location, cSlug, ctSlug) {
     var tooltip_text = category_lookuptable[cSlug].name;
-    var marker_class = 'marker_icon_bg';
+    var marker_class = 'marker_icon';
+
+    // if location is owned by the user, highlight the marker background
+    if (location.iamowner === 1) {
+            marker_class = 'marker_ownericon';
+    }
 
     // if location has a description, add it to the tooltip and highlight the marker
     if (location.description) {
         tooltip_text += '<br>' + location.description;
-        marker_class = 'marker_descicon_bg'
-    }
-
-    // if location is owned by the user, highlight the marker background
-    if (userprofile && userprofile.user) {
-        if (location.user_id === userprofile.user.id) {
-            marker_class += ' marker_ownericon_bg'
-        }
+        marker_class += ' marker_descicon_border'
     }
 
     // define icon

@@ -70,6 +70,25 @@ class PdlocationApiController extends BaseController
             ->orderBy('categories.slug')
             ->Where('categories.enabled', '=', '1');
 
+        $query->select([
+            "pdlocations.id as pd_id",
+            "pdlocations.map_id",
+            "maps.machinename as mapname",
+            "pdlocations.lon",
+            "pdlocations.lat",
+            "pdlocations.user_id",
+            "pdlocations.description",
+            "pdlocations.pdserver_id",
+            "categories.id as cat_id",
+            "categories.name as cat_name",
+            "categories.type as loc_type",
+            "categories.slug as cat_slug",
+            "categories.categorytype_id as cattype_id",
+            "categorytypes.machine_name as cattype_slug",
+            "categorytypes.mapspecific as cattype_mapspec",
+            \DB::raw($user_id ? "IF(pdlocations.user_id = $user_id, 1, 0) as iamowner" : "0 as iamowner"), // is this location created by the current user?
+        ]);
+
         // Apply map filter if 'mapid' is provided
         if ($map_id) {
             $query
@@ -104,23 +123,7 @@ class PdlocationApiController extends BaseController
         }
 
         // Execute the query and retrieve the results
-        $locations = $query->get([
-            "pdlocations.id as pd_id",
-            "pdlocations.map_id",
-            "maps.machinename as mapname",
-            "pdlocations.lon",
-            "pdlocations.lat",
-            "pdlocations.user_id",
-            "pdlocations.description",
-            "pdlocations.pdserver_id",
-            "categories.id as cat_id",
-            "categories.name as cat_name",
-            "categories.type as loc_type",
-            "categories.slug as cat_slug",
-            "categories.categorytype_id as cattype_id",
-            "categorytypes.machine_name as cattype_slug",
-            "categorytypes.mapspecific as cattype_mapspec"
-        ]);
+        $locations = $query->get();
 
         return $locations;
     }

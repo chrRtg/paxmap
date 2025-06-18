@@ -373,8 +373,9 @@
                             maps.</li>
                         <li><strong>Full Screen Mode</strong>: Find the full-screen switch in the top left corner of
                             the map.</li>
-                        <li><strong>Tooltips</strong>: All locations have tooltips with their item names. Markers with
-                            an orange circle provide additional information in their tooltips.</li>
+                        <li><strong>Tooltips</strong>: All locations have tooltips with their item names.</li>
+                        <li><strong>Marker Colors</strong>: Markers withan orange circle provide additional information in their tooltips. Markers with a light red background were created by you.</li>
+
                         <li><strong>Marker Details</strong>: Click on a location to view details.</li>
                         <li><strong>Sharing Locations</strong>: Use the "copy to clipboard" feature in the Marker Detail
                             to copy a link of the location to your clipboard. Share this link with friends to share the
@@ -386,6 +387,7 @@
                         <li><strong>Categories</strong>: Click on categories to open a list of all item types.</li>
                         <li><strong>Visibility Toggle</strong>: Click on orange circles to toggle the visibility of
                             items or item groups.</li>
+                        <li><strong>Orange Border</strong>: Items in the filter or history get an orange border to indicate the items are visible on the map.</li>
                         <li><strong>History</strong>: The last enabled item is added to the history. Click on an
                             item in the history to show it on the map.</li>
                     </ul>
@@ -413,8 +415,7 @@
                     <h2>Roleplay</h2>
                     <ul>
                         <li><strong>Visibility</strong>: After login you find a drop down below your username. Here you
-                            can
-                            select to view "All" locations, only yours or yours and from your clan.</li>
+                            can select to view "All" locations, only yours or yours and from your clan.</li>
                         <li><strong>Clan</strong>: In the dropdown select "Change Clan" to select your clan Discord
                             server.</li>
                     </ul>

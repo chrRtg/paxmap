@@ -251,19 +251,20 @@ input.sidebar-textinput:hover {
   }
 }
 
-.marker_descicon_bg {
-  border-radius: 3rem 3rem;
-  border: 1px solid #dd751e;
-  background-color: rgb(255, 255, 255, 20%);
+.marker_descicon_border {
+  border: 1px solid #dd751e !important;
 }
 
-.marker_ownericon_bg {
-  background-color: rgba(221, 116, 30, 0.2) !important;
+.marker_ownericon {
+  border-radius: 3rem 3rem;
+  background-color: rgba(221, 62, 30, 0.25);
+  border: 1px solid rgba(221, 62, 30, 0.637);
 }
 
-.marker_icon_bg {
+.marker_icon {
   border-radius: 3rem 3rem;
-  background-color: rgb(255, 255, 255, 20%);
+  background-color: rgba(200, 200, 255, 0.25);
+  border: 1px solid #0000ff75;
 }
 
 .drag_marker {
