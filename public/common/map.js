@@ -37,7 +37,7 @@ let map_tooltip = Object();
 let history = [];
 let filterstate = new Object();
 let category_lookuptable = [];
-const MAX_HISTORY_LEN = 5;
+const MAX_HISTORY_LEN = 8;
 
 ////////////////////////////////////////////////////////////////////////////
 // BASE Source https://github.com/commenthol/leaflet-rastercoords
@@ -210,9 +210,6 @@ new L.basemapsSwitcher(basemaps, {
 
 // create list of servers
 fetchServers();
-
-// new user without server set?, select your server
-userHasServer();
 
 // p parameter handling, prepare marker
 checkMarkerHighlight();
@@ -1477,6 +1474,8 @@ function filterToggleCategory(ct_slug, c_slug) {
  * @param {*} c_slug 
  */
 function showCategory(ct_slug, c_slug) {
+    userHasServer(); // a good moment to ask the user for his server
+
     filterstate[ct_slug][c_slug] = true;
     addHistory(ct_slug, c_slug, category_lookuptable[c_slug].name);
     renderFilterState();
@@ -2068,7 +2067,7 @@ function showLoginLink() {
 
     elem_avatar.src = '/images/avatar.svg';
     elem_userdd.classList.add("d-none");
-    elem_loginlink.classList.remove("d-none");
+    elem_loginlink.closest('li').classList.remove("d-none");
     elem_username.innerText = '';
 
     // set user to logged out
@@ -2087,7 +2086,7 @@ function handleLogin(username, avatar) {
     const elem_username = document.getElementById("navUsername");
     const elem_userdd = document.getElementById("userDropdown");
 
-    elem_loginlink.classList.add("d-none");
+    elem_loginlink.closest('li').classList.add("d-none");
     elem_userdd.classList.remove("d-none");
     elem_username.innerText = username;
 

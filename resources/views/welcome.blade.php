@@ -82,60 +82,22 @@
     <script>
         let loginmessage = '{!! Session::get('loginmessage') !!} ';
     </script>
-    <style>
-        .bd-placeholder-img {
-            font-size: 1.125rem;
-            text-anchor: middle;
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            user-select: none;
-        }
-
-        @media (min-width: 768px) {
-            .bd-placeholder-img-lg {
-                font-size: 3.5rem;
-            }
-        }
-
-        #map {
-            width: 100%;
-            height: 100%;
-            background-color: #292929;
-        }
-
-        .leaflet-control-coordinates {
-            color: #000000;
-        }
-    </style>
-
-
 </head>
 
 <body>
     <div class="wrapper">
         <!-- Sidebar -->
-        <aside id="sidebar">
+        <aside id="sidebar" class="collapsed">
             <div class="h-100" id="sidebardiv">
-                <nav class="navbar navbar-expand px-3 bg-secondary sticky-top">
-                    <button class="btn btn-sm" type="button" data-bs-theme="dark">
-                        <i class="fa-solid fa-hammer pe-2"></i>
-                    </button>
-                    <p>&nbsp;</p>
-                    <div class="ml-auto">
-                        <button class="btn btn-info btn-sm" type="button" data-bs-theme="dark" data-bs-toggle="modal"
-                            data-bs-target="#helpModal">
-                            <i class="fa-solid fa-circle-info"></i> Help</button>
+                <nav class="navbar navbar-expand sticky-top sidenav">
+                    <div class="sidebar-search">
+                        <form class="needs-validation" novalidate action="#">
+                            <input type="text" class="sidebar-textinput autocomplete" id="catsearch"
+                                placeholder="search for something" />
+                        </form>
                     </div>
                 </nav> <!-- Sidebar Navigation -->
                 <div id="sidebar-content">
-                    <div class="sidebar-search">
-                        <form class="needs-validation" novalidate action="#">
-                            <div>
-                                <input type="text" class="sidebar-textinput autocomplete" id="catsearch"
-                                    placeholder="search for something"/>
-                            </div>
-                        </form>
-                    </div>
                     <ul class="sidebar-nav" id="sidebarhistory">
                         <li class="sidebar-header">
                             <i class="fa-sharp fa-solid fa-clock-rotate-left"></i>
@@ -209,84 +171,99 @@
         </aside>
         <!-- Main Component -->
         <div class="main">
-            <nav class="navbar navbar-expand px-2 bg-primary">
-                <!-- Button for sidebar toggle -->
-                <button class="btn btn-sm" type="button" data-bs-theme="dark" id="asidetoggle">
-                    <i class="fa-solid fa-bars pe-2"></i>
-                </button>
-                <a class="navbar-brand" href="#" id="asidetoggle2">PaxmaP</a>
-                <div id="locationscopemsg" class="small"></div>
-                <div class="collapse navbar-collapse justify-content-end" id="navbarColor01">
-                    <ul class="navbar-nav">
-                        <li class="dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="ddserverbtn" role="button"
-                                data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fa-solid fa-globe"></i> Select your Server</a>
-                            <ul class="dropdown-menu" id="ddserverlist" aria-labelledby="ddserverbtn">
-                            </ul>
-                        </li>
+            <nav class="navbar navbar-expand-md bg-primary">
+                <div class="container-fluid px-0">
+                    <button class="btn btn-lg" type="button" data-bs-theme="dark" id="asidetoggle">
+                        <i class="fa-solid fa-angle-left pe-2"></i>
+                    </button>
+                    <a class="navbar-brand" href="#" id="asidetoggle2">PaxmaP</a>
+                    <div id="locationscopemsg" class="small"></div>
 
-                        <li class="dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="ddlangbtn" role="button"
-                                data-bs-toggle="dropdown" aria-expanded="false">
-                                <span class="fi fi-en"></span> English
-                            </a>
-                            <ul class="dropdown-menu" aria-labelledby="ddlangbtn">
-                                <li><a class="dropdown-item" href="#" data-pmap-lang="en"
-                                        onclick="onLangSelect(this);"><span class="fi fi-en"></span> English</a></li>
-                                <li><a class="dropdown-item" href="#" data-pmap-lang="de"
-                                        onclick="onLangSelect(this);"><span class="fi fi-de"></span> Deutsch</a></li>
-                                <li><a class="dropdown-item" href="#" data-pmap-lang="fr"
-                                        onclick="onLangSelect(this);"><span class="fi fi-fr"></span> Français</a></li>
-                            </ul>
-                        </li>
-
-                        <a class="nav-link" href="#" id="loginLink""><b>Login</b></a>
-
-                        <li class=" dropdown" id="userDropdown">
-                            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarProfile"
-                                role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <img src="" id="avatar" class="rounded-circle" height="26" alt="Avatar"
-                                    loading="lazy" />
-                                &nbsp;<span id="navUsername" class="navusername"></span>
-                            </a>
-                            <form>
-                                <ul class="dropdown-menu" style="left: -94px; width:230px;"
-                                    aria-labelledby="navbarProfile">
-                                    <li>
-                                        <h6 class="dropdown-header">Show locations for:</h6>
-                                    </li>
-                                    <li class="form-check" style="padding-left: 3em;">
-                                        <input class="form-check-input" type="radio" name="radioLocationScope"
-                                            id="radioScopeAll" checked>
-                                        <label class="form-check-label" for="radioScopeAll">
-                                            all
-                                        </label>
-                                    </li>
-                                    <li class="form-check" style="padding-left: 3em;">
-                                        <input class="form-check-input" type="radio" name="radioLocationScope"
-                                            id="radioScopeMe">
-                                        <label class="form-check-label" for="radioScopeMe">
-                                            only mine
-                                        </label>
-                                    </li>
-                                    <li class="form-check d-none" style="padding-left: 3em;">
-                                        <input class="form-check-input" type="radio" name="radioLocationScope"
-                                            id="radioScopeClan" disabled>
-                                        <label class="form-check-label" for="radioScopeClan" id="radioScopeClanLabel">
-                                            select Clan to enable
-                                        </label>
-                                    </li>
-                                    <li class="d-none"><a class="dropdown-item" href="#" id="selectClanLink">Select
-                                            Clan</a></li>
-                                    <li>
-                                        <hr class="dropdown-divider">
-                                    </li>
-                                    <li><a class="dropdown-item" href="#" id="logoutLink">Logout</a></li>
+                    <button class="navbar-toggler btn-sm" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation"><i
+                            class="fa-solid fa-bars pe-2"></i></button>
+                    <div class="collapse navbar-collapse justify-content-end" id="navbarSupportedContent">
+                        <ul class="navbar-nav ms-auto mt-2 mt-lg-0">
+                            <li class="nav-item main-item"><a class="nav-link" href="" data-bs-toggle="modal"
+                                    data-bs-target="#helpModal">
+                                    <i class="fa-solid fa-circle-info"></i> Help</a></li>
+                            <li class="dropdown main-item">
+                                <a class="nav-link dropdown-toggle" href="#" id="ddserverbtn" role="button"
+                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fa-solid fa-globe"></i> Select your Server</a>
+                                <ul class="dropdown-menu" id="ddserverlist" aria-labelledby="ddserverbtn">
                                 </ul>
-                            </form>
                             </li>
-                    </ul>
+
+                            <li class="dropdown main-item">
+                                <a class="nav-link dropdown-toggle" href="#" id="ddlangbtn" role="button"
+                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="fi fi-en"></span> English
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="ddlangbtn">
+                                    <li><a class="dropdown-item" href="#" data-pmap-lang="en"
+                                            onclick="onLangSelect(this);"><span class="fi fi-en"></span> English</a>
+                                    </li>
+                                    <li><a class="dropdown-item" href="#" data-pmap-lang="de"
+                                            onclick="onLangSelect(this);"><span class="fi fi-de"></span> Deutsch</a>
+                                    </li>
+                                    <li><a class="dropdown-item" href="#" data-pmap-lang="fr"
+                                            onclick="onLangSelect(this);"><span class="fi fi-fr"></span> Français</a>
+                                    </li>
+                                </ul>
+                            </li>
+
+                            <li class="nav-item main-item"><a class="nav-link" href="#" id="loginLink""><b>Login</b></a></li>
+
+                            <li class=" dropdown main-item" id="userDropdown">
+                                <a class="nav-link dropdown-toggle d-flex align-items-center" href="#"
+                                    id="navbarProfile" role="button" data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+                                    <img src="" id="avatar" class="rounded-circle" height="26" alt="Avatar"
+                                        loading="lazy" />
+                                    &nbsp;<span id="navUsername" class="navusername"></span>
+                                </a>
+                                <form>
+                                    <ul class="dropdown-menu" style="left: -94px; width:230px;"
+                                        aria-labelledby="navbarProfile">
+                                        <li>
+                                            <h6 class="dropdown-header">Show locations for:</h6>
+                                        </li>
+                                        <li class="form-check" style="padding-left: 3em;">
+                                            <input class="form-check-input" type="radio" name="radioLocationScope"
+                                                id="radioScopeAll" checked>
+                                            <label class="form-check-label" for="radioScopeAll">
+                                                all
+                                            </label>
+                                        </li>
+                                        <li class="form-check" style="padding-left: 3em;">
+                                            <input class="form-check-input" type="radio" name="radioLocationScope"
+                                                id="radioScopeMe">
+                                            <label class="form-check-label" for="radioScopeMe">
+                                                only mine
+                                            </label>
+                                        </li>
+                                        <li class="form-check d-none" style="padding-left: 3em;">
+                                            <input class="form-check-input" type="radio" name="radioLocationScope"
+                                                id="radioScopeClan" disabled>
+                                            <label class="form-check-label" for="radioScopeClan"
+                                                id="radioScopeClanLabel">
+                                                select Clan to enable
+                                            </label>
+                                        </li>
+                                        <li class="d-none"><a class="dropdown-item" href="#"
+                                                id="selectClanLink">Select
+                                                Clan</a></li>
+                                        <li>
+                                            <hr class="dropdown-divider">
+                                        </li>
+                                        <li><a class="dropdown-item" href="#" id="logoutLink">Logout</a></li>
+                                    </ul>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
             </nav>
             <main class=" content">
@@ -321,13 +298,13 @@
                     <div class="modal-body text-start bg-secondary">
                         <div>
                             <label for="loginusername" class="form-label mt-4">User Name</label>
-                            <input type="text" class="form-control" name="loginusername" aria-describedby="emailHelp"
-                                placeholder="Enter username" required>
+                            <input type="text" class="form-control" id="loginusername" name="loginusername"
+                                aria-describedby="emailHelp" placeholder="Enter username" required>
                         </div>
                         <div>
                             <label for="loginpassword" class="form-label mt-4">Password</label>
-                            <input type="password" class="form-control" name="loginpassword" placeholder="Password"
-                                autocomplete="off" required>
+                            <input type="password" id="loginpassword" class="form-control" name="loginpassword"
+                                placeholder="Password" autocomplete="off" required>
                         </div>
                     </div>
                     <div class="modal-footer justify-content-between">
@@ -374,7 +351,8 @@
                         <li><strong>Full Screen Mode</strong>: Find the full-screen switch in the top left corner of
                             the map.</li>
                         <li><strong>Tooltips</strong>: All locations have tooltips with their item names.</li>
-                        <li><strong>Marker Colors</strong>: Markers withan orange circle provide additional information in their tooltips. Markers with a light red background were created by you.</li>
+                        <li><strong>Marker Colors</strong>: Markers withan orange circle provide additional information
+                            in their tooltips. Markers with a light red background were created by you.</li>
 
                         <li><strong>Marker Details</strong>: Click on a location to view details.</li>
                         <li><strong>Sharing Locations</strong>: Use the "copy to clipboard" feature in the Marker Detail
@@ -387,14 +365,16 @@
                         <li><strong>Categories</strong>: Click on categories to open a list of all item types.</li>
                         <li><strong>Visibility Toggle</strong>: Click on orange circles to toggle the visibility of
                             items or item groups.</li>
-                        <li><strong>Orange Border</strong>: Items in the filter or history get an orange border to indicate the items are visible on the map.</li>
+                        <li><strong>Orange Border</strong>: Items in the filter or history get an orange border to
+                            indicate the items are visible on the map.</li>
                         <li><strong>History</strong>: The last enabled item is added to the history. Click on an
                             item in the history to show it on the map.</li>
                     </ul>
 
                     <h2>Presets</h2>
                     <ul>
-                        <li><strong>Saving Presets</strong>: Press "save" to save your current filter settings to your browser.</li>
+                        <li><strong>Saving Presets</strong>: Press "save" to save your current filter settings to your
+                            browser.</li>
                         <li><strong>Activating Presets</strong>: Click on a preset name to activate it.</li>
                         <li><strong>Renaming Presets</strong>: Double-click a preset name to rename it.</li>
                     </ul>
@@ -444,8 +424,9 @@
                         aria-label="Close">X</button>
                 </div>
                 <div class="modal-body bg-light text-dark">
-                    <div>As a first step please select the Pax Dei server you play on. This is neccessary because
-                        this map supports player build structures which appear only on one server.</div>
+                    <div>I looks like you should select the Pax Dei server you play on. This is neccessary because
+                        PaxmaP supports locations which appear only on one server like player build structures or
+                        roleplay locations.</div>
                     <div>&nbsp;</div>
                     <h2>select your Server</h2>
                     <div class="list-group" id="ddserverlistnew"></div>
@@ -597,25 +578,41 @@
     </template>
 
     <script>
-        // Open the modal on click of the Login link
-        document.getElementById('loginLink').addEventListener('click', function () {
-            var loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
-            loginModal.show();
+        window.addEventListener('DOMContentLoaded', event => {
+            // Open the modal on click of the Login link
+            document.getElementById('loginLink').addEventListener('click', function () {
+                var loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+                loginModal.show();
+            });
+
+            document.getElementById('asidetoggle').addEventListener('click', function () {
+                document.querySelector("#sidebar").classList.toggle("collapsed");
+            });
+            document.getElementById('asidetoggle2').addEventListener('click', function () {
+                document.querySelector("#sidebar").classList.toggle("collapsed");
+            });
+
+            // Run once on load
+            checkSidbarVisibility();
+
+            // Run on every resize
+            window.addEventListener('resize', checkSidbarVisibility);
+
+            // fix for BS5 modal blur issue: https://github.com/twbs/bootstrap/issues/41005
+            window.addEventListener('hide.bs.modal', () => {
+                if (document.activeElement instanceof HTMLElement) {
+                    document.activeElement.blur();
+                }
+            });
         });
 
-        document.getElementById('asidetoggle').addEventListener('click', function () {
-            document.querySelector("#sidebar").classList.toggle("collapsed");
-        });
-        document.getElementById('asidetoggle2').addEventListener('click', function () {
-            document.querySelector("#sidebar").classList.toggle("collapsed");
-        });
-
-        // fix for BS5 modal blur issue: https://github.com/twbs/bootstrap/issues/41005
-        window.addEventListener('hide.bs.modal', () => {
-            if (document.activeElement instanceof HTMLElement) {
-                document.activeElement.blur();
+        function checkSidbarVisibility() {
+            if (window.innerWidth >= 1000) {
+                document.getElementById('sidebar').classList.remove('collapsed');
+            } else {
+                document.getElementById('sidebar').classList.add('collapsed');
             }
-        });
+        }
     </script>
 
     <script src='common/butterup.min.js'></script>
