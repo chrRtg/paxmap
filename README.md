@@ -22,7 +22,7 @@ artisan storage:link
 ## Update
 
 php artisan permission:cache-reset
-php artisan view:clear
+php artisan permission:cache-reset
 php artisan view:cache
 php artisan filament:clear-cached-components
 

@@ -9,6 +9,7 @@ use Laravel\Socialite\Facades\Socialite;
 use Illuminate\Support\Facades\Http;
 use Exception;
 use Carbon\Carbon;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 
 use Illuminate\Support\Facades\Log;
 
@@ -54,7 +55,18 @@ class SocialiteController extends Controller
         $user->assignRole('guest');
         $user->removeRole('panel_user'); // don't know why the role is given, but let's revoke it, guest should not have access to backend
 
-        return redirect('/')->with('loginmessage', json_encode($success));
+        // avoid encrypting the cookie
+        EncryptCookies::except('pdtok');
+
+        return redirect(config('app.fe_url') . '/dclogin')
+            ->withCookie('pdtok',
+                $user->createToken('authToken')->plainTextToken,
+                60 * 24 * 30,              // Minutes to expire
+                '/',             // Path
+                null,            // Domain (null for default)
+                false,           // Secure (false means allow HTTP)
+                false )         // HttpOnly - set to false to allow JS access
+            ->with('loginmessage', json_encode($success));
     }
 
     protected function validateProvider($provider)

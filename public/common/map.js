@@ -47,7 +47,6 @@ const MAX_HISTORY_LEN = 8;
 // http://leafletjs.com/examples/crs-simple/crs-simple.html
 ////////////////////////////////////////////////////////////////////////////
 var yx = L.latLng;
-
 var xy = function (x, y) {
     if (L.Util.isArray(x)) { // When doing xy([x, y]);
         return yx(x[1], x[0]);
@@ -144,7 +143,7 @@ var MAPTILES = 'map_tiles';
 const url = new URL(window.location.href);
 if(url.searchParams.get('tmp')) {
     MAPTILES = 'map_tiles_tmp';
-} 
+}
 
 // array with basemaps is in the format understood by L.basemapsSwitcher
 const basemaps = [
@@ -216,7 +215,7 @@ checkMarkerHighlight();
 
 
 // fetch categories and locations from the API. If boh are fetched process them in fetchCategoriesAndLocations()
-const getloc_params = new URLSearchParams({ 
+const getloc_params = new URLSearchParams({
     scope: currentlocationscope,
     clan_id: (currentclan && JSON.parse(currentclan).id ? JSON.parse(currentclan).id : null),
 });
@@ -273,7 +272,7 @@ fetchCategoriesAndLocations().then(([categories, locations]) => {
 
 /**
  * Click and DoubleClick Event Listener for Marker Events.
- * 
+ *
  * Depending on if a click or doubleClick is detected the respective event handlers are called.
  * @param {*} e Marker-Event
  */
@@ -299,8 +298,8 @@ function onEventMarkerClick(e) {
 
 /**
  * On single click on a location open a information tooltip
- * 
- * @param {*} e 
+ *
+ * @param {*} e
  */
 function onMarkerInfo(e) {
     const marker = e.target;
@@ -312,7 +311,7 @@ function MarkerInfo(marker) {
     // if a marker is in Edit mode, cancel his edit state
    if (current_editmarker) {
         onCancelEditMarker(); // cancel previous marker
-        current_editmarker = null; 
+        current_editmarker = null;
     }
 
     var location_key = findLocationById(marker.options.myCustomId);
@@ -363,8 +362,8 @@ function MarkerInfo(marker) {
 
 /**
  * show MapTooltip
- * 
- * @param {*} marker_element 
+ *
+ * @param {*} marker_element
  */
 function showMapTooltip(marker_element) {
     destroyMapTooltip(); // destroy previous tooltip
@@ -408,8 +407,8 @@ function initMapTooltip() {
 
 
 /**
- * Destroy a map marker tooltip 
- * 
+ * Destroy a map marker tooltip
+ *
  * Popper instance gets destroyed, Tooltip hidden
  */
 function destroyMapTooltip() {
@@ -429,7 +428,7 @@ function destroyMapTooltip() {
  * @param {event} e - the event
  */
 function onMarkerEdit(e) {
-    
+
     // check if user has right to edit
     const marker = e.target;
     var location_key = findLocationById(marker.options.myCustomId);
@@ -846,10 +845,10 @@ function onSaveAddMarker(e) {
         .then(data => {
             if(data.method === 'created') {
                 toastSuccess('New location created');
-            } else { 
+            } else {
                 toastSuccess('New location discovered');
             }
-            // cleanUp 
+            // cleanUp
             if (obj_newmarker) {
                 map.removeLayer(arr_newmarkerlist[obj_newmarker.uuid]); // remove interim marker from map
                 arr_newmarkerlist[obj_newmarker.uuid] = null; // remove from array
@@ -911,9 +910,9 @@ function fetchServers() {
 }
 
 /**
- * Initializes the server list dropdown 
+ * Initializes the server list dropdown
  * for the list in the header and the new User modal
- * 
+ *
  * @param {Array} servers - An array of server objects.
  */
 function initServers(servers) {
@@ -1095,7 +1094,7 @@ function BuildCategorySelection(mapobjectcategories) {
 
 /**
  * Check if the user has the permission to add some kind of marker
- * @param {*} location_type 
+ * @param {*} location_type
  * @returns bool
  */
 function checkAddMarkerPermission(location_type) {
@@ -1106,11 +1105,11 @@ function checkAddMarkerPermission(location_type) {
 
     if (location_type === 'location') {
         return true; // any logged in user can add locations
-    } 
+    }
 
     if (location_type === 'text') {
         return checkPermission('force_delete_any_pdlocation'); // funny to use force_delete_any_pdlocation for this kind of check
-    } 
+    }
 
     return false; // unknown location type, do not allow adding
 }
@@ -1132,8 +1131,8 @@ function fillMapdata(locations, mapdata) {
 
 /**
  * Put a location marker to the map.
- * @param {*} location 
- * @returns 
+ * @param {*} location
+ * @returns
  */
 function addMarkerToMap(location) {
 
@@ -1150,7 +1149,7 @@ function addMarkerToMap(location) {
     if (!mapdata[currentmapname]['mapdatalayer'][ctSlug][cSlug]) {
         return;
     }
-    
+
     let marker = null;
     switch (location.loc_type) {
         case 'location':
@@ -1470,8 +1469,8 @@ function filterToggleCategory(ct_slug, c_slug) {
 
 /**
  * show a category item on the map, add it to the history and activate category
- * @param {*} ct_slug 
- * @param {*} c_slug 
+ * @param {*} ct_slug
+ * @param {*} c_slug
  */
 function showCategory(ct_slug, c_slug) {
     userHasServer(); // a good moment to ask the user for his server
@@ -1484,8 +1483,8 @@ function showCategory(ct_slug, c_slug) {
 
 /**
  * hide a category item on the map, eactivate category in filter
- * @param {*} ct_slug 
- * @param {*} c_slug 
+ * @param {*} ct_slug
+ * @param {*} c_slug
  */
 function hideCategory(ct_slug, c_slug) {
     filterstate[ct_slug][c_slug] = false;
@@ -1634,7 +1633,7 @@ var presetitemtext = '';
 
 /**
  * Initialize Presets
- * 
+ *
  */
 function initPreset() {
     // show Presets, make them editable and add event listeners
@@ -1645,9 +1644,9 @@ function initPreset() {
 
 /**
  * Initialize the preset item
- * 
- * @param {*} presetid 
- * @returns 
+ *
+ * @param {*} presetid
+ * @returns
  */
 function initPresetElem(presetid) {
     // load preset in local object
@@ -1670,7 +1669,7 @@ function initPresetElem(presetid) {
 
 /**
  * Make Preset-Element editable on double click, Handle regular click
- * 
+ *
  * @param {*} presetid Element to become editable
  */
 function initPresetEditable(presetid) {
@@ -1710,7 +1709,7 @@ function initPresetEditable(presetid) {
         }
     });
 
-    // after click wait some milliseconds. If the element remain not editable it's a click. 
+    // after click wait some milliseconds. If the element remain not editable it's a click.
     // If it becomes editable, the click was just the first of the doubleclick
     element.addEventListener('click', function (e) {
         //console.log('click elem ' + e.detail);
@@ -1726,8 +1725,8 @@ function initPresetEditable(presetid) {
 
 /**
  * Save the new preset name in local storage
- * 
- * @param {*} presetelem 
+ *
+ * @param {*} presetelem
  */
 function setPresetName(presetelem) {
     // check if preset name had changed
@@ -1750,8 +1749,8 @@ function setPresetName(presetelem) {
 
 /**
  * Load and activate the selected preset
- * 
- * @param {*} elemname 
+ *
+ * @param {*} elemname
  */
 function activatePreset(elemname) {
     // load preset in local object
@@ -1769,8 +1768,8 @@ function activatePreset(elemname) {
 
 /**
  * Save current filterstate as a preset
- * 
- * @param {*} elemid 
+ *
+ * @param {*} elemid
  */
 function saveAsPreset(elemid) {
     const presetelem = document.getElementById(elemid);
@@ -2077,7 +2076,7 @@ function showLoginLink() {
 
 /**
  * Called after a successfull Login.
- * 
+ *
  * Hides the Login Link and shows the User Dropdown and populates the Username and Avatar
  * @param {*} username
  */
@@ -2153,12 +2152,12 @@ function LocationScopeRadiosInit() {
                 locscopemsg.textContent = 'only your and your clan locations';
             } else {
                 document.getElementById('radioScopeAll').checked = true;
-                currentlocationscope = 'all'; 
+                currentlocationscope = 'all';
                 locscopemsg.textContent = '';
         }
             break;
     }
-}      
+}
 
 
 /**
@@ -2225,8 +2224,8 @@ function initClan() {
 /**
  * Handler for the select clan link click in the profile dropdown
  * On Click the modal for clan selection is shown
- * 
- * @param {*} evt 
+ *
+ * @param {*} evt
  */
 function selectClanLinkClickHandler(evt) {
     const selectClanModalElement = document.getElementById('clanselectModal');
@@ -2237,8 +2236,8 @@ function selectClanLinkClickHandler(evt) {
 
 /**
  * Prepare list of clans in the clan select modal
- * 
- * @param {*} clans 
+ *
+ * @param {*} clans
  */
 function initClanSelect(clans) {
     const clanddnew_tpl = document.querySelector("#tplddclans");
@@ -2259,7 +2258,7 @@ function initClanSelect(clans) {
 
 /**
  * Handler for the clan selection in the clan select modal
- * @param {*} evt 
+ * @param {*} evt
  */
 function onclanSelect(evt) {
     evt.preventDefault();
@@ -2279,8 +2278,8 @@ function onclanSelect(evt) {
 
 
 /**
- * Setter for the clan radio label  
- * @param {*} clanname 
+ * Setter for the clan radio label
+ * @param {*} clanname
  */
 function setClanRadioLabel(clanname) {
     const elem_clanRadioLabel = document.getElementById('radioScopeClanLabel');
@@ -2292,7 +2291,7 @@ function setClanRadioLabel(clanname) {
 
 /**
  * find Clan in userprofile.user.guild_list by id
- * @param {*} needle 
+ * @param {*} needle
  * @returns Guild Object or undefined if not found
  */
 function getClanByID(needle) {
@@ -2393,7 +2392,7 @@ function getUserMapSettings() {
 
 /**
  * If a "p" parameter is given in the URL one location should be highlighted
- * 
+ *
  */
 function checkMarkerHighlight() {
     // did we got a position from the get parameter?
@@ -2411,8 +2410,8 @@ function checkMarkerHighlight() {
 /**
  * Calback after fetch single location in checkMarkerHighlight()
  * prepare neccessary actions to show detailed location
- * 
- * @param {*} data 
+ *
+ * @param {*} data
  */
 function setMarkerHighlight(data) {
     if (data.length == 1) {
@@ -2510,9 +2509,9 @@ function getUserHistory() {
 /**
  * Switch Maps via basemapsSwitch
  * mimicks ui switch
- * 
- * @param {*} mapid 
- * @param {*} maptechname 
+ *
+ * @param {*} mapid
+ * @param {*} maptechname
  */
 function basemapSwithMap(mapid, maptechname) {
     if (mapdata[currentmapname]['mapid'] != mapid) {
@@ -2646,7 +2645,7 @@ function initCategorySearch() {
     let ac_data = new Array();
     for (const [ckey, cvalue] of Object.entries(category_lookuptable)) {
         ac_data.push({
-            label: cvalue.name, 
+            label: cvalue.name,
             value: ckey + '|' + cvalue.ct
         });
     }
@@ -2659,9 +2658,9 @@ function initCategorySearch() {
 /**
  * onEnter handler for Category search.
  * put found item to history, topmost position, activate filter and show on map
- * 
- * @param {*} label 
- * @param {*} value 
+ *
+ * @param {*} label
+ * @param {*} value
  */
 function onCategorySearched(label, value) {
 
@@ -2794,7 +2793,7 @@ function toastError(msg, title) {
 
 /**
  * Set font size of all text-markers according to the zoom factor
- * @param {*} zoom 
+ * @param {*} zoom
  */
 function textSizeByZoom(zoom = 1) {
     var factor = 1 + (zoom - 1) * 0.5;
@@ -2806,9 +2805,9 @@ function textSizeByZoom(zoom = 1) {
 
 /**
  * Select the inner Text of the element
- * 
+ *
  * taken from https://stackoverflow.com/questions/6139107/programmatically-select-text-in-a-contenteditable-html-element
- * @param {*} el 
+ * @param {*} el
  */
 function selectElementContents(el) {
     var range = document.createRange();
@@ -2821,10 +2820,10 @@ function selectElementContents(el) {
 
 /**
  * Removes a GET Parameter from the browser location URL
- * 
+ *
  * After a page has been called with the parameter we remove him.
- * 
- * @param {*} paramName 
+ *
+ * @param {*} paramName
  */
 function removeURLParameter(paramName) {
     const url = new URL(window.location.href);
@@ -2835,8 +2834,8 @@ function removeURLParameter(paramName) {
 
 /**
  * Copy text to clipboard
- * 
- * @param {*} text 
+ *
+ * @param {*} text
  */
 function copyToClipboard(text) {
     if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
