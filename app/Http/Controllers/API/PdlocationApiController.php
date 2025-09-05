@@ -8,8 +8,9 @@ use App\Models\Pdlocation;
 use App\Models\Pddiscoveredlocation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Laravel\Sanctum\PersonalAccessToken;
+
+use Illuminate\Support\Facades\Log;
 
 class PdlocationApiController extends BaseController
 {
@@ -35,10 +36,17 @@ class PdlocationApiController extends BaseController
         // get the user ID if the user is authenticated
         $user_id = null;
         // get the authenticated user ID from Sanctum token
-        $token = PersonalAccessToken::findToken($request->cookie('atok'));
+        $token = PersonalAccessToken::findToken($request->cookie('pdtok'));
+        if(!$token) {
+            // try to get the token from the Bearer token as well
+            $token = PersonalAccessToken::findToken($request->bearerToken());
+        }
+
         if($token) {
             $user_id = $token->tokenable_id;
         }
+
+        Log::info('pdlocation fetch, was able to extract a user_id: ' . $user_id);
 
         // Return the locations as a JSON response
         return response()->json(
@@ -135,7 +143,7 @@ class PdlocationApiController extends BaseController
      * This method creates a new Pdlocation resource with the provided data.
      * It authorizes the user, sets the user_id to the current authenticated user,
      * validates the input data, and stores the new Pdlocation in the database.
-     * 
+     *
      * If the location already exists, it retrieves the existing one instead of creating a new entry.
      *
      * @param \App\Http\Requests\Admin\PdlocationStoreRequest $request The request object containing the data for the new Pdlocation.
@@ -152,7 +160,7 @@ class PdlocationApiController extends BaseController
         // check for duplicate location
         $location_original = $this->checkDuplicate($request);
         if (!$location_original->isEmpty()) {
-            // we have a duplicate location            
+            // we have a duplicate location
             $location_id = $location_original->first()->id;
             $method = 'discovered';
         } else {
@@ -310,18 +318,18 @@ class PdlocationApiController extends BaseController
         $categories = DB::table('categories')
             ->join('categorytypes', 'categorytypes.id', '=', 'categories.categorytype_id')
             ->select([
-                "categories.id as cat_id", 
-                "categories.name as cat_name", 
-                "categories.name_de as cat_name_de", 
-                "categories.name_fr as cat_name_fr", 
-                "categories.slug as cat_slug", 
-                "categories.file as cat_icon", 
-                "categories.categorytype_id as cattype_id", 
+                "categories.id as cat_id",
+                "categories.name as cat_name",
+                "categories.name_de as cat_name_de",
+                "categories.name_fr as cat_name_fr",
+                "categories.slug as cat_slug",
+                "categories.file as cat_icon",
+                "categories.categorytype_id as cattype_id",
                 "categories.type as loc_type",
-                "categorytypes.name as cattype_name", 
-                "categorytypes.name_de as cattype_name_de", 
-                "categorytypes.name_fr as cattype_name_fr", 
-                "categorytypes.machine_name as cattype_slug", 
+                "categorytypes.name as cattype_name",
+                "categorytypes.name_de as cattype_name_de",
+                "categorytypes.name_fr as cattype_name_fr",
+                "categorytypes.machine_name as cattype_slug",
                 "categorytypes.mapspecific as cattype_mapspec"])
             ->where('categories.enabled', 1)
             ->orderBy('categorytypes.machine_name')

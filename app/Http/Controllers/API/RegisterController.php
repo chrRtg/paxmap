@@ -55,7 +55,7 @@ class RegisterController extends BaseController
     {
         if (Auth::attempt(['name' => $request->name, 'password' => $request->password])) {
             $user = Auth::user();
-            $success['token'] = $user->createToken('MyApp')->plainTextToken;
+            $success['token'] = $user->createToken('pdtok')->plainTextToken;
             $success['name'] = $user->name;
 
 // $role = $user->assignRole('guest');

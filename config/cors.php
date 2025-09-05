@@ -15,11 +15,11 @@ return [
     |
     */
 
-    'paths' =>['api/*', 'sanctum/csrf-cookie', 'login', 'logout', 'register'],
+    'paths' =>['api/*', 'sanctum/csrf-cookie'],
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => [env('FE_URL', 'https://your-frontend-domain.com'), 'http://localhost:8008', 'http://localhost:5002'],  // Your front-end origin
+    'allowed_origins' => [env('FRONTEND_URL', 'https://localhost'), 'http://localhost:8008', 'http://localhost:5002'],  // Your front-end origin
 
     'allowed_origins_patterns' => [],
 
