@@ -43,19 +43,20 @@ class SocialiteController extends Controller
                 'password' => bin2hex(random_bytes(12))
             ]
         );
-        $success['token'] = $user->createToken('MyApp')->plainTextToken;
-        $success['name'] = $dcUser->name;
-        $success['avatar'] = $dcUser->avatar;
+        $token = $user->createToken('MyApp')->plainTextToken;
+
 
         $user->lastlogin = Carbon::now();
         $user->guild_list = $this->reduceGuildsToIdName($dcGuilds);
+        $user->social_name = $dcUser->name;
+        $user->social_avatar = $dcUser->avatar;
         $user->save();
 
         $user->assignRole('guest');
         $user->removeRole('panel_user'); // don't know why the role is given, but let's revoke it, guest should not have access to backend
 
         // add the token as a rot13 encoded url param to avoid storing it in a cookie cause a cookie must be insecure in order to allow a VUE3 App to read it
-        return redirect(config('app.frontend_url') . '/dclogin?dcid=' . urlencode(str_rot13($success['token'])));
+        return redirect(config('app.frontend_url') . '/dclogin?dcid=' . urlencode(str_rot13($token)));
 ;
     }
 
