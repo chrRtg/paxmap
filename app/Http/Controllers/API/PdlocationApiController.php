@@ -238,7 +238,10 @@ class PdlocationApiController extends BaseController
             return $this->sendError('Failure', 'you are not allowed to delete this locations');
         }
 
-        return response()->json(['message' => 'PDLocation deleted successfully'], 200);
+        return response()->json([
+            'id' => $id,
+            'message' => 'PDLocation deleted successfully'
+        ], 200);
     }
 
 
