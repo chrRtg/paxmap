@@ -1,6 +1,3 @@
 User-agent: *
-Disallow: /admin
-Disallow: /login
-Allow: /
+Disallow: /
 
-Sitemap: https://map.paxtools.info/sitemap.xml
