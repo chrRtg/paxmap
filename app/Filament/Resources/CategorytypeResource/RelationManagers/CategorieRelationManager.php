@@ -34,6 +34,12 @@ class CategorieRelationManager extends RelationManager
             Forms\Components\TextInput::make('name_fr')
                 ->maxLength(80), // max char 255
 
+            Forms\Components\TextInput::make('name_es')
+                ->maxLength(80), // max char 255
+
+            Forms\Components\TextInput::make('name_pl')
+                ->maxLength(80), // max char 255
+
             Forms\Components\Checkbox::make('enabled'),
             Forms\Components\Checkbox::make('public'),
             Forms\Components\Select::make('type')
@@ -77,6 +83,10 @@ class CategorieRelationManager extends RelationManager
                 Tables\Columns\TextColumn::make('name_de')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('name_fr')
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('name_es')
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('name_pl')
                     ->sortable(),
             ])
             ->filters([

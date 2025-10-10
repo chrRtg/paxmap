@@ -44,6 +44,12 @@ class CategorytypeResource extends Resource
                 Forms\Components\TextInput::make('name_fr')
                     ->maxLength(80), // max char 255
 
+                Forms\Components\TextInput::make('name_es')
+                    ->maxLength(80), // max char 255
+
+                Forms\Components\TextInput::make('name_pl')
+                    ->maxLength(80), // max char 255
+
                 Forms\Components\Checkbox::make('is_flat'),
                 Forms\Components\Checkbox::make('mapspecific'),
 
@@ -78,7 +84,7 @@ class CategorytypeResource extends Resource
             ->actions([
                 RelationManagerAction::make('categorie-relation-manager')
                     ->label('Categories')
-                    ->relationManager(CategorieRelationManager::make()),                
+                    ->relationManager(CategorieRelationManager::make()),
                 Tables\Actions\EditAction::make(),
                     ])
             ->bulkActions([

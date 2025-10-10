@@ -23,6 +23,8 @@ class Categorie extends Model
         'type',
         'name_de',
         'name_fr',
+        'name_es',
+        'name_pl',
         'categorytype_id',
         'file',
     ];

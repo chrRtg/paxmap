@@ -325,6 +325,8 @@ class PdlocationApiController extends BaseController
                 "categories.name as cat_name",
                 "categories.name_de as cat_name_de",
                 "categories.name_fr as cat_name_fr",
+                "categories.name_es as cat_name_es",
+                "categories.name_pl as cat_name_pl",
                 "categories.slug as cat_slug",
                 "categories.file as cat_icon",
                 "categories.categorytype_id as cattype_id",
@@ -332,6 +334,8 @@ class PdlocationApiController extends BaseController
                 "categorytypes.name as cattype_name",
                 "categorytypes.name_de as cattype_name_de",
                 "categorytypes.name_fr as cattype_name_fr",
+                "categorytypes.name_es as cattype_name_es",
+                "categorytypes.name_pl as cattype_name_pl",
                 "categorytypes.machine_name as cattype_slug",
                 "categorytypes.mapspecific as cattype_mapspec"])
             ->where('categories.enabled', 1)

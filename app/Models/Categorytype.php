@@ -20,6 +20,8 @@ class Categorytype extends Model
         'mapspecific',
         'name_de',
         'name_fr',
+        'name_es',
+        'name_pl',
     ];
 
     /**
