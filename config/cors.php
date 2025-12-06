@@ -19,7 +19,7 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => [env('FRONTEND_URL', 'https://localhost'), 'http://localhost:8008', 'http://localhost:5001', 'http://localhost:5002'],  // Your front-end origin
+    'allowed_origins' => [env('FRONTEND_URL', 'https://localhost'), 'http://localhost:8008', 'http://localhost:5003', 'http://localhost:5001', 'http://localhost:5002'],  // Your front-end origin
 
     'allowed_origins_patterns' => [],
 

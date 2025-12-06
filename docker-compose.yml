@@ -28,7 +28,7 @@ services:
     # DATABASE (MySQL)
     ####################################################################################################
     db:
-        image: mysql:8.1
+        image: mysql:8.4
         ports:
             - 3306:3306
         volumes:
@@ -132,4 +132,4 @@ services:
     #         - PGADMIN_DEFAULT_EMAIL=admin@admin.com
     #         - PGADMIN_DEFAULT_PASSWORD=password
     #     depends_on:
-    #         - db
+    #         - dbq

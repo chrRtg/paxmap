@@ -17,6 +17,7 @@ yarn-error.log
 /.idea
 /.vscode
 database/seeders/AdminMenuSeeder.php
+database/dumps/
 public/__index_template.html
 public/__index.html
 resources/views/_welcome.blade.php
