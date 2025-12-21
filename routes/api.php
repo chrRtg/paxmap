@@ -6,6 +6,7 @@ use App\Http\Controllers\API\RegisterController;
 use App\Http\Controllers\SocialiteController;
 use App\Http\Controllers\API\PdlocationApiController;
 use App\Http\Controllers\API\PdserverApiController;
+use App\Http\Controllers\API\PdgalleryController;
 
 // Route::get('/user', function (Request $request) {
 //     return $request->user();
@@ -28,6 +29,7 @@ Route::get('categories', [PdlocationApiController::class, 'categories']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('pdlocations', [PdlocationApiController::class, 'create']);
+    Route::post('pdgallery', [PdgalleryController::class, 'store']);
     Route::put('pdlocations/{id}', [PdlocationApiController::class, 'update']);
     Route::delete('pdlocations/{id}', [PdlocationApiController::class, 'delete']);
     Route::get('logout', [RegisterController::class, 'logout']);

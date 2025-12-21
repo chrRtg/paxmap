@@ -15,20 +15,26 @@ return [
     |
     */
 
-    'paths' =>['api/*', 'sanctum/csrf-cookie'],
-
+    'paths' => ['api/*', 'sanctum/csrf-cookie'],
     'allowed_methods' => ['*'],
-
-    'allowed_origins' => [env('FRONTEND_URL', 'https://localhost'), 'http://localhost:8008', 'http://localhost:5003', 'http://localhost:5001', 'http://localhost:5002'],  // Your front-end origin
-
+    // 'allowed_origins' => ['*'],
+    'allowed_origins' => [
+        env('FRONTEND_URL', 'http://localhost'),
+        'http://localhost:5002', // Vue dev
+        'http://localhost:8008',
+        'http://localhost:5003',
+        'http://localhost:5001',
+    ],
+    // Allow any localhost/127.0.0.1 port (handy for dev servers)
     'allowed_origins_patterns' => [],
-
-    'allowed_headers' => ['*'],
-
+    'allowed_headers' => [
+        'Content-Type',
+        'X-Requested-With',
+        'Authorization',
+        'Accept',
+        'Origin',
+    ],
     'exposed_headers' => [],
-
     'max_age' => 0,
-
     'supports_credentials' => true,
-
 ];
