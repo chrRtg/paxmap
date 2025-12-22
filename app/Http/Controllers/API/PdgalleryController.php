@@ -63,8 +63,6 @@ Log::debug($request->all());
 
             // Store on the public disk under gallery/
             $path = $file->storeAs('gallery', $filename, 'public');
-Log::debug("#### file path: " . print_r($path, true) );
-Log::debug("#### file name: " . print_r($filename, true) );
 
             $saved[] = [
                 'original_name' => $originalName,
@@ -76,6 +74,8 @@ Log::debug("#### file name: " . print_r($filename, true) );
         }
 
 Log::debug('###################### PDgalleryController store image saved');
+Log::debug("#### file path: " . print_r($path, true) );
+Log::debug("#### file name: " . print_r($filename, true) );
 Log::debug(print_r($saved, true) );
 
         return response()->json([
