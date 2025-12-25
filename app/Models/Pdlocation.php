@@ -64,4 +64,14 @@ class Pdlocation extends Model
     {
         return $this->belongsTo(Map::class);
     }
+
+    /**
+     * Get the pdgallery images for the Pdlocation.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function pdgalleryimages()
+    {
+        return $this->hasMany(Pdgalleryimage::class);
+    }
 }

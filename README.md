@@ -26,6 +26,8 @@ php artisan permission:cache-reset
 php artisan view:cache
 php artisan filament:clear-cached-components
 
+php artisan route:clear; php artisan cache:clear; php artisan config:clear
+
 ### Update 'locales'
 import po_fr.sql and po_de.sql
 php artisan migrate

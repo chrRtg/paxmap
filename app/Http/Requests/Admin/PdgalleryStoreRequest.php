@@ -3,6 +3,8 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class PdgalleryStoreRequest extends FormRequest
 {
@@ -21,7 +23,28 @@ class PdgalleryStoreRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [];
+        return [
+            'file' => 'required',
+            'user_id' => 'required',
+            'pdserver_id' => 'required',
+            'pdlocation_id' => 'required',
+            'description' => 'nullable|string',
+        ];
     }
 
+    /**
+     * Handle a failed validation attempt.
+     *
+     * @param  \Illuminate\Contracts\Validation\Validator  $validator
+     * @return void
+     *
+     * @throws \Illuminate\Http\Exceptions\HttpResponseException
+     */
+    protected function failedValidation(Validator $validator)
+    {
+        throw new HttpResponseException(response()->json([
+            'message' => 'Validation failed',
+            'errors' => $validator->errors()
+        ], 422));
+    }
 }

@@ -14,4 +14,14 @@ class Pdserver extends Model
         'region',
         'name'
     ];
+
+    /**
+     * Get the pdgallery images for the Pdserver.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function pdgalleryimages()
+    {
+        return $this->hasMany(Pdgalleryimage::class);
+    }
 }

@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Pdgalleryimage extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'path',
+        'filename',
+        'user_id',
+        'pdserver_id',
+        'pdlocation_id',
+    ];
+
+    /**
+     * Get the User that owns the Pdgalleryimage.
+     *
+     * @return BelongsTo
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Get the Pdserver associated with the Pdgalleryimage.
+     *
+     * @return BelongsTo
+     */
+    public function pdserver(): BelongsTo
+    {
+        return $this->belongsTo(Pdserver::class);
+    }
+
+    /**
+     * Get the Pdlocation associated with the Pdgalleryimage.
+     *
+     * @return BelongsTo
+     */
+    public function pdlocation(): BelongsTo
+    {
+        return $this->belongsTo(Pdlocation::class);
+    }
+
+    /**
+     * Get the votings for the Pdgalleryimage.
+     *
+     * @return HasMany
+     */
+    public function votings(): HasMany
+    {
+        return $this->hasMany(Pdgalleryvoting::class, 'pdgalleryimage_id');
+    }
+}
