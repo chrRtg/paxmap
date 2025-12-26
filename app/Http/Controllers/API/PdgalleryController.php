@@ -17,8 +17,13 @@ class PdgalleryController extends BaseController
      */
     public function store(PdgalleryStoreRequest $request)
     {
+        if (!auth()->user()->can('create_pdgalleryimage')) {
+            return $this->sendError('Failure', 'you are not allowed to create images');
+        }
+
         $file = $request->file('file');
         $userId = $request->input('user_id');
+        $pdlocationId = $request->input('pdlocation_id');
 
         // Generate subdirectory name in MMYY format (e.g., 1225 for December 2025)
         $subdir = now()->format('my'); // my = month (01-12) + year (last 2 digits)
@@ -46,21 +51,34 @@ class PdgalleryController extends BaseController
 
         $path = $directory . '/' . $filename;
 
+        // after we successfully store the file, we can create the database record
+        Pdgalleryimage::create([
+            'user_id' => $userId,
+            'pdserver_id' => $request->input('pdserver_id'),
+            'pdlocation_id' => $pdlocationId,
+            'filename' => $filename,
+            'path' => $path,
+            'description' => $request->input('description')
+        ]);
+
+        // Ensure the user has no more than 4 images for this location; remove older ones if necessary
+        $images = Pdgalleryimage::where('user_id', $userId)
+            ->where('pdlocation_id', $pdlocationId)
+            ->orderBy('created_at', 'desc')  // Newest first
+            ->get();
+
+        if ($images->count() > 4) {
+            $toDelete = $images->skip(4);  // Older images beyond the 4 newest
+            foreach ($toDelete as $oldImage) {
+                // Delete the file from storage
+                Storage::disk('public')->delete($oldImage->path);
+                // Delete the database record
+                $oldImage->delete();
+            }
+        }
+
         return response()->json([
             'message' => 'File uploaded successfully',
-            'file' => [
-                'original_name' => $file->getClientOriginalName(),
-                'stored_path' => $path,
-                'url' => Storage::disk('public')->url($path),
-                'mime_type' => $file->getClientMimeType(),
-                'size' => filesize($fullPath),
-            ],
-            'metadata' => [
-                'user_id' => $request->input('user_id'),
-                'pdserver_id' => $request->input('pdserver_id'),
-                'pdlocation_id' => $request->input('pdlocation_id'),
-                'description' => $request->input('description'),
-            ],
         ], 201);
     }
 }
