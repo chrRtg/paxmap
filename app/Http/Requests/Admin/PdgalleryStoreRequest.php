@@ -24,11 +24,11 @@ class PdgalleryStoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'file' => 'required',
-            'user_id' => 'required',
-            'pdserver_id' => 'required',
-            'pdlocation_id' => 'required',
-            'description' => 'nullable|string',
+            'file' => 'required|file|mimes:jpg,jpeg,png,gif,webp|max:10240', // max 10MB
+            'user_id' => 'required|integer',
+            'pdserver_id' => 'required|integer',
+            'pdlocation_id' => 'required|integer',
+            'description' => 'nullable|string|max:1000',
         ];
     }
 
