@@ -6,8 +6,7 @@ use App\Http\Controllers\API\BaseController as BaseController;
 use App\Http\Requests\Admin\PdgalleryStoreRequest;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Log;
+use App\Models\Pdgalleryimage;
 use Intervention\Image\Laravel\Facades\Image;
 
 class PdgalleryController extends BaseController
