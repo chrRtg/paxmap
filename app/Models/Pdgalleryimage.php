@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -58,5 +59,20 @@ class Pdgalleryimage extends Model
     public function votings(): HasMany
     {
         return $this->hasMany(Pdgalleryvoting::class, 'pdgalleryimage_id');
+    }
+
+    /**
+     * Categories associated with this gallery image.
+     *
+     * @return BelongsToMany
+     */
+    public function categories(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Pdgallerycategory::class,
+            'pdgallerycategory_pdgalleryimage',
+            'pdgalleryimage_id',
+            'pdgallerycategory_id'
+        )->withTimestamps();
     }
 }
