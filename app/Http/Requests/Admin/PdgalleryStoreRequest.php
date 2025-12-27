@@ -28,7 +28,9 @@ class PdgalleryStoreRequest extends FormRequest
             'user_id' => 'required|integer',
             'pdserver_id' => 'nullable|integer',
             'pdlocation_id' => 'required|integer',
-            'description' => 'nullable|string|max:1000',
+            'description' => 'nullable|string|max:4000',
+            'pdgallerycategory_id' => 'nullable|array',
+            'pdgallerycategory_id.*' => 'integer|exists:pdgallerycategories,id',
         ];
     }
 

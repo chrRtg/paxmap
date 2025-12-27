@@ -16,6 +16,8 @@ return new class extends Migration
             $table->bigIncrements('id');
             $table->string('path');
             $table->string('filename');
+            // Optional description, validated to max 4000 chars at application level
+            $table->text('description')->nullable();
             $table->unsignedBigInteger('user_id')->index('pdgalleryimages_user_id_foreign');
             $table->unsignedBigInteger('pdserver_id')->nullable()->index('pdgalleryimages_pdserver_id_foreign');
             $table->unsignedBigInteger('pdlocation_id')->nullable()->index('pdgalleryimages_pdlocation_id_foreign');

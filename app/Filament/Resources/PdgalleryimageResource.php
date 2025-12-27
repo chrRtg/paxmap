@@ -38,6 +38,9 @@ class PdgalleryimageResource extends Resource
                     ->relationship('pdserver', 'name'),
                 Forms\Components\Select::make('pdlocation_id')
                     ->relationship('pdlocation', 'id'),
+                Forms\Components\Textarea::make('description')
+                    ->rows(3)
+                    ->maxLength(4000),
             ]);
     }
 
@@ -45,19 +48,32 @@ class PdgalleryimageResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('path')
-                    ->searchable(),
-                Tables\Columns\TextColumn::make('filename')
-                    ->searchable(),
+                Tables\Columns\ImageColumn::make('path')
+                    ->disk('public')
+                    ->height(128)
+                    ->label('Image'),
                 Tables\Columns\TextColumn::make('user.name')
-                    ->numeric()
+                    ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('pdserver.name')
                     ->numeric()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('pdlocation.id')
-                    ->numeric()
+                Tables\Columns\TextColumn::make('pdlocation.categorie.categoryType.name')
+                    ->label('Category Type')
                     ->sortable(),
+                Tables\Columns\TextColumn::make('pdlocation.categorie.name')
+                    ->label('Category')
+                    ->sortable(),
+                Tables\Columns\TagsColumn::make('categories')
+                    ->label('Gallery Categories')
+                    // Use slug since Pdgallerycategory has no generic `name` field
+                    ->state(fn (\App\Models\Pdgalleryimage $record) => $record->categories->pluck('slug')->all())
+                    ->separator(', ')
+                    ->searchable(),
+                Tables\Columns\TextColumn::make('description')
+                    ->label('Description')
+                    ->wrap()
+                    ->toggleable(isToggledHiddenByDefault: false),
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -68,10 +84,22 @@ class PdgalleryimageResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('user')
+                    ->label('User')
+                    ->relationship('user', 'name')
+                    ->searchable(),
+                Tables\Filters\SelectFilter::make('categorie')
+                    ->label('Category')
+                    ->relationship('pdlocation.categorie', 'name')
+                    ->searchable(),
+                Tables\Filters\SelectFilter::make('categories')
+                    ->label('Gallery Categories')
+                    ->relationship('categories', 'slug')
+                    ->multiple()
+                    ->searchable(),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -91,8 +119,6 @@ class PdgalleryimageResource extends Resource
     {
         return [
             'index' => Pages\ListPdgalleryimages::route('/'),
-            'create' => Pages\CreatePdgalleryimage::route('/create'),
-            'edit' => Pages\EditPdgalleryimage::route('/{record}/edit'),
         ];
     }
 }

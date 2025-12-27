@@ -9,6 +9,8 @@ use Illuminate\Support\Str;
 use App\Models\Pdgalleryimage;
 use Intervention\Image\Laravel\Facades\Image;
 
+use Illuminate\Support\Facades\Log;
+
 class PdgalleryController extends BaseController
 {
     /**
@@ -37,7 +39,7 @@ class PdgalleryController extends BaseController
 
         // Create directory if it doesn't exist
         $directory = 'gallery/' . $subdir;
-        Storage::disk('public')->makeDirectory($directory, 0755, true);
+        Storage::disk('public')->makeDirectory($directory);
 
         // Store the resized image as WebP
         $fullPath = storage_path('app/public/' . $directory . '/' . $filename);
@@ -52,7 +54,7 @@ class PdgalleryController extends BaseController
         $path = $directory . '/' . $filename;
 
         // after we successfully store the file, we can create the database record
-        Pdgalleryimage::create([
+        $galleryImage = Pdgalleryimage::create([
             'user_id' => $userId,
             'pdserver_id' => $request->input('pdserver_id'),
             'pdlocation_id' => $pdlocationId,
@@ -60,6 +62,18 @@ class PdgalleryController extends BaseController
             'path' => $path,
             'description' => $request->input('description')
         ]);
+
+        // Attach categories if provided as an array
+        if ($request->has('pdgallerycategory_id')) {
+            $categoryIds = $request->input('pdgallerycategory_id', []);
+            // Deduplicate and cast to integers
+            $categoryIds = array_values(array_unique(array_map('intval', $categoryIds)));
+            // Filter out zeros or invalids
+            $categoryIds = array_filter($categoryIds, fn ($v) => $v > 0);
+            if (!empty($categoryIds)) {
+                $galleryImage->categories()->syncWithoutDetaching($categoryIds);
+            }
+        }
 
         // Ensure the user has no more than 4 images for this location; remove older ones if necessary
         $images = Pdgalleryimage::where('user_id', $userId)

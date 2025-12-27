@@ -49,7 +49,8 @@ class Categorie extends Model
 
     public function categoryType(): BelongsTo
     {
-        return $this->belongsTo(Categorytype::class);
+        // Explicit foreign key since column is `categorytype_id` (not `category_type_id`)
+        return $this->belongsTo(Categorytype::class, 'categorytype_id');
     }
 
 }

@@ -19,6 +19,7 @@ class Pdgalleryimage extends Model
         'user_id',
         'pdserver_id',
         'pdlocation_id',
+        'description',
     ];
 
     /**

@@ -13,7 +13,7 @@ class ListPdgalleryimages extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            // No create action; list-only with delete capability in table
         ];
     }
 }
