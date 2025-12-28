@@ -76,6 +76,7 @@ class PdlocationResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
             ->paginated([50, 100, 250])
             ->columns([
                 Tables\Columns\TextColumn::make('map.name')
@@ -86,13 +87,20 @@ class PdlocationResource extends Resource
                     ->sortable()
                     ->label(__('Categories')),
                 // Tables\Columns\TextColumn::make('email'),
-                Tables\Columns\TextColumn::make('lat'),
-                Tables\Columns\TextColumn::make('lon'),
+                Tables\Columns\TextColumn::make('lat')
+                    ->label('Latitude')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\TextColumn::make('lon')
+                    ->label('Longitude')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TagsColumn::make('user.name')
                     ->searchable()
                     ->sortable()
                     ->label(__('User')),
-                Tables\Columns\TextColumn::make('created_at'),
+                Tables\Columns\TextColumn::make('created_at')
+                    ->sortable(),
             ])->filters([
                     SelectFilter::make('Map')
                         ->relationship('map', 'name')
