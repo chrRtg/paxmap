@@ -87,4 +87,9 @@ class PdgalleryvotingResource extends Resource
             'edit' => Pages\EditPdgalleryvoting::route('/{record}/edit'),
         ];
     }
+
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::count();
+    }
 }

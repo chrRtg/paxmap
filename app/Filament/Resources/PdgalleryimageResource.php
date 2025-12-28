@@ -20,6 +20,7 @@ class PdgalleryimageResource extends Resource
     protected static ?string $navigationIcon = 'heroicon-o-star';
 
     protected static ?string $navigationGroup = 'Gallery';
+    protected static ?int $navigationSort = -99;
 
     public static function form(Form $form): Form
     {
@@ -60,14 +61,15 @@ class PdgalleryimageResource extends Resource
                     ->sortable(),
                 Tables\Columns\TextColumn::make('pdlocation.categorie.categoryType.name')
                     ->label('Category Type')
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('pdlocation.categorie.name')
                     ->label('Category')
                     ->sortable(),
                 Tables\Columns\TagsColumn::make('categories')
                     ->label('Gallery Categories')
                     // Use slug since Pdgallerycategory has no generic `name` field
-                    ->state(fn (\App\Models\Pdgalleryimage $record) => $record->categories->pluck('slug')->all())
+                    ->state(fn(\App\Models\Pdgalleryimage $record) => $record->categories->pluck('slug')->all())
                     ->separator(', ')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('description')
@@ -120,5 +122,10 @@ class PdgalleryimageResource extends Resource
         return [
             'index' => Pages\ListPdgalleryimages::route('/'),
         ];
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::count();
     }
 }

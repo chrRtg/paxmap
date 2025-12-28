@@ -22,6 +22,7 @@ use Althinect\FilamentSpatieRolesPermissions\FilamentSpatieRolesPermissionsPlugi
 use App\Filament\Auth\Login;
 use App\Filament\Widgets\UserChart;
 use App\Filament\Widgets\PdlocationChart;
+use App\Filament\Widgets\PdgalleryimageChart;
 use App\Filament\Widgets\DashboardNumberWidgets;
 
 class AdminPanelProvider extends PanelProvider
@@ -44,8 +45,9 @@ class AdminPanelProvider extends PanelProvider
             //->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([
                 DashboardNumberWidgets::class,
-                UserChart::class,
+                PdgalleryimageChart::class,
                 PdlocationChart::class,
+                UserChart::class,
             ])
             ->middleware([
                 EncryptCookies::class,
