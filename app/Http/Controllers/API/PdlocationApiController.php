@@ -74,6 +74,7 @@ class PdlocationApiController extends BaseController
         $query = Pdlocation::join('categories', 'categories.id', '=', 'pdlocations.categorie_id')
             ->join('categorytypes', 'categorytypes.id', '=', 'categories.categorytype_id')
             ->join('maps', 'maps.id', '=', 'pdlocations.map_id')
+            ->leftJoin('pdgalleryimages', 'pdgalleryimages.pdlocation_id', '=', 'pdlocations.id')
             ->orderBy('categorytypes.machine_name')
             ->orderBy('categories.slug')
             ->Where('categories.enabled', '=', '1');
@@ -95,7 +96,9 @@ class PdlocationApiController extends BaseController
             "categorytypes.machine_name as cattype_slug",
             "categorytypes.mapspecific as cattype_mapspec",
             \DB::raw($user_id ? "IF(pdlocations.user_id = $user_id, 1, 0) as iamowner" : "0 as iamowner"), // is this location created by the current user?
-        ]);
+            \DB::raw('COUNT(pdgalleryimages.id) as gimg_cnt'),
+        ])
+        ->groupBy('pdlocations.id');
 
         // Apply map filter if 'mapid' is provided
         if ($map_id) {
