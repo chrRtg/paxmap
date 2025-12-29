@@ -97,6 +97,7 @@ class PdlocationApiController extends BaseController
             "categorytypes.mapspecific as cattype_mapspec",
             \DB::raw($user_id ? "IF(pdlocations.user_id = $user_id, 1, 0) as iamowner" : "0 as iamowner"), // is this location created by the current user?
             \DB::raw('COUNT(pdgalleryimages.id) as gimg_cnt'),
+            \DB::raw("SUBSTRING_INDEX(GROUP_CONCAT(pdgalleryimages.path ORDER BY pdgalleryimages.created_at DESC SEPARATOR ','), ',', 1) as gimg"),
         ])
         ->groupBy('pdlocations.id');
 
