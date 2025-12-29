@@ -7,12 +7,37 @@ use App\Http\Requests\Admin\PdgalleryStoreRequest;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use App\Models\Pdgalleryimage;
+use App\Models\Pdlocation;
 use Intervention\Image\Laravel\Facades\Image;
+use Illuminate\Http\Request;
 
 use Illuminate\Support\Facades\Log;
 
 class PdgalleryController extends BaseController
 {
+
+        public function index(Request $request, $id)
+    {
+        if (!$id) {
+            return $this->sendError('Failure', 'No Location ID found');
+        }
+
+        $location = Pdlocation::find($id);
+        if (!$location) {
+            return $this->sendError('Failure', 'Location ID not found');
+        }
+
+        $images = Pdgalleryimage::where('pdlocation_id', $id)
+            ->with(['user:id,name'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return response()->json([
+            'data' => $images,
+        ], 200);
+
+    }
+
     /**
      * Handle single file upload and return metadata.
      * Images are automatically resized if they exceed 2048px in width or height.

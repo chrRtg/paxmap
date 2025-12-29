@@ -46,7 +46,7 @@ class PdlocationApiController extends BaseController
             $user_id = $token->tokenable_id;
         }
 
-        Log::info('pdlocation fetch, was able to extract a user_id: ' . $user_id);
+        // Log::info('pdlocation fetch, was able to extract a user_id: ' . $user_id);
 
         // Return the locations as a JSON response
         return response()->json(

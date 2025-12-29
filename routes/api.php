@@ -26,6 +26,7 @@ Route::group(['middleware' => ['web']], function () {
 Route::get('pdlocations', [PdlocationApiController::class, 'index']);
 Route::get('pdservers', [PdserverApiController::class, 'index']);
 Route::get('categories', [PdlocationApiController::class, 'categories']);
+Route::get('pdgallery/{id}', [PdgalleryController::class, 'index']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('pdlocations', [PdlocationApiController::class, 'create']);
