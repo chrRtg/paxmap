@@ -99,7 +99,23 @@ class PdlocationApiController extends BaseController
             \DB::raw('COUNT(pdgalleryimages.id) as gimg_cnt'),
             \DB::raw("SUBSTRING_INDEX(GROUP_CONCAT(pdgalleryimages.path ORDER BY pdgalleryimages.created_at DESC SEPARATOR ','), ',', 1) as gimg"),
         ])
-        ->groupBy('pdlocations.id');
+        ->groupBy(
+            'pdlocations.id',
+            'pdlocations.map_id',
+            'pdlocations.lon',
+            'pdlocations.lat',
+            'pdlocations.user_id',
+            'pdlocations.description',
+            'pdlocations.pdserver_id',
+            'maps.machinename',
+            'categories.id',
+            'categories.name',
+            'categories.type',
+            'categories.slug',
+            'categories.categorytype_id',
+            'categorytypes.machine_name',
+            'categorytypes.mapspecific'
+        );
 
         // Apply map filter if 'mapid' is provided
         if ($map_id) {

@@ -21,12 +21,8 @@ artisan storage:link
 
 ## Update
 
-php artisan permission:cache-reset
-php artisan permission:cache-reset
-php artisan view:cache
-php artisan filament:clear-cached-components
-
-php artisan route:clear; php artisan cache:clear; php artisan config:clear
+Full flush and clear any system component:
+php artisan permission:cache-reset; php artisan route:clear; php artisan cache:clear; php artisan config:clear; php artisan filament:clear-cached-components;  php artisan filament:cache-components
 
 ### Update 'locales'
 import po_fr.sql and po_de.sql
