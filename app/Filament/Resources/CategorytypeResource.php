@@ -53,14 +53,23 @@ class CategorytypeResource extends Resource
                 Forms\Components\Checkbox::make('is_flat'),
                 Forms\Components\Checkbox::make('mapspecific'),
 
+                Forms\Components\TextInput::make('order')
+                    ->numeric()
+                    ->default(0),
+
             ]);
     }
 
     public static function table(Table $table): Table
     {
         return $table
-            ->paginated([25, 50, 100, 'all'])
+            ->defaultSort('order', 'desc')
+            ->reorderable('order')
+            ->paginated(false)
             ->columns([
+                Tables\Columns\TextColumn::make('order')
+                    ->numeric()
+                    ->sortable(),
                 Tables\Columns\TextColumn::make('name')
                     ->searchable()
                     ->sortable(),
@@ -70,9 +79,11 @@ class CategorytypeResource extends Resource
                     Tables\Columns\TextColumn::make('name_fr')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\BooleanColumn::make('is_flat')
+                Tables\Columns\IconColumn::make('is_flat')
+                    ->boolean()
                     ->sortable(),
-                Tables\Columns\BooleanColumn::make('mapspecific')
+                Tables\Columns\IconColumn::make('mapspecific')
+                    ->boolean()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('created_at')
                     ->sortable(),

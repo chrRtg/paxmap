@@ -18,6 +18,7 @@ class Categorytype extends Model
         'machine_name',
         'is_flat',
         'mapspecific',
+        'order',
         'name_de',
         'name_fr',
         'name_es',
