@@ -352,6 +352,7 @@ class PdlocationApiController extends BaseController
                 "categories.categorytype_id as cattype_id",
                 "categories.type as loc_type",
                 "categorytypes.name as cattype_name",
+                "categorytypes.order as cattype_order",
                 "categorytypes.name_de as cattype_name_de",
                 "categorytypes.name_fr as cattype_name_fr",
                 "categorytypes.name_es as cattype_name_es",
