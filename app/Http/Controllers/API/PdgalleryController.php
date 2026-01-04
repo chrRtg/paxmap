@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use App\Models\Pdgalleryimage;
 use App\Models\Pdlocation;
+use App\Models\Pdgallerycategory;
 use Intervention\Image\Laravel\Facades\Image;
 use Illuminate\Http\Request;
 
@@ -16,24 +17,65 @@ use Illuminate\Support\Facades\Log;
 class PdgalleryController extends BaseController
 {
 
-        public function index(Request $request, $id)
+    /**
+     * Display a listing of the gallery images,
+     * optionally filtered by location ID.
+     * Paginated using offset-based pagination.
+     * @param Request $request
+     * @param mixed $id
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function index(Request $request, $id = null)
     {
-        if (!$id) {
-            return $this->sendError('Failure', 'No Location ID found');
+        $query = Pdgalleryimage::query();
+
+        if ($id) {
+            $location = Pdlocation::find($id);
+            if (!$location) {
+                return $this->sendError('Failure', 'Location ID not found');
+            }
+            $query->where('pdlocation_id', $id);
         }
 
-        $location = Pdlocation::find($id);
-        if (!$location) {
-            return $this->sendError('Failure', 'Location ID not found');
-        }
+        // offset-based pagination
+        $offset = (int) $request->query('offset', 0);
+        $limit = 50;
+        $skip = $offset * $limit;
 
-        $images = Pdgalleryimage::where('pdlocation_id', $id)
-            ->with(['user:id,name'])
+        $images = $query->select('id', 'user_id', 'pdserver_id', 'pdlocation_id', 'created_at', 'description', 'path')
+            ->with([
+                'user:id,name',
+                'pdserver:id,region,name',
+                'pdlocation:id,categorie_id',
+                'pdlocation.categorie:id,categorytype_id,name,slug',
+                'pdlocation.categorie.categorytype:id,name,machine_name',
+                'categories:id,slug'
+            ])
             ->orderBy('created_at', 'desc')
+            ->skip($skip)
+            ->take($limit)
             ->get();
 
         return response()->json([
             'data' => $images,
+        ], 200);
+
+    }
+
+    /**
+     * Get all image categories.
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function PdimageCategories(Request $request)
+    {
+        $query = Pdgallerycategory::query();
+
+        $imagecategories = $query->select('id', 'slug', 'name_en', 'name_de', 'name_fr', 'name_es', 'name_pl')
+            ->get();
+
+        return response()->json([
+            'data' => $imagecategories,
         ], 200);
 
     }
