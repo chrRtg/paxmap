@@ -56,9 +56,7 @@ class PdgalleryController extends BaseController
             ->take($limit)
             ->get();
 
-        return response()->json([
-            'data' => $images,
-        ], 200);
+        return response()->json($images, 200);
 
     }
 
