@@ -46,9 +46,10 @@ class PdgalleryController extends BaseController
             ->with([
                 'user:id,name',
                 'pdserver:id,region,name',
-                'pdlocation:id,categorie_id',
+                'pdlocation:id,categorie_id,map_id',
                 'pdlocation.categorie:id,categorytype_id,name,slug',
                 'pdlocation.categorie.categorytype:id,name,machine_name',
+                'pdlocation.map:id,name',
                 'categories:id,slug'
             ])
             ->orderBy('created_at', 'desc')
