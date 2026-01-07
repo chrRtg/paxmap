@@ -72,9 +72,7 @@ class PdgalleryController extends BaseController
         $imagecategories = $query->select('id', 'slug', 'name_en', 'name_de', 'name_fr', 'name_es', 'name_pl')
             ->get();
 
-        return response()->json([
-            'data' => $imagecategories,
-        ], 200);
+        return response()->json($imagecategories, 200);
 
     }
 
