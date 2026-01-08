@@ -39,8 +39,11 @@ class PdgalleryController extends BaseController
 
         // offset-based pagination
         $offset = (int) $request->query('offset', 0);
-        $limit = 50;
+        $limit = 20;
         $skip = $offset * $limit;
+
+        // total count before pagination
+        $cnt = (clone $query)->count();
 
         $images = $query->select('id', 'user_id', 'pdserver_id', 'pdlocation_id', 'created_at', 'description', 'path')
             ->with([
@@ -57,7 +60,11 @@ class PdgalleryController extends BaseController
             ->take($limit)
             ->get();
 
-        return response()->json($images, 200);
+        return response()->json([
+            'data' => $images,
+            'cnt' => $cnt,
+            'pos' => $skip * $limit,
+        ], 200);
 
     }
 
