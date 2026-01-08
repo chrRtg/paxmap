@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\Log;
 class PdgalleryController extends BaseController
 {
 
+    private const IMAGES_PER_PAGE = 25;
+
     /**
      * Display a listing of the gallery images,
      * optionally filtered by location ID.
@@ -39,7 +41,7 @@ class PdgalleryController extends BaseController
 
         // offset-based pagination
         $offset = (int) $request->query('offset', 0);
-        $limit = 20;
+        $limit = (self::IMAGES_PER_PAGE);
         $skip = $offset * $limit;
 
         // total count before pagination
