@@ -108,7 +108,7 @@ return new class extends Migration
             $table->bigIncrements('id');
             $table->unsignedBigInteger('pdgalleryimage_id')->index('pdgalleryvotings_pdgalleryimage_id_foreign');
             $table->unsignedBigInteger('user_id')->index('pdgalleryvotings_user_id_foreign');
-            $table->unsignedTinyInteger('vote');
+            $table->TinyInteger('vote');
             $table->timestamps();
 
             $table->unique(['pdgalleryimage_id', 'user_id'], 'pdgalleryvotings_image_user_unique');

@@ -25,7 +25,7 @@ class PdgalleryVoteStoreRequest extends FormRequest
     {
         return [
             'id' => 'required|integer',
-            'vote' => 'required|integer|between:0,5'
+            'vote' => 'required|integer|between:-1,1'
         ];
     }
 

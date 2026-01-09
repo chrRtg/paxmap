@@ -39,7 +39,7 @@ class PdgalleryController extends BaseController
             if (!$location) {
                 return $this->sendError('Failure', 'Location ID not found');
             }
-            $query->where('pdlocation_id', $id);
+            $query->where('pdgalleryimages.pdlocation_id', $id);
         }
 
         // offset-based pagination
@@ -47,10 +47,22 @@ class PdgalleryController extends BaseController
         $limit = (self::IMAGES_PER_PAGE);
         $skip = $offset * $limit;
 
+        // resolve UserID from Sanctum token or Bearer token for vote info
+        $user_id = null;
+        $token = PersonalAccessToken::findToken($request->cookie('pdtok'));
+        if (!$token) {
+            $token = PersonalAccessToken::findToken($request->bearerToken());
+        }
+
+        if ($token) {
+            $user_id = $token->tokenable_id;
+        }
+
+
         // total count before pagination
         $cnt = (clone $query)->count();
 
-        $images = $this->galleryQuery(clone $query)
+        $images = $this->galleryQuery(clone $query, $user_id)
             ->orderBy('created_at', 'desc')
             ->skip($skip)
             ->take($limit)
@@ -175,7 +187,7 @@ class PdgalleryController extends BaseController
     {
         $vote = (int) $vote;
 
-        if ($vote < 0 || $vote > 5) {
+        if ($vote < -1 || $vote > 1) {
             return $this->sendError('Failure', 'invalid vote value');
         }
 
@@ -223,7 +235,7 @@ class PdgalleryController extends BaseController
             $statusCode = 201;
         }
 
-        $imageData = $this->galleryQuery()->find($id);
+        $imageData = $this->galleryQuery(null, $user_id)->find($id);
 
         return response()->json([
             'message' => $message,
@@ -235,7 +247,7 @@ class PdgalleryController extends BaseController
     /**
      * Base gallery query with shared selects, pgimgcnt, plusvotes, minusvotes and relations.
      */
-    private function galleryQuery($builder = null)
+    private function galleryQuery($builder = null, $user_id = null)
     {
         $builder = $builder ? clone $builder : Pdgalleryimage::query();
 
@@ -243,7 +255,9 @@ class PdgalleryController extends BaseController
             ->select('pdgalleryimages.*')
             ->selectRaw('COUNT(DISTINCT p2.id) as pgimgcnt')
             ->selectRaw('COUNT(DISTINCT CASE WHEN pv.vote = 1 THEN pv.id END) as plusvotes')
-            ->selectRaw('COUNT(DISTINCT CASE WHEN pv.vote = 0 THEN pv.id END) as minusvotes')
+            ->selectRaw('COUNT(DISTINCT CASE WHEN pv.vote = -1 THEN pv.id END) as minusvotes')
+            // Specific user vote (Returns 1, -1, or null if no user_id or no vote)
+            ->selectRaw('MAX(CASE WHEN pv.user_id = ? THEN pv.vote END) as uservote', [$user_id])
             ->leftJoin('pdgalleryimages as p2', 'p2.pdlocation_id', '=', 'pdgalleryimages.pdlocation_id')
             ->leftJoin('pdgalleryvotings as pv', 'pv.pdgalleryimage_id', '=', 'pdgalleryimages.id')
             ->groupBy('pdgalleryimages.id')
