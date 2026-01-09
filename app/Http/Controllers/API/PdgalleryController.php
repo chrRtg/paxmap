@@ -47,7 +47,16 @@ class PdgalleryController extends BaseController
         // total count before pagination
         $cnt = (clone $query)->count();
 
-        $images = $query->select('id', 'user_id', 'pdserver_id', 'pdlocation_id', 'created_at', 'description', 'path')
+        $images = $query
+            ->select('id', 'user_id', 'pdserver_id', 'pdlocation_id', 'created_at', 'description', 'path')
+            ->selectSub(
+                function ($sub) {
+                    $sub->from('pdgalleryimages as p2')
+                        ->selectRaw('count(*)')
+                        ->whereColumn('p2.pdlocation_id', 'pdgalleryimages.pdlocation_id');
+                },
+                'pgimgcnt'
+            )
             ->with([
                 'user:id,name',
                 'pdserver:id,region,name',
