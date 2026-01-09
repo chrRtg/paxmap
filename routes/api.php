@@ -32,6 +32,7 @@ Route::get('pdgallery_categories', [PdgalleryController::class, 'PdimageCategori
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('pdlocations', [PdlocationApiController::class, 'create']);
     Route::post('pdgallery', [PdgalleryController::class, 'store']);
+    Route::post('pdgalleryvote/vote/{id}/{vote}', [PdgalleryController::class, 'vote']);
     Route::put('pdlocations/{id}', [PdlocationApiController::class, 'update']);
     Route::delete('pdlocations/{id}', [PdlocationApiController::class, 'delete']);
     Route::get('logout', [RegisterController::class, 'logout']);

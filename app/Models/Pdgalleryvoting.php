@@ -11,7 +11,7 @@ class Pdgalleryvoting extends Model
     use HasFactory;
 
     protected $fillable = [
-        'galleryimage_id',
+        'pdgalleryimage_id',
         'user_id',
         'vote',
     ];

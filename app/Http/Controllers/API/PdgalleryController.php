@@ -4,13 +4,16 @@ namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\API\BaseController as BaseController;
 use App\Http\Requests\Admin\PdgalleryStoreRequest;
+use App\Http\Requests\Admin\PdgalleryVoteStoreRequest;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use App\Models\Pdgalleryimage;
 use App\Models\Pdlocation;
 use App\Models\Pdgallerycategory;
+use App\Models\Pdgalleryvoting;
 use Intervention\Image\Laravel\Facades\Image;
 use Illuminate\Http\Request;
+use Laravel\Sanctum\PersonalAccessToken;
 
 use Illuminate\Support\Facades\Log;
 
@@ -47,25 +50,7 @@ class PdgalleryController extends BaseController
         // total count before pagination
         $cnt = (clone $query)->count();
 
-        $images = $query
-            ->select('id', 'user_id', 'pdserver_id', 'pdlocation_id', 'created_at', 'description', 'path')
-            ->selectSub(
-                function ($sub) {
-                    $sub->from('pdgalleryimages as p2')
-                        ->selectRaw('count(*)')
-                        ->whereColumn('p2.pdlocation_id', 'pdgalleryimages.pdlocation_id');
-                },
-                'pgimgcnt'
-            )
-            ->with([
-                'user:id,name',
-                'pdserver:id,region,name',
-                'pdlocation:id,categorie_id,map_id',
-                'pdlocation.categorie:id,categorytype_id,name,slug',
-                'pdlocation.categorie.categorytype:id,name,machine_name',
-                'pdlocation.map:id,name',
-                'categories:id,slug'
-            ])
+        $images = $this->galleryQuery(clone $query)
             ->orderBy('created_at', 'desc')
             ->skip($skip)
             ->take($limit)
@@ -151,7 +136,7 @@ class PdgalleryController extends BaseController
             // Deduplicate and cast to integers
             $categoryIds = array_values(array_unique(array_map('intval', $categoryIds)));
             // Filter out zeros or invalids
-            $categoryIds = array_filter($categoryIds, fn ($v) => $v > 0);
+            $categoryIds = array_filter($categoryIds, fn($v) => $v > 0);
             if (!empty($categoryIds)) {
                 $galleryImage->categories()->syncWithoutDetaching($categoryIds);
             }
@@ -176,5 +161,100 @@ class PdgalleryController extends BaseController
         return response()->json([
             'message' => 'File uploaded successfully',
         ], 201);
+    }
+
+    /**
+     * Vote on a gallery image.
+     *
+     * @param PdgalleryVoteStoreRequest $request
+     * @param mixed $id
+     * @param mixed $vote
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function vote(PdgalleryVoteStoreRequest $request, $id, $vote)
+    {
+        $vote = (int) $vote;
+
+        if ($vote < 0 || $vote > 5) {
+            return $this->sendError('Failure', 'invalid vote value');
+        }
+
+        if (!auth()->user()->can('create_pdgalleryimage')) {
+            return $this->sendError('Failure', 'you are not allowed to vote on images');
+        }
+
+        // get the authenticated user ID from Sanctum token or Bearer token
+        $user_id = null;
+        $token = PersonalAccessToken::findToken($request->cookie('pdtok'));
+        if (!$token) {
+            $token = PersonalAccessToken::findToken($request->bearerToken());
+        }
+
+        if ($token) {
+            $user_id = $token->tokenable_id;
+        }
+
+        if (!$user_id) {
+            return $this->sendError('Failure', 'no userID for voting');
+        }
+
+        $image = Pdgalleryimage::find($id);
+        if (!$image) {
+            return $this->sendError('Failure', 'Gallery image not found');
+        }
+
+        // write vote to database, ensure the combination of user_id and pdgalleryimage_id is unique
+        $existingVote = Pdgalleryvoting::where('user_id', $user_id)
+            ->where('pdgalleryimage_id', $id)
+            ->first();
+
+        $statusCode = 200;
+        if ($existingVote) {
+            $existingVote->vote = $vote;
+            $existingVote->save();
+            $message = 'Vote updated successfully';
+        } else {
+            Pdgalleryvoting::create([
+                'user_id' => $user_id,
+                'pdgalleryimage_id' => $id,
+                'vote' => $vote
+            ]);
+            $message = 'Vote recorded successfully';
+            $statusCode = 201;
+        }
+
+        $imageData = $this->galleryQuery()->find($id);
+
+        return response()->json([
+            'message' => $message,
+            'data' => $imageData,
+        ], $statusCode);
+
+    }
+
+    /**
+     * Base gallery query with shared selects, pgimgcnt, plusvotes, minusvotes and relations.
+     */
+    private function galleryQuery($builder = null)
+    {
+        $builder = $builder ? clone $builder : Pdgalleryimage::query();
+
+        return $builder
+            ->select('pdgalleryimages.*')
+            ->selectRaw('COUNT(DISTINCT p2.id) as pgimgcnt')
+            ->selectRaw('COUNT(DISTINCT CASE WHEN pv.vote = 1 THEN pv.id END) as plusvotes')
+            ->selectRaw('COUNT(DISTINCT CASE WHEN pv.vote = 0 THEN pv.id END) as minusvotes')
+            ->leftJoin('pdgalleryimages as p2', 'p2.pdlocation_id', '=', 'pdgalleryimages.pdlocation_id')
+            ->leftJoin('pdgalleryvotings as pv', 'pv.pdgalleryimage_id', '=', 'pdgalleryimages.id')
+            ->groupBy('pdgalleryimages.id')
+            ->with([
+                'user:id,name',
+                'pdserver:id,region,name',
+                'pdlocation:id,categorie_id,map_id',
+                'pdlocation.categorie:id,categorytype_id,name,slug',
+                'pdlocation.categorie.categorytype:id,name,machine_name',
+                'pdlocation.map:id,name',
+                'categories:id,slug'
+            ]);
     }
 }
