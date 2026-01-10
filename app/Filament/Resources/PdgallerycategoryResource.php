@@ -43,8 +43,13 @@ class PdgallerycategoryResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->reorderable('order')
             ->paginated([25, 50, 100, 'all'])
+            ->defaultSort('order')
             ->columns([
+                Tables\Columns\TextColumn::make('order')
+                    ->label('Order')
+                    ->sortable(),
                 Tables\Columns\TextColumn::make('slug')
                     ->searchable()
                     ->sortable(),

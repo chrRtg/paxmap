@@ -14,6 +14,9 @@ return new class extends Migration
         Schema::table('categorytypes', function (Blueprint $table) {
             $table->integer('order')->default(0);
         });
+        Schema::table('pdgallerycategories', function (Blueprint $table) {
+            $table->integer('order')->default(0);
+        });
     }
 
     /**
@@ -22,6 +25,9 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('categorytypes', function (Blueprint $table) {
+            $table->dropColumn('order');
+        });
+        Schema::table('pdgallerycategories', function (Blueprint $table) {
             $table->dropColumn('order');
         });
     }

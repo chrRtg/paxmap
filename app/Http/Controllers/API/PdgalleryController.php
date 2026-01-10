@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Log;
 class PdgalleryController extends BaseController
 {
 
-    private const IMAGES_PER_PAGE = 25;
+    private const IMAGES_PER_PAGE = 50;
 
     /**
      * Display a listing of the gallery images,
@@ -41,6 +41,29 @@ class PdgalleryController extends BaseController
             }
             $query->where('pdgalleryimages.pdlocation_id', $id);
         }
+
+
+        // Order by newsest or highestrated
+        $order_searchmode = $request->query('searchmode');
+
+        // apply filters to the query
+        // if $filter_searchmode == "newest" sort by created_at desc (default)
+        if ($order_searchmode === 'newest') {
+            $query->orderBy('pdgalleryimages.created_at', 'desc');
+        } else if ($order_searchmode === 'highestrated') {
+            Log::debug('Gallery: applying highestrated sorting');
+            $query->orderByRaw('(plusvotes - minusvotes) DESC, pdgalleryimages.created_at DESC');
+        }
+
+        // filter by PdGalleryCategories if provided
+        $filter_gallerycat = $request->query('filterpiccategory');
+
+        if (is_numeric($filter_gallerycat)) {
+            $query->whereHas('categories', function ($q) use ($filter_gallerycat) {
+                $q->where('pdgallerycategories.id', (int) $filter_gallerycat);
+            });
+        }
+
 
         // offset-based pagination
         $offset = (int) $request->query('offset', 0);
@@ -63,7 +86,6 @@ class PdgalleryController extends BaseController
         $cnt = (clone $query)->count();
 
         $images = $this->galleryQuery(clone $query, $user_id)
-            ->orderBy('created_at', 'desc')
             ->skip($skip)
             ->take($limit)
             ->get();
@@ -85,7 +107,9 @@ class PdgalleryController extends BaseController
     {
         $query = Pdgallerycategory::query();
 
-        $imagecategories = $query->select('id', 'slug', 'name_en', 'name_de', 'name_fr', 'name_es', 'name_pl')
+        $imagecategories = $query
+            ->select('id', 'slug', 'name_en', 'name_de', 'name_fr', 'name_es', 'name_pl')
+            ->orderBy('pdgallerycategories.order', 'asc')
             ->get();
 
         return response()->json($imagecategories, 200);

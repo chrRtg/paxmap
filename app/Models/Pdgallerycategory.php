@@ -19,6 +19,7 @@ class Pdgallerycategory extends Model
         'name_fr',
         'name_es',
         'name_pl',
+        'order',
     ];
 
     /**
