@@ -277,14 +277,26 @@ class PdgalleryController extends BaseController
 
         return $builder
             ->select('pdgalleryimages.*')
-            ->selectRaw('COUNT(DISTINCT p2.id) as pgimgcnt')
-            ->selectRaw('COUNT(DISTINCT CASE WHEN pv.vote = 1 THEN pv.id END) as plusvotes')
-            ->selectRaw('COUNT(DISTINCT CASE WHEN pv.vote = -1 THEN pv.id END) as minusvotes')
-            // Specific user vote (Returns 1, -1, or null if no user_id or no vote)
-            ->selectRaw('MAX(CASE WHEN pv.user_id = ? THEN pv.vote END) as uservote', [$user_id])
-            ->leftJoin('pdgalleryimages as p2', 'p2.pdlocation_id', '=', 'pdgalleryimages.pdlocation_id')
-            ->leftJoin('pdgalleryvotings as pv', 'pv.pdgalleryimage_id', '=', 'pdgalleryimages.id')
-            ->groupBy('pdgalleryimages.id')
+            ->selectSub(function ($query) {
+                // Modified to use a subquery instead of a join
+                $query->selectRaw('count(*)')
+                    ->from('pdgalleryimages as p2')
+                    ->whereColumn('p2.pdlocation_id', 'pdgalleryimages.pdlocation_id');
+            }, 'pgimgcnt')
+            ->withCount(['votings as plusvotes' => function ($query) {
+                $query->where('vote', 1);
+            }])
+            ->withCount(['votings as minusvotes' => function ($query) {
+                $query->where('vote', -1);
+            }])
+            ->addSelect(['uservote' => function ($query) use ($user_id) {
+                // Modified to use a correlated subquery
+                $query->select('vote')
+                    ->from('pdgalleryvotings')
+                    ->whereColumn('pdgalleryimage_id', 'pdgalleryimages.id')
+                    ->where('user_id', $user_id)
+                    ->limit(1);
+            }])
             ->with([
                 'user:id,name',
                 'pdserver:id,region,name',
