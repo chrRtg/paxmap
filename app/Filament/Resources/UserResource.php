@@ -54,6 +54,13 @@ class UserResource extends Resource
                     ->maxLength(255) // max char 255
                     ->visibleOn('create'), // show only on create, not update
 
+                TextInput::make('discord_id')
+                    ->label('Discord ID')
+                    ->helperText('Links this account to the Discord login.')
+                    ->unique(ignoreRecord: true)
+                    ->regex('/^[0-9]{1,32}$/')
+                    ->visibleOn('edit'),
+
                 CheckboxList::make('roles')
                     ->label(__('Permission roles'))
                     ->columns(3)

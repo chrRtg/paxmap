@@ -60,7 +60,7 @@ Stand: 05.12.2026, Branch `chore/dependency-update`
 1. **Produktionsserver:** läuft mit PHP 8.5 (bestätigt). `composer.json` erhält `config.platform.php` = `8.5.0`.
 2. **Deployment:** Wie werden `vendor/` und Assets ausgeliefert? `public/build` ist eingecheckt und muss nach Frontend-Änderungen neu gebaut und committet werden.
 3. **Bekannte Fehler** werden nach Abschluss der Upgrades behoben (Entscheidung vom 05.12.2026):
-   - Discord-Login ordnet Konten nur über den Benutzernamen zu (Kontoübernahme möglich, dringend).
+   - ~~Discord-Login ordnet Konten nur über den Benutzernamen zu~~ Behoben (05.12.2026, Branch `fix/discord-login-identity`): Zuordnung über `users.discord_id`. Deployment braucht `php artisan migrate`. Die Migration übernimmt die ID aus der Avatar-URL; Gäste ohne Avatar werden beim nächsten Login einmalig über den Namen verknüpft, Konten mit weiteren Rechten nie (ID dann im Backend am Benutzer eintragen).
    - `paxmap:delete-pdlocation-orphans` löscht auch Galeriebilder.
    - `PdgalleryController::store()` übernimmt `user_id` aus der Anfrage.
    - Im Backend lässt sich keine Location anlegen (`user_id` und `categorie_id` fehlen beim Speichern).

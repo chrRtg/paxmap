@@ -11,6 +11,7 @@ use Exception;
 use Carbon\Carbon;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class SocialiteController extends Controller
 {
@@ -28,21 +29,13 @@ class SocialiteController extends Controller
     {
         $dcUser = Socialite::driver('discord')->user();
         if (!$dcUser->id || !$dcUser->name) {
-            return $this->sendError('Unauthorised.', ['error' => 'Unauthorised']);
+            abort(401, 'Unauthorised.');
         }
 
         // >>> later check if user is still in the guild - has 'guild_id' the id is still in the list of guilds
         $dcGuilds = $this->getGuildsByToken($dcUser->token);
 
-        $user = User::firstOrCreate(
-            [
-                'name' => $dcUser->name
-            ],
-            [
-                'email' => $dcUser->name . '@example.com',
-                'password' => bin2hex(random_bytes(12))
-            ]
-        );
+        $user = $this->findOrCreateUser((string) $dcUser->id, $dcUser->name);
         $token = $user->createToken('MyApp')->plainTextToken;
 
 
@@ -58,6 +51,71 @@ class SocialiteController extends Controller
         // add the token as a rot13 encoded url param to avoid storing it in a cookie cause a cookie must be insecure in order to allow a VUE3 App to read it
         return redirect(config('app.frontend_url') . '/dclogin?dcid=' . urlencode(str_rot13($token)));
 ;
+    }
+
+    /**
+     * Accounts belong to a Discord ID. A username alone proves nothing: local
+     * accounts may carry the same name, and Discord usernames can change owners.
+     */
+    protected function findOrCreateUser(string $discordId, string $discordName): User
+    {
+        $user = User::where('discord_id', $discordId)->first()
+            ?? $this->findUnlinkedGuest($discordName)
+            ?? new User([
+                'name' => $this->unusedName($discordName),
+                'email' => $this->unusedEmail($discordId),
+                'password' => Str::random(40),
+            ]);
+
+        $user->discord_id = $discordId;
+        $user->save();
+
+        return $user;
+    }
+
+    /**
+     * Discord accounts without an avatar have no stored ID from before. They are
+     * linked by their username once, but only as long as they are plain guests.
+     */
+    protected function findUnlinkedGuest(string $discordName): ?User
+    {
+        $candidates = User::whereNull('discord_id')
+            ->whereNull('social_avatar')
+            ->where('social_name', $discordName)
+            ->get();
+
+        if ($candidates->count() !== 1) {
+            return null;
+        }
+
+        $user = $candidates->first();
+        $isPlainGuest = $user->getRoleNames()->diff(['guest'])->isEmpty()
+            && $user->getDirectPermissions()->isEmpty();
+
+        return $isPlainGuest ? $user : null;
+    }
+
+    protected function unusedName(string $name): string
+    {
+        $candidate = $name;
+
+        for ($suffix = 2; User::where('name', $candidate)->exists(); $suffix++) {
+            $candidate = $name . '-' . $suffix;
+        }
+
+        return $candidate;
+    }
+
+    /**
+     * Discord does not hand out an address with our scopes, so use a placeholder.
+     */
+    protected function unusedEmail(string $discordId): string
+    {
+        $email = 'discord-' . $discordId . '@example.com';
+
+        return User::where('email', $email)->exists()
+            ? 'discord-' . $discordId . '-' . Str::lower(Str::random(8)) . '@example.com'
+            : $email;
     }
 
     protected function validateProvider($provider)
