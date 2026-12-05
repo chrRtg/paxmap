@@ -62,7 +62,7 @@ Stand: 05.12.2026, Branch `chore/dependency-update`
 3. **Bekannte Fehler** werden nach Abschluss der Upgrades behoben (Entscheidung vom 05.12.2026):
    - ~~Discord-Login ordnet Konten nur über den Benutzernamen zu~~ Behoben (05.12.2026, Branch `fix/discord-login-identity`): Zuordnung über `users.discord_id`. Deployment braucht `php artisan migrate`. Die Migration übernimmt die ID aus der Avatar-URL; Gäste ohne Avatar werden beim nächsten Login einmalig über den Namen verknüpft, Konten mit weiteren Rechten nie (ID dann im Backend am Benutzer eintragen).
    - ~~`paxmap:delete-pdlocation-orphans` löscht auch Galeriebilder.~~ Behoben (05.12.2026): Der Befehl löscht nur nicht mehr von einer Kategorie verwendete Icons. Beim Löschen einer Location werden ihre Galeriebilder, Bewertungen, Dateien und "Discovered"-Einträge mitgelöscht.
-   - `PdgalleryController::store()` übernimmt `user_id` aus der Anfrage.
+   - ~~`PdgalleryController::store()` übernimmt `user_id` aus der Anfrage.~~ Behoben (05.12.2026): Es zählt der angemeldete Benutzer; ein mitgesendetes `user_id` wird ignoriert.
    - ~~Im Backend lässt sich keine Location anlegen.~~ Locations werden nur im Frontend angelegt; der Anlege-Button im Backend ist entfernt (05.12.2026).
    - ~~Mehrere Policies prüfen Namen wie `delete-any_pdlocation`, gespeichert ist `delete_any_pdlocation`~~ Behoben (05.12.2026, Branch `fix/permission-names`): Policies nutzen die Unterstrich-Schreibweise. Die Migration überträgt Zuweisungen von Bindestrich-Namen, löscht diese sowie ungenutzte Einträge des Guards `api` und legt fehlende Namen an, ohne sie zuzuweisen. Deployment braucht `php artisan migrate`.
 
