@@ -119,6 +119,25 @@ class SpaAuthTest extends TestCase
             ->getJson('/api/profile', ['Origin' => self::FRONTEND])->assertUnauthorized();
     }
 
+    /**
+     * The backend and the map share the session, so one account can follow another
+     * one in the same browser, e.g. a Discord login after an administrator's.
+     */
+    public function test_a_login_replaces_another_account_in_the_same_session(): void
+    {
+        $admin = User::factory()->create(['name' => 'boss']);
+        $before = $this->actingAs($admin, 'web')
+            ->getJson('/api/profile', ['Origin' => self::FRONTEND])
+            ->assertOk();
+
+        $this->withOnlyCookies($before, config('session.cookie'));
+        $login = $this->login();
+
+        $this->withOnlyCookies($login, config('session.cookie'))
+            ->getJson('/api/profile', ['Origin' => self::FRONTEND])
+            ->assertOk()->assertJsonPath('user.name', 'player');
+    }
+
     public function test_logout_is_not_a_get_request(): void
     {
         $this->asApiUser(User::factory()->create())->getJson('/api/logout')->assertMethodNotAllowed();
