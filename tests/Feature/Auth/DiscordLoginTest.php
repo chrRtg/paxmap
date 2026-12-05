@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Filament\Resources\UserResource\Pages\EditUser;
 use App\Models\User;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Laravel\Socialite\Facades\Socialite;
@@ -54,6 +55,7 @@ class DiscordLoginTest extends TestCase
         $user = User::where('name', 'newplayer')->sole();
         $this->assertSame('42', $user->discord_id);
         $this->assertSame(['guest'], $user->getRoleNames()->all());
+        $this->assertFalse($user->canAccessPanel(Filament::getPanel('admin')));
         $this->assertSame([['id' => '1', 'name' => 'Guild']], json_decode($user->getRawOriginal('guild_list') ?? 'null', true));
     }
 
@@ -122,14 +124,14 @@ class DiscordLoginTest extends TestCase
         $this->assertSame('newplayer', User::where('discord_id', '42')->sole()->name);
     }
 
-    public function test_registration_cannot_claim_a_discord_id(): void
+    public function test_discord_login_keeps_an_explicitly_granted_backend_access(): void
     {
-        $this->postJson('/api/register', [
-            'name' => 'attacker', 'email' => 'attacker@example.com',
-            'password' => 'secret', 'c_password' => 'secret', 'discord_id' => '42',
-        ])->assertOk();
+        $user = $this->legacyDiscordUser('moderator', ['discord_id' => '42']);
+        $user->assignRole('panel_user');
 
-        $this->assertNull(User::where('name', 'attacker')->sole()->discord_id);
+        $this->discordCallback('moderator')->assertRedirect();
+
+        $this->assertTrue($user->fresh()->hasRole('panel_user'));
     }
 
     public function test_an_administrator_can_link_a_discord_id_in_the_backend(): void

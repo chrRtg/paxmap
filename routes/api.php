@@ -12,11 +12,6 @@ use App\Http\Controllers\API\PdgalleryController;
 //     return $request->user();
 // })->middleware('auth:api');
 
-Route::controller(RegisterController::class)->group(function () {
-    Route::post('register', 'register');
-    Route::post('login', 'login');
-});
-
 Route::group(['middleware' => ['web']], function () {
     Route::get('/auth/discord', [SocialiteController::class, 'redirectToDiscord']);
     Route::get('/auth/discord/callback', [SocialiteController::class, 'handleProviderCallback']);
