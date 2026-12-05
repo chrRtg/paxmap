@@ -30,6 +30,11 @@ Stand: 05.12.2026, Branch `chore/dependency-update`
 
 - **Phase 0 und 1 erledigt** (05.12.2026): Laravel 12.75.0, Filament 3.3.60, Livewire 3.8.13. `composer audit` ohne Meldungen. `npm audit`: 2 mittlere Meldungen (`postcss-selector-parser` über `@tailwindcss/typography`), offen bis zum Tailwind-4-Schritt in Phase 3.
 - **Phase 2 erledigt** (05.12.2026, Branch `chore/dependency-major-updates`): intervention/image 4 und image-laravel 4, tinker 3.2, laravel-trend 0.5, PHPUnit 12.5, Debugbar 4 (Paket heißt jetzt `fruitcake/laravel-debugbar`). Neuer Test für die Dashboard-Diagramme.
+- **Phase 3 umgesetzt** (05.12.2026, Branch `chore/filament-4`), Abnahme von Hand steht aus: Filament 4.17.4, Shield 4.3.1, guava 2.0, Tailwind 4, Vite 8, laravel-vite-plugin 3. `npm audit` und `composer audit` ohne Meldungen.
+  - Berechtigungsnamen bleiben unverändert (`FilamentShield::buildPermissionKeyUsing` in `AppServiceProvider`). `shield:generate` und `shield:setup` nicht ausführen.
+  - Die kopierte `RoleResource` ist entfallen, es gilt die des Pakets.
+  - `config/filament.php` setzt die Upload-Disk auf `public`; eine `.env`-Änderung ist nicht nötig.
+  - Tabellenfilter greifen in Filament 4 erst nach "Anwenden" (Standardverhalten beibehalten).
 - Scheitert `composer update` am SSH-Zugriff auf den Discord-Fork, ist meist das anonyme GitHub-API-Limit erreicht. Abhilfe: im Composer-Home `config --global use-github-api false` (oder ein GitHub-Token hinterlegen).
 - Die Tabelle "Ausgangslage" beschreibt den Stand davor.
 
@@ -45,7 +50,12 @@ Stand: 05.12.2026, Branch `chore/dependency-update`
 
 1. **Produktionsserver:** läuft mit PHP 8.5 (bestätigt). `composer.json` erhält `config.platform.php` = `8.5.0`.
 2. **Deployment:** Wie werden `vendor/` und Assets ausgeliefert? `public/build` ist eingecheckt und muss nach Frontend-Änderungen neu gebaut und committet werden.
-3. **Bekannte Fehler** (Discord-Kontoübernahme, Löschbefehl, `user_id` beim Upload): vorher in eigenen `fix`-Branches beheben. Der Discord-Fehler ist dringend.
+3. **Bekannte Fehler** werden nach Abschluss der Upgrades behoben (Entscheidung vom 05.12.2026):
+   - Discord-Login ordnet Konten nur über den Benutzernamen zu (Kontoübernahme möglich, dringend).
+   - `paxmap:delete-pdlocation-orphans` löscht auch Galeriebilder.
+   - `PdgalleryController::store()` übernimmt `user_id` aus der Anfrage.
+   - Im Backend lässt sich keine Location anlegen (`user_id` und `categorie_id` fehlen beim Speichern).
+   - Mehrere Policies prüfen Namen wie `delete-any_pdlocation`, gespeichert ist `delete_any_pdlocation`; Sammelaktionen greifen für diese Rollen nicht wie erwartet.
 
 ## Arbeitsweise
 
