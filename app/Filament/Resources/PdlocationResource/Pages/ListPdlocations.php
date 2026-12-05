@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\PdlocationResource\Pages;
 
-use Filament\Actions\CreateAction;
 use App\Filament\Resources\PdlocationResource;
 use Filament\Resources\Pages\ListRecords;
 
@@ -13,7 +12,7 @@ class ListPdlocations extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            // locations are only created in the frontend, on the map
         ];
     }
 }

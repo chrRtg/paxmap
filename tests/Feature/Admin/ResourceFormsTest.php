@@ -11,7 +11,6 @@ use App\Filament\Resources\MapResource\Pages\EditMap;
 use App\Filament\Resources\MapResource\Pages\ListMaps;
 use App\Filament\Resources\PdgallerycategoryResource\Pages\EditPdgallerycategory;
 use App\Filament\Resources\PdgalleryimageResource\Pages\ListPdgalleryimages;
-use App\Filament\Resources\PdlocationResource\Pages\CreatePdlocation;
 use App\Filament\Resources\PdlocationResource\Pages\EditPdlocation;
 use App\Filament\Resources\PdlocationResource\Pages\ListPdlocations;
 use App\Filament\Resources\PdserverResource\Pages\CreatePdserver;
@@ -104,15 +103,12 @@ class ResourceFormsTest extends TestCase
         $this->assertSame([$category->id, $map->id, 1.5], [$location->categorie_id, $location->map_id, (float) $location->lat]);
     }
 
-    public function test_a_location_can_be_created(): void
+    public function test_locations_cannot_be_created_in_the_backend(): void
     {
-        $this->markTestSkipped('Known bug: the admin form neither sets user_id nor categorie_id before the insert.');
+        // locations are only created in the frontend, on the map
+        Livewire::test(ListPdlocations::class)->assertActionDoesNotExist('create');
 
-        Livewire::test(CreatePdlocation::class)
-            ->fillForm(['Category' => Categorie::factory()->create()->id, 'lat' => 1.5, 'lon' => 2.5])
-            ->call('create');
-
-        $this->assertSame(1, Pdlocation::count());
+        $this->get('/admin/pdlocations/create')->assertNotFound();
     }
 
     public function test_locations_can_be_filtered_by_map(): void

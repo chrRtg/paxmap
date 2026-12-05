@@ -15,7 +15,6 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use App\Filament\Resources\PdlocationResource\Pages\ListPdlocations;
-use App\Filament\Resources\PdlocationResource\Pages\CreatePdlocation;
 use App\Filament\Resources\PdlocationResource\Pages\EditPdlocation;
 use App\Models\Pdlocation;
 use Filament\Resources\Resource;
@@ -179,7 +178,6 @@ class PdlocationResource extends Resource
     {
         return [
             'index' => ListPdlocations::route('/'),
-            'create' => CreatePdlocation::route('/create'),
             'edit' => EditPdlocation::route('/{record}/edit'),
         ];
     }
