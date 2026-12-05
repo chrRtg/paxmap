@@ -36,8 +36,14 @@ Stand: 05.12.2026, Branch `chore/dependency-update`
   - `config/filament.php` setzt die Upload-Disk auf `public`; eine `.env`-Änderung ist nicht nötig.
   - Tabellenfilter greifen in Filament 4 erst nach "Anwenden" (Standardverhalten beibehalten).
 - **Phase 3 abgenommen und in `main`** (05.12.2026).
-- **Phase 4 umgesetzt** (05.12.2026, Branch `chore/filament-5`), Abnahme von Hand steht aus: Filament 5.12.4, Livewire 4.4.11, guava 3.1.1. Das Upgrade-Skript hat keinen Code geändert.
+- **Phase 4 abgenommen und in `main`** (05.12.2026, Branch `chore/filament-5`): Filament 5.12.4, Livewire 4.4.11, guava 3.1.1. Das Upgrade-Skript hat keinen Code geändert.
   - Livewire-Adressen heißen jetzt `/livewire-{hash}/…` (aus `APP_KEY` abgeleitet). Die nginx-Konfiguration im Repo braucht keine Änderung; Regeln auf dem Server (Firewall, Proxy, Cache) auf `/livewire/` prüfen.
+- **Phase 5 umgesetzt** (05.12.2026, Branch `chore/laravel-13`), Abnahme von Hand steht aus: Laravel 13.45.0, spatie/laravel-permission 8.5.2, Guzzle 8, Symfony 8. `composer audit` und `npm audit` ohne Meldungen. Keine Migration nötig.
+  - Mindestens PHP 8.4.1 (Symfony 8); `composer.json` verlangt `^8.5`.
+  - `session.serialization` = `php`, damit bestehende Sitzungen gültig bleiben. `cache.serializable_classes` = `false`.
+  - `VerifyCsrfToken`/`ValidateCsrfToken` durch `PreventRequestForgery` ersetzt (`AdminPanelProvider`, `config/sanctum.php`).
+  - Session-Cookie und Cache-Präfix bleiben unverändert (veröffentlichte Konfigurationsdateien).
+  - `artisan`-Befehle und php-fpm (`www-data`) teilen sich `storage/framework/views`. Kompiliert ein anderer Benutzer die Views, kann es im Web zu `touch(): Utime failed` (HTTP 500) kommen. Abhilfe: `php artisan view:clear` bzw. `view:cache` als Web-Benutzer ausführen. Die Tests nutzen ein eigenes Verzeichnis.
 - Scheitert `composer update` am SSH-Zugriff auf den Discord-Fork, ist meist das anonyme GitHub-API-Limit erreicht. Abhilfe: im Composer-Home `config --global use-github-api false` (oder ein GitHub-Token hinterlegen).
 - Die Tabelle "Ausgangslage" beschreibt den Stand davor.
 
