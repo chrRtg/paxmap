@@ -25,5 +25,7 @@
         <server name="QUEUE_CONNECTION" value="sync"/>
         <server name="SESSION_DRIVER" value="array"/>
         <server name="SESSION_DOMAIN" value="localhost"/>
+        <!-- eigenes Verzeichnis: kompilierte Views gehören sonst dem Testbenutzer und php-fpm kann sie nicht aktualisieren -->
+        <server name="VIEW_COMPILED_PATH" value="/tmp/paxmap-test-views" force="true"/>
     </php>
 </phpunit>
