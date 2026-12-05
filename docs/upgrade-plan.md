@@ -64,7 +64,7 @@ Stand: 05.12.2026, Branch `chore/dependency-update`
    - `paxmap:delete-pdlocation-orphans` löscht auch Galeriebilder.
    - `PdgalleryController::store()` übernimmt `user_id` aus der Anfrage.
    - Im Backend lässt sich keine Location anlegen (`user_id` und `categorie_id` fehlen beim Speichern).
-   - Mehrere Policies prüfen Namen wie `delete-any_pdlocation`, gespeichert ist `delete_any_pdlocation`; Sammelaktionen greifen für diese Rollen nicht wie erwartet.
+   - ~~Mehrere Policies prüfen Namen wie `delete-any_pdlocation`, gespeichert ist `delete_any_pdlocation`~~ Behoben (05.12.2026, Branch `fix/permission-names`): Policies nutzen die Unterstrich-Schreibweise. Die Migration überträgt Zuweisungen von Bindestrich-Namen, löscht diese sowie ungenutzte Einträge des Guards `api` und legt fehlende Namen an, ohne sie zuzuweisen. Deployment braucht `php artisan migrate`.
 
 ## Arbeitsweise
 
