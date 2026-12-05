@@ -53,7 +53,7 @@ class CategorytypePolicy
      */
     public function deleteAny(User $user): bool
     {
-        return $user->checkPermissionTo('delete-any_categorytype');
+        return $user->checkPermissionTo('delete_any_categorytype');
     }
 
     /**
@@ -69,7 +69,7 @@ class CategorytypePolicy
      */
     public function restoreAny(User $user): bool
     {
-        return $user->checkPermissionTo('restore-any_categorytype');
+        return $user->checkPermissionTo('restore_any_categorytype');
     }
 
     /**
@@ -93,7 +93,7 @@ class CategorytypePolicy
      */
     public function forceDelete(User $user, Categorytype $categorytype): bool
     {
-        return $user->checkPermissionTo('force-delete_categorytype');
+        return $user->checkPermissionTo('force_delete_categorytype');
     }
 
     /**
@@ -101,6 +101,6 @@ class CategorytypePolicy
      */
     public function forceDeleteAny(User $user): bool
     {
-        return $user->checkPermissionTo('force-delete-any_categorytype');
+        return $user->checkPermissionTo('force_delete_any_categorytype');
     }
 }

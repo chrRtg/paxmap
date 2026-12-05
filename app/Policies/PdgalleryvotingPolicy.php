@@ -53,7 +53,7 @@ class PdgalleryvotingPolicy
      */
     public function deleteAny(User $user): bool
     {
-        return $user->checkPermissionTo('delete-any_pdgalleryvoting');
+        return $user->checkPermissionTo('delete_any_pdgalleryvoting');
     }
 
     /**
@@ -69,7 +69,7 @@ class PdgalleryvotingPolicy
      */
     public function restoreAny(User $user): bool
     {
-        return $user->checkPermissionTo('restore-any_pdgalleryvoting');
+        return $user->checkPermissionTo('restore_any_pdgalleryvoting');
     }
 
     /**
@@ -93,7 +93,7 @@ class PdgalleryvotingPolicy
      */
     public function forceDelete(User $user, Pdgalleryvoting $pdgalleryvoting): bool
     {
-        return $user->checkPermissionTo('force-delete_pdgalleryvoting');
+        return $user->checkPermissionTo('force_delete_pdgalleryvoting');
     }
 
     /**
@@ -101,6 +101,6 @@ class PdgalleryvotingPolicy
      */
     public function forceDeleteAny(User $user): bool
     {
-        return $user->checkPermissionTo('force-delete-any_pdgalleryvoting');
+        return $user->checkPermissionTo('force_delete_any_pdgalleryvoting');
     }
 }

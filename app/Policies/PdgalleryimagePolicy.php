@@ -53,7 +53,7 @@ class PdgalleryimagePolicy
      */
     public function deleteAny(User $user): bool
     {
-        return $user->checkPermissionTo('delete-any_pdgalleryimage');
+        return $user->checkPermissionTo('delete_any_pdgalleryimage');
     }
 
     /**
@@ -69,7 +69,7 @@ class PdgalleryimagePolicy
      */
     public function restoreAny(User $user): bool
     {
-        return $user->checkPermissionTo('restore-any_pdgalleryimage');
+        return $user->checkPermissionTo('restore_any_pdgalleryimage');
     }
 
     /**
@@ -93,7 +93,7 @@ class PdgalleryimagePolicy
      */
     public function forceDelete(User $user, Pdgalleryimage $pdgalleryimage): bool
     {
-        return $user->checkPermissionTo('force-delete_pdgalleryimage');
+        return $user->checkPermissionTo('force_delete_pdgalleryimage');
     }
 
     /**
@@ -101,6 +101,6 @@ class PdgalleryimagePolicy
      */
     public function forceDeleteAny(User $user): bool
     {
-        return $user->checkPermissionTo('force-delete-any_pdgalleryimage');
+        return $user->checkPermissionTo('force_delete_any_pdgalleryimage');
     }
 }

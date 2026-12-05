@@ -53,7 +53,7 @@ class PermissionPolicy
      */
     public function deleteAny(User $user): bool
     {
-        return $user->checkPermissionTo('delete-any_permission');
+        return $user->checkPermissionTo('delete_any_permission');
     }
 
     /**
@@ -69,7 +69,7 @@ class PermissionPolicy
      */
     public function restoreAny(User $user): bool
     {
-        return $user->checkPermissionTo('restore-any_permission');
+        return $user->checkPermissionTo('restore_any_permission');
     }
 
     /**
@@ -93,7 +93,7 @@ class PermissionPolicy
      */
     public function forceDelete(User $user, Permission $permission): bool
     {
-        return $user->checkPermissionTo('force-delete_permission');
+        return $user->checkPermissionTo('force_delete_permission');
     }
 
     /**
@@ -101,6 +101,6 @@ class PermissionPolicy
      */
     public function forceDeleteAny(User $user): bool
     {
-        return $user->checkPermissionTo('force-delete-any_permission');
+        return $user->checkPermissionTo('force_delete_any_permission');
     }
 }

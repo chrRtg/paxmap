@@ -53,7 +53,7 @@ class UserPolicy
      */
     public function deleteAny(User $user): bool
     {
-        return $user->checkPermissionTo('delete-any_user');
+        return $user->checkPermissionTo('delete_any_user');
     }
 
     /**
@@ -69,7 +69,7 @@ class UserPolicy
      */
     public function restoreAny(User $user): bool
     {
-        return $user->checkPermissionTo('restore-any_user');
+        return $user->checkPermissionTo('restore_any_user');
     }
 
     /**
@@ -93,7 +93,7 @@ class UserPolicy
      */
     public function forceDelete(User $user, User $model): bool
     {
-        return $user->checkPermissionTo('force-delete_user');
+        return $user->checkPermissionTo('force_delete_user');
     }
 
     /**
@@ -101,6 +101,6 @@ class UserPolicy
      */
     public function forceDeleteAny(User $user): bool
     {
-        return $user->checkPermissionTo('force-delete-any_user');
+        return $user->checkPermissionTo('force_delete_any_user');
     }
 }

@@ -103,13 +103,11 @@ class PermissionNamesTest extends TestCase
     #[DataProvider('policies')]
     public function test_policies_check_the_stored_permission_names(string $suffix, string $model): void
     {
-        // MapPolicy is the only policy that spells "delete_any" and "restore_any" with underscores.
-        $any = $suffix === 'map' ? '_any' : '-any';
         $abilities = [
             'viewAny' => 'view_any', 'view' => 'view', 'create' => 'create', 'update' => 'update',
-            'delete' => 'delete', 'deleteAny' => "delete{$any}", 'restore' => 'restore',
-            'restoreAny' => "restore{$any}", 'replicate' => 'replicate', 'reorder' => 'reorder',
-            'forceDelete' => 'force-delete', 'forceDeleteAny' => 'force-delete-any',
+            'delete' => 'delete', 'deleteAny' => 'delete_any', 'restore' => 'restore',
+            'restoreAny' => 'restore_any', 'replicate' => 'replicate', 'reorder' => 'reorder',
+            'forceDelete' => 'force_delete', 'forceDeleteAny' => 'force_delete_any',
         ];
 
         foreach ($abilities as $ability => $prefix) {

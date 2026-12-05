@@ -53,7 +53,7 @@ class CategoriePolicy
      */
     public function deleteAny(User $user): bool
     {
-        return $user->checkPermissionTo('delete-any_categorie');
+        return $user->checkPermissionTo('delete_any_categorie');
     }
 
     /**
@@ -69,7 +69,7 @@ class CategoriePolicy
      */
     public function restoreAny(User $user): bool
     {
-        return $user->checkPermissionTo('restore-any_categorie');
+        return $user->checkPermissionTo('restore_any_categorie');
     }
 
     /**
@@ -93,7 +93,7 @@ class CategoriePolicy
      */
     public function forceDelete(User $user, Categorie $categorie): bool
     {
-        return $user->checkPermissionTo('force-delete_categorie');
+        return $user->checkPermissionTo('force_delete_categorie');
     }
 
     /**
@@ -101,6 +101,6 @@ class CategoriePolicy
      */
     public function forceDeleteAny(User $user): bool
     {
-        return $user->checkPermissionTo('force-delete-any_categorie');
+        return $user->checkPermissionTo('force_delete_any_categorie');
     }
 }

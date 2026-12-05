@@ -53,7 +53,7 @@ class PdlocationPolicy
      */
     public function deleteAny(User $user): bool
     {
-        return $user->checkPermissionTo('delete-any_pdlocation');
+        return $user->checkPermissionTo('delete_any_pdlocation');
     }
 
     /**
@@ -69,7 +69,7 @@ class PdlocationPolicy
      */
     public function restoreAny(User $user): bool
     {
-        return $user->checkPermissionTo('restore-any_pdlocation');
+        return $user->checkPermissionTo('restore_any_pdlocation');
     }
 
     /**
@@ -93,7 +93,7 @@ class PdlocationPolicy
      */
     public function forceDelete(User $user, Pdlocation $pdlocation): bool
     {
-        return $user->checkPermissionTo('force-delete_pdlocation');
+        return $user->checkPermissionTo('force_delete_pdlocation');
     }
 
     /**
@@ -101,6 +101,6 @@ class PdlocationPolicy
      */
     public function forceDeleteAny(User $user): bool
     {
-        return $user->checkPermissionTo('force-delete-any_pdlocation');
+        return $user->checkPermissionTo('force_delete_any_pdlocation');
     }
 }

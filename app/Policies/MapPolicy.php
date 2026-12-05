@@ -93,7 +93,7 @@ class MapPolicy
      */
     public function forceDelete(User $user, Map $map): bool
     {
-        return $user->checkPermissionTo('force-delete_map');
+        return $user->checkPermissionTo('force_delete_map');
     }
 
     /**
@@ -101,6 +101,6 @@ class MapPolicy
      */
     public function forceDeleteAny(User $user): bool
     {
-        return $user->checkPermissionTo('force-delete-any_map');
+        return $user->checkPermissionTo('force_delete_any_map');
     }
 }

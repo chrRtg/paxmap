@@ -53,7 +53,7 @@ class PdgallerycategoryPolicy
      */
     public function deleteAny(User $user): bool
     {
-        return $user->checkPermissionTo('delete-any_pdgallerycategory');
+        return $user->checkPermissionTo('delete_any_pdgallerycategory');
     }
 
     /**
@@ -69,7 +69,7 @@ class PdgallerycategoryPolicy
      */
     public function restoreAny(User $user): bool
     {
-        return $user->checkPermissionTo('restore-any_pdgallerycategory');
+        return $user->checkPermissionTo('restore_any_pdgallerycategory');
     }
 
     /**
@@ -93,7 +93,7 @@ class PdgallerycategoryPolicy
      */
     public function forceDelete(User $user, Pdgallerycategory $pdgallerycategory): bool
     {
-        return $user->checkPermissionTo('force-delete_pdgallerycategory');
+        return $user->checkPermissionTo('force_delete_pdgallerycategory');
     }
 
     /**
@@ -101,6 +101,6 @@ class PdgallerycategoryPolicy
      */
     public function forceDeleteAny(User $user): bool
     {
-        return $user->checkPermissionTo('force-delete-any_pdgallerycategory');
+        return $user->checkPermissionTo('force_delete_any_pdgallerycategory');
     }
 }

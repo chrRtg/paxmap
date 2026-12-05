@@ -53,7 +53,7 @@ class RolePolicy
      */
     public function deleteAny(User $user): bool
     {
-        return $user->checkPermissionTo('delete-any_role');
+        return $user->checkPermissionTo('delete_any_role');
     }
 
     /**
@@ -69,7 +69,7 @@ class RolePolicy
      */
     public function restoreAny(User $user): bool
     {
-        return $user->checkPermissionTo('restore-any_role');
+        return $user->checkPermissionTo('restore_any_role');
     }
 
     /**
@@ -93,7 +93,7 @@ class RolePolicy
      */
     public function forceDelete(User $user, Role $role): bool
     {
-        return $user->checkPermissionTo('force-delete_role');
+        return $user->checkPermissionTo('force_delete_role');
     }
 
     /**
@@ -101,6 +101,6 @@ class RolePolicy
      */
     public function forceDeleteAny(User $user): bool
     {
-        return $user->checkPermissionTo('force-delete-any_role');
+        return $user->checkPermissionTo('force_delete_any_role');
     }
 }
