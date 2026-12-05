@@ -25,7 +25,6 @@ class PdgalleryStoreRequest extends FormRequest
     {
         return [
             'file' => 'required|file|mimes:jpg,jpeg,png,gif,webp|max:10240', // max 10MB
-            'user_id' => 'required|integer',
             'pdserver_id' => 'nullable|integer',
             'pdlocation_id' => 'required|integer',
             'description' => 'nullable|string|max:4000',

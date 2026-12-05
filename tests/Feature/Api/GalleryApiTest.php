@@ -101,6 +101,34 @@ class GalleryApiTest extends TestCase
         $this->assertSame(2, $image->categories()->count());
     }
 
+    public function test_the_uploader_is_the_authenticated_user_not_a_request_field(): void
+    {
+        $uploader = $this->userWithPermissions('create_pdgalleryimage');
+        $victim = User::factory()->create();
+        $location = Pdlocation::factory()->create();
+        // uploading as somebody else would also push out that user's oldest images
+        $victimImages = Pdgalleryimage::factory()->count(4)->create(['user_id' => $victim->id, 'pdlocation_id' => $location->id]);
+
+        $this->upload($uploader, $location, ['user_id' => $victim->id])->assertCreated();
+
+        $this->assertSame(4, $victim->pdgalleryimages()->count());
+        $victimImages->each(fn ($image) => $this->assertModelExists($image));
+        $image = $uploader->pdgalleryimages()->sole();
+        $this->assertStringStartsWith("{$uploader->id}_", $image->filename);
+    }
+
+    public function test_upload_does_not_need_a_user_id(): void
+    {
+        $uploader = $this->userWithPermissions('create_pdgalleryimage');
+
+        $this->asApiUser($uploader)->post('/api/pdgallery', [
+            'file' => UploadedFile::fake()->image('photo.jpg'),
+            'pdlocation_id' => Pdlocation::factory()->create()->id,
+        ], ['Accept' => 'application/json'])->assertCreated();
+
+        $this->assertSame($uploader->id, Pdgalleryimage::sole()->user_id);
+    }
+
     public function test_upload_rejects_other_file_types(): void
     {
         $this->upload($this->userWithPermissions('create_pdgalleryimage'), Pdlocation::factory()->create(), [
@@ -124,18 +152,6 @@ class GalleryApiTest extends TestCase
         $this->assertDatabaseCount('pdgalleryimages', 4);
         $this->assertModelMissing($oldest);
         Storage::disk('public')->assertMissing($oldest->path);
-    }
-
-    public function test_upload_cannot_be_attributed_to_another_user(): void
-    {
-        $this->markTestSkipped('Known bug: PdgalleryController::store() takes user_id from the request.');
-
-        $victim = User::factory()->create();
-        $this->upload($this->userWithPermissions('create_pdgalleryimage'), Pdlocation::factory()->create(), [
-            'user_id' => $victim->id,
-        ]);
-
-        $this->assertDatabaseMissing('pdgalleryimages', ['user_id' => $victim->id]);
     }
 
     public function test_voting_creates_and_then_updates_one_vote_per_user(): void

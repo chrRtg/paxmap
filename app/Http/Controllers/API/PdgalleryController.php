@@ -128,7 +128,7 @@ class PdgalleryController extends BaseController
         }
 
         $file = $request->file('file');
-        $userId = $request->input('user_id');
+        $userId = $request->user()->id; // never taken from the request
         $pdlocationId = $request->input('pdlocation_id');
 
         // Generate subdirectory name in MMYY format (e.g., 1225 for December 2025)
