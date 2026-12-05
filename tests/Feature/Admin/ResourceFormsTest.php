@@ -196,9 +196,13 @@ class ResourceFormsTest extends TestCase
     {
         $category = Categorie::factory()->create(['name' => 'Copper ore']);
 
-        Livewire::test(ListCategorytypes::class)
-            ->mountTableAction('categorie-relation-manager', $category->categoryType)
-            ->assertSeeLivewire(CategorieRelationManager::class);
+        $component = Livewire::test(ListCategorytypes::class)
+            ->mountTableAction('categorie-relation-manager', $category->categoryType);
+
+        // Modals are sent as a partial, so assertSeeLivewire() does not find the nested component.
+        $modal = implode('', $component->effects['partials'] ?? []);
+        $this->assertStringContainsString('wire:name="' . CategorieRelationManager::class . '"', $modal);
+        $this->assertStringContainsString('Copper ore', $modal);
     }
 
     public function test_the_dashboard_numbers_can_be_rendered(): void
