@@ -8,6 +8,7 @@ use App\Models\Map;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Traits\HasRoles;
 
 class Pdlocation extends Model
@@ -23,6 +24,23 @@ class Pdlocation extends Model
         'pdserver_id',
         'map_id',
     ];
+
+    /**
+     * Gallery images and "discovered" entries of a location are removed with it.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (Pdlocation $location) {
+            $location->pdgalleryimages()->get()->each->delete();
+
+            Pddiscoveredlocation::where('location_id', $location->id)->delete();
+        });
+    }
+
+    public function delete()
+    {
+        return DB::transaction(fn () => parent::delete());
+    }
 
     /**
      * Get the User associated with the PD-Location.

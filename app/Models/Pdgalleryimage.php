@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Traits\HasRoles;
 
 class Pdgalleryimage extends Model
@@ -21,6 +23,24 @@ class Pdgalleryimage extends Model
         'pdlocation_id',
         'description',
     ];
+
+    /**
+     * Votings and the file belong to the image and are removed with it.
+     * The file is only deleted once the database changes are committed.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (Pdgalleryimage $image) {
+            $image->votings()->delete();
+
+            DB::afterCommit(fn () => Storage::disk('public')->delete($image->path));
+        });
+    }
+
+    public function delete()
+    {
+        return DB::transaction(fn () => parent::delete());
+    }
 
     /**
      * Get the User that owns the Pdgalleryimage.

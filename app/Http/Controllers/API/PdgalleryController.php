@@ -188,9 +188,7 @@ class PdgalleryController extends BaseController
         if ($images->count() > 4) {
             $toDelete = $images->skip(4);  // Older images beyond the 4 newest
             foreach ($toDelete as $oldImage) {
-                // Delete the file from storage
-                Storage::disk('public')->delete($oldImage->path);
-                // Delete the database record
+                // removes the record, its votings and the file
                 $oldImage->delete();
             }
         }

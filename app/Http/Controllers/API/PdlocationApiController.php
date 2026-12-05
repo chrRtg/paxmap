@@ -252,9 +252,7 @@ class PdlocationApiController extends BaseController
         $pdlocation = Pdlocation::findOrFail($request->id);
 
         if (auth()->user()->can('delete_pdlocation') || auth()->user()->id === $pdlocation->user_id) {
-            // delete all entries in the Pddiscoveredlocation table for this location
-            Pddiscoveredlocation::where('location_id', $pdlocation->id)->delete();
-            // delete the Pdlocation itself
+            // the model removes gallery images and "discovered" entries as well
             $pdlocation->delete();
         } else {
             return $this->sendError('Failure', 'you are not allowed to delete this locations');
