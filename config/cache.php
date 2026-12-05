@@ -84,4 +84,17 @@ return [
 
     'prefix' => env('CACHE_PREFIX', Str::slug(env('APP_NAME', 'laravel'), '_').'_cache_'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Serializable Classes
+    |--------------------------------------------------------------------------
+    |
+    | PHP classes which may be restored from cached values. "false" prevents
+    | the instantiation of any object, which protects against gadget chain
+    | attacks should the application key leak.
+    |
+    */
+
+    'serializable_classes' => false,
+
 ];

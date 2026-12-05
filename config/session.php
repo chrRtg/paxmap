@@ -214,4 +214,17 @@ return [
 
     'partitioned' => env('SESSION_PARTITIONED_COOKIE', false),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Session Serialization
+    |--------------------------------------------------------------------------
+    |
+    | "php" keeps sessions that were created before the Laravel 13 upgrade
+    | readable. New Laravel applications use "json"; switching logs out all
+    | users.
+    |
+    */
+
+    'serialization' => 'php',
+
 ];
