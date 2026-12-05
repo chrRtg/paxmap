@@ -19,6 +19,16 @@ laravel .env konfigurieren
 
 artisan storage:link
 
+## Tests
+The tests use their own database `laravel_test`. Create it once:
+
+    docker compose exec -T db mysql -uroot -proot < .docker/db/create-test-db.sql
+
+Run the tests:
+
+    docker compose exec php php artisan config:clear
+    docker compose exec php php vendor/bin/phpunit
+
 ## Update
 
 Full flush and clear any system component:
