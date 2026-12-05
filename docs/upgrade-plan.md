@@ -29,6 +29,7 @@ Stand: 05.12.2026, Branch `chore/dependency-update`
 ## Stand der Umsetzung
 
 - **Phase 0 und 1 erledigt** (05.12.2026): Laravel 12.75.0, Filament 3.3.60, Livewire 3.8.13. `composer audit` ohne Meldungen. `npm audit`: 2 mittlere Meldungen (`postcss-selector-parser` über `@tailwindcss/typography`), offen bis zum Tailwind-4-Schritt in Phase 3.
+- **Phase 2 erledigt** (05.12.2026, Branch `chore/dependency-major-updates`): intervention/image 4 und image-laravel 4, tinker 3.2, laravel-trend 0.5, PHPUnit 12.5, Debugbar 4 (Paket heißt jetzt `fruitcake/laravel-debugbar`). Neuer Test für die Dashboard-Diagramme.
 - Scheitert `composer update` am SSH-Zugriff auf den Discord-Fork, ist meist das anonyme GitHub-API-Limit erreicht. Abhilfe: im Composer-Home `config --global use-github-api false` (oder ein GitHub-Token hinterlegen).
 - Die Tabelle "Ausgangslage" beschreibt den Stand davor.
 
