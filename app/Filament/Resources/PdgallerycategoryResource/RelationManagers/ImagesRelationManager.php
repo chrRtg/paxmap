@@ -2,20 +2,24 @@
 
 namespace App\Filament\Resources\PdgallerycategoryResource\RelationManagers;
 
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\AttachAction;
+use Filament\Actions\DetachAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DetachBulkAction;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Forms\Form;
 use Filament\Forms;
 use Filament\Tables\Table;
-use Filament\Tables;
 
 class ImagesRelationManager extends RelationManager
 {
     protected static string $relationship = 'images';
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
         // For belongsToMany attach forms, Filament will use select automatically.
-        return $form->schema([
+        return $schema->components([
             // No additional fields needed when attaching existing images.
         ]);
     }
@@ -25,21 +29,21 @@ class ImagesRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('filename')
             ->columns([
-                Tables\Columns\TextColumn::make('id')->sortable(),
-                Tables\Columns\TextColumn::make('filename')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('path')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('user.name')->sortable()->label('User'),
-                Tables\Columns\TextColumn::make('created_at')->dateTime()->sortable(),
+                TextColumn::make('id')->sortable(),
+                TextColumn::make('filename')->searchable()->sortable(),
+                TextColumn::make('path')->searchable()->sortable(),
+                TextColumn::make('user.name')->sortable()->label('User'),
+                TextColumn::make('created_at')->dateTime()->sortable(),
             ])
             ->headerActions([
-                Tables\Actions\AttachAction::make(),
+                AttachAction::make(),
             ])
-            ->actions([
-                Tables\Actions\DetachAction::make(),
+            ->recordActions([
+                DetachAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DetachBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DetachBulkAction::make(),
                 ]),
             ]);
     }

@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\PdserverResource\Pages;
 
+use Filament\Actions\DeleteAction;
 use App\Filament\Resources\PdserverResource;
-use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 
 class EditPdserver extends EditRecord
@@ -13,7 +13,7 @@ class EditPdserver extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\DeleteAction::make(),
+            DeleteAction::make(),
         ];
     }
 }

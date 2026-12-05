@@ -39,7 +39,8 @@ class LoginTest extends TestCase
         Livewire::test(Login::class)
             ->fillForm(['login' => $user->name, 'password' => 'wrong'])
             ->call('authenticate')
-            ->assertHasErrors('data.login');
+            ->assertHasErrors('data.login')
+            ->assertSee('These credentials do not match our records.');
 
         $this->assertGuest();
     }

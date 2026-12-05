@@ -177,7 +177,6 @@ class ResourceFormsTest extends TestCase
     public function test_a_category_with_an_icon_can_be_added_to_a_type(): void
     {
         Storage::fake('public');
-        config(['filament.default_filesystem_disk' => 'public']);
         $type = Categorytype::factory()->create();
 
         Livewire::test(CategorieRelationManager::class, ['ownerRecord' => $type, 'pageClass' => EditCategorytype::class])
@@ -199,7 +198,7 @@ class ResourceFormsTest extends TestCase
 
         Livewire::test(ListCategorytypes::class)
             ->mountTableAction('categorie-relation-manager', $category->categoryType)
-            ->assertSee('categorie-relation-manager', escape: false);
+            ->assertSeeLivewire(CategorieRelationManager::class);
     }
 
     public function test_the_dashboard_numbers_can_be_rendered(): void

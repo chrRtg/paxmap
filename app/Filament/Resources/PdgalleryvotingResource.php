@@ -2,36 +2,39 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\PdgalleryvotingResource\Pages;
-use App\Filament\Resources\PdgalleryvotingResource\RelationManagers;
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\EditAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Resources\PdgalleryvotingResource\Pages\ListPdgalleryvotings;
+use App\Filament\Resources\PdgalleryvotingResource\Pages\CreatePdgalleryvoting;
+use App\Filament\Resources\PdgalleryvotingResource\Pages\EditPdgalleryvoting;
 use App\Models\Pdgalleryvoting;
-use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
-use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class PdgalleryvotingResource extends Resource
 {
     protected static ?string $model = Pdgalleryvoting::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-photo';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-photo';
 
-    protected static ?string $navigationGroup = 'Gallery';
+    protected static string | \UnitEnum | null $navigationGroup = 'Gallery';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Select::make('pdgalleryimage_id')
+        return $schema
+            ->components([
+                Select::make('pdgalleryimage_id')
                     ->relationship('pdgalleryimage', 'id')
                     ->required(),
-                Forms\Components\Select::make('user_id')
+                Select::make('user_id')
                     ->relationship('user', 'name')
                     ->required(),
-                Forms\Components\TextInput::make('vote')
+                TextInput::make('vote')
                     ->required()
                     ->numeric(),
             ]);
@@ -41,20 +44,20 @@ class PdgalleryvotingResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('pdgalleryimage.id')
+                TextColumn::make('pdgalleryimage.id')
                     ->numeric()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('user.name')
+                TextColumn::make('user.name')
                     ->numeric()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('vote')
+                TextColumn::make('vote')
                     ->numeric()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
+                TextColumn::make('updated_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -62,12 +65,12 @@ class PdgalleryvotingResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -82,9 +85,9 @@ class PdgalleryvotingResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListPdgalleryvotings::route('/'),
-            'create' => Pages\CreatePdgalleryvoting::route('/create'),
-            'edit' => Pages\EditPdgalleryvoting::route('/{record}/edit'),
+            'index' => ListPdgalleryvotings::route('/'),
+            'create' => CreatePdgalleryvoting::route('/create'),
+            'edit' => EditPdgalleryvoting::route('/{record}/edit'),
         ];
     }
 

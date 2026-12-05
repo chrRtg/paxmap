@@ -9,8 +9,8 @@ use Filament\Widgets\ChartWidget;
 
 class PdgalleryimageChart extends ChartWidget
 {
-    protected static ?string $heading = 'New Images';
-    protected static ?string $maxHeight = '200px';
+    protected ?string $heading = 'New Images';
+    protected ?string $maxHeight = '200px';
 
     protected function getData(): array
     {

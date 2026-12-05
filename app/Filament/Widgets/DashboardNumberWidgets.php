@@ -2,7 +2,6 @@
 
 namespace App\Filament\Widgets;
 
-use App\Models\Pdgallerycategory;
 use App\Models\User;
 use App\Models\Pdlocation;
 use App\Models\Pdgalleryimage;

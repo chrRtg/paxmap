@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\PdgallerycategoryResource\Pages;
 
+use Filament\Actions\CreateAction;
 use App\Filament\Resources\PdgallerycategoryResource;
-use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
 
 class ListPdgallerycategories extends ListRecords
@@ -13,7 +13,7 @@ class ListPdgallerycategories extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            CreateAction::make(),
         ];
     }
 }

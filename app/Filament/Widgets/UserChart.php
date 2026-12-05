@@ -9,8 +9,8 @@ use Filament\Widgets\ChartWidget;
 
 class UserChart extends ChartWidget
 {
-    protected static ?string $heading = 'New Users';
-    protected static ?string $maxHeight = '200px';
+    protected ?string $heading = 'New Users';
+    protected ?string $maxHeight = '200px';
 
     protected function getData(): array
     {

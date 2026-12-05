@@ -2,41 +2,51 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\PdlocationResource\Pages;
-use App\Filament\Resources\PdlocationResource\RelationManagers;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Forms\Components\DatePicker;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Resources\PdlocationResource\Pages\ListPdlocations;
+use App\Filament\Resources\PdlocationResource\Pages\CreatePdlocation;
+use App\Filament\Resources\PdlocationResource\Pages\EditPdlocation;
 use App\Models\Pdlocation;
-use Filament\Forms;
-use Filament\Forms\Components\Card;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Filament\Forms\Components\Grid;
 use Carbon\Carbon;
 
 class PdlocationResource extends Resource
 {
     protected static ?string $model = Pdlocation::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-map-pin';
-    protected static ?string $navigationGroup = 'Map & Locations';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-map-pin';
+    protected static string | \UnitEnum | null $navigationGroup = 'Map & Locations';
     protected static ?int $navigationSort = -99; // force first position for element and navgroup
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Grid::make(6)
+                    ->columnSpanFull()
                     ->schema([
                         Grid::make()
                             ->schema(self::primary())
                             ->columnSpan(4)
                             ->columns(1),
 
-                        Card::make('Info')
+                        Section::make('Info')
                             ->schema(self::sidebar())
                             ->columnSpan(2)
                             ->columns(1),
@@ -47,15 +57,15 @@ class PdlocationResource extends Resource
     protected static function primary(): array
     {
         return [
-            Forms\Components\Select::make('Category')
+            Select::make('Category')
                 ->relationship('categorie', 'name')
                 ->searchable(),
-            Forms\Components\Select::make('Map')
+            Select::make('Map')
                 ->relationship('map', 'name'),
-            Forms\Components\TextInput::make('lat')
+            TextInput::make('lat')
                 ->numeric()
                 ->step(.5),
-            Forms\Components\TextInput::make('lon')
+            TextInput::make('lon')
                 ->numeric()
                 ->step(.5),
         ];
@@ -64,10 +74,10 @@ class PdlocationResource extends Resource
     protected static function sidebar(): array
     {
         return [
-            Forms\Components\Select::make('User')
+            Select::make('User')
                 ->relationship('user', 'name')
                 ->disabled(),
-            Forms\Components\DateTimePicker::make('created_at')
+            DateTimePicker::make('created_at')
                 ->disabled(),
         ];
     }
@@ -79,27 +89,29 @@ class PdlocationResource extends Resource
             ->defaultSort('created_at', 'desc')
             ->paginated([50, 100, 250])
             ->columns([
-                Tables\Columns\TextColumn::make('map.name')
+                TextColumn::make('map.name')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TagsColumn::make('categorie.name')
+                TextColumn::make('categorie.name')
+                    ->badge()
                     ->searchable()
                     ->sortable()
                     ->label(__('Categories')),
                 // Tables\Columns\TextColumn::make('email'),
-                Tables\Columns\TextColumn::make('lat')
+                TextColumn::make('lat')
                     ->label('Latitude')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('lon')
+                TextColumn::make('lon')
                     ->label('Longitude')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TagsColumn::make('user.name')
+                TextColumn::make('user.name')
+                    ->badge()
                     ->searchable()
                     ->sortable()
                     ->label(__('User')),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->sortable(),
             ])->filters([
                     SelectFilter::make('Map')
@@ -118,9 +130,9 @@ class PdlocationResource extends Resource
                         ->label('User'),
                     Filter::make('created_at')
                         ->form([
-                            Forms\Components\DatePicker::make('created_from')
+                            DatePicker::make('created_from')
                                 ->label('Created after'),
-                            Forms\Components\DatePicker::make('created_until')
+                            DatePicker::make('created_until')
                                 ->label('Created before'),
                         ])
                         ->query(function (Builder $query, array $data): Builder {
@@ -145,13 +157,13 @@ class PdlocationResource extends Resource
                             return $indicators;
                         })
                 ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -166,9 +178,9 @@ class PdlocationResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListPdlocations::route('/'),
-            'create' => Pages\CreatePdlocation::route('/create'),
-            'edit' => Pages\EditPdlocation::route('/{record}/edit'),
+            'index' => ListPdlocations::route('/'),
+            'create' => CreatePdlocation::route('/create'),
+            'edit' => EditPdlocation::route('/{record}/edit'),
         ];
     }
 

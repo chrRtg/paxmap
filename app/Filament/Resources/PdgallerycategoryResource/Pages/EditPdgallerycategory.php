@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\PdgallerycategoryResource\Pages;
 
+use Filament\Actions\DeleteAction;
 use App\Filament\Resources\PdgallerycategoryResource;
-use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 
 class EditPdgallerycategory extends EditRecord
@@ -13,7 +13,7 @@ class EditPdgallerycategory extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\DeleteAction::make(),
+            DeleteAction::make(),
         ];
     }
 }

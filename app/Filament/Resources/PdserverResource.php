@@ -2,34 +2,36 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\PdserverResource\Pages;
-use App\Filament\Resources\PdserverResource\RelationManagers;
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\TextInput;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\EditAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Resources\PdserverResource\Pages\ListPdservers;
+use App\Filament\Resources\PdserverResource\Pages\CreatePdserver;
+use App\Filament\Resources\PdserverResource\Pages\EditPdserver;
 use App\Models\Pdserver;
-use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
-use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class PdserverResource extends Resource
 {
     protected static ?string $model = Pdserver::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-server';
-    protected static ?string $navigationGroup = 'Map & Locations';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-server';
+    protected static string | \UnitEnum | null $navigationGroup = 'Map & Locations';
     protected static ?int $navigationSort = 3;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\TextInput::make('region')
+        return $schema
+            ->components([
+                TextInput::make('region')
                     ->required() // cannot empty
                     ->maxLength(length: 80), // max char 255
 
-                Forms\Components\TextInput::make('name')
+                TextInput::make('name')
                     ->unique(ignoreRecord: true)
                     ->required() // cannot empty
                     ->maxLength(80), // max char 255
@@ -43,22 +45,22 @@ class PdserverResource extends Resource
             ->defaultSort('position')
             ->reorderable('position')
             ->columns([
-                Tables\Columns\TextColumn::make('region')
+                TextColumn::make('region')
                     ->searchable()
                     ->sortable(),
-                    Tables\Columns\TextColumn::make('name')
+                    TextColumn::make('name')
                     ->searchable()
                     ->sortable(),
             ])
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -73,9 +75,9 @@ class PdserverResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListPdservers::route('/'),
-            'create' => Pages\CreatePdserver::route('/create'),
-            'edit' => Pages\EditPdserver::route('/{record}/edit'),
+            'index' => ListPdservers::route('/'),
+            'create' => CreatePdserver::route('/create'),
+            'edit' => EditPdserver::route('/{record}/edit'),
         ];
     }
 

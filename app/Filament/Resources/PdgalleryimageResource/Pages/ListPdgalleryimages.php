@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\PdgalleryimageResource\Pages;
 
 use App\Filament\Resources\PdgalleryimageResource;
-use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
 
 class ListPdgalleryimages extends ListRecords

@@ -1,11 +1,13 @@
 @import '../../../../vendor/filament/filament/resources/css/theme.css';
 
-div.fi-ta-content {
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+@source '../../../../vendor/guava/filament-modal-relation-managers/resources/**/*';
+
+div.fi-ta-content-ctn {
     @apply h-screen;
 }
 
 table.fi-ta-table th {
     @apply sticky top-0 bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700;
 }
-
-@config 'tailwind.config.js';

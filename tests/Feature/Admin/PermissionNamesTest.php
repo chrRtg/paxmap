@@ -2,8 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
-use App\Filament\Resources\RoleResource\Pages\CreateRole;
-use App\Filament\Resources\RoleResource\Pages\EditRole;
+use App\Filament\Resources\PdlocationResource;
 use App\Models\Categorie;
 use App\Models\Categorytype;
 use App\Models\Map;
@@ -13,6 +12,8 @@ use App\Models\Pdgalleryvoting;
 use App\Models\Pdlocation;
 use App\Models\Pdserver;
 use App\Models\User;
+use BezhanSalleh\FilamentShield\Resources\Roles\Pages\CreateRole;
+use BezhanSalleh\FilamentShield\Resources\Roles\Pages\EditRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -152,7 +153,7 @@ class PermissionNamesTest extends TestCase
             ->fillForm([
                 'name' => 'Location Keeper',
                 'guard_name' => 'web',
-                'pdlocation' => ['view_pdlocation', 'view_any_pdlocation'],
+                PdlocationResource::class => ['view_pdlocation', 'view_any_pdlocation'],
             ])
             ->call('create')
             ->assertHasNoFormErrors();

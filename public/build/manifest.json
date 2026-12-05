@@ -1,6 +1,10 @@
 {
   "resources/css/filament/admin/theme.css": {
-    "file": "assets/theme-D8Qe3EBw.css",
+    "file": "assets/theme-BwVPkxNJ.css",
+    "name": "theme",
+    "names": [
+      "theme.css"
+    ],
     "src": "resources/css/filament/admin/theme.css",
     "isEntry": true
   }

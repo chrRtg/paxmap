@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\PdserverResource\Pages;
 
+use Filament\Actions\CreateAction;
 use App\Filament\Resources\PdserverResource;
-use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
 
 class ListPdservers extends ListRecords
@@ -13,7 +13,7 @@ class ListPdservers extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            CreateAction::make(),
         ];
     }
 }

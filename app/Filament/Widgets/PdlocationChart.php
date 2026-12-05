@@ -9,8 +9,8 @@ use Filament\Widgets\ChartWidget;
 
 class PdlocationChart extends ChartWidget
 {
-    protected static ?string $heading = 'New Locations';
-    protected static ?string $maxHeight = '200px';
+    protected ?string $heading = 'New Locations';
+    protected ?string $maxHeight = '200px';
 
     protected function getData(): array
     {

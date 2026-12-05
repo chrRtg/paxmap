@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\CategorytypeResource\Pages;
 
 use App\Filament\Resources\CategorytypeResource;
-use Filament\Actions;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Notifications\Notification;
 

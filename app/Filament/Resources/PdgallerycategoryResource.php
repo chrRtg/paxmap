@@ -2,40 +2,45 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\PdgallerycategoryResource\Pages;
-use App\Filament\Resources\PdgallerycategoryResource\RelationManagers;
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\TextInput;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\EditAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Resources\PdgallerycategoryResource\RelationManagers\ImagesRelationManager;
+use App\Filament\Resources\PdgallerycategoryResource\Pages\ListPdgallerycategories;
+use App\Filament\Resources\PdgallerycategoryResource\Pages\CreatePdgallerycategory;
+use App\Filament\Resources\PdgallerycategoryResource\Pages\EditPdgallerycategory;
 use App\Models\Pdgallerycategory;
-use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
-use Filament\Tables;
 use Filament\Tables\Table;
 
 class PdgallerycategoryResource extends Resource
 {
     protected static ?string $model = Pdgallerycategory::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-tag';
-    protected static ?string $navigationGroup = 'Gallery';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-tag';
+    protected static string | \UnitEnum | null $navigationGroup = 'Gallery';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\TextInput::make('slug')
+        return $schema
+            ->components([
+                TextInput::make('slug')
                     ->unique(ignoreRecord: true)
                     ->required()
                     ->maxLength(80),
 
-                Forms\Components\TextInput::make('name_en')
+                TextInput::make('name_en')
                     ->maxLength(80),
-                Forms\Components\TextInput::make('name_de')
+                TextInput::make('name_de')
                     ->maxLength(80),
-                Forms\Components\TextInput::make('name_fr')
+                TextInput::make('name_fr')
                     ->maxLength(80),
-                Forms\Components\TextInput::make('name_es')
+                TextInput::make('name_es')
                     ->maxLength(80),
-                Forms\Components\TextInput::make('name_pl')
+                TextInput::make('name_pl')
                     ->maxLength(80),
             ]);
     }
@@ -47,32 +52,32 @@ class PdgallerycategoryResource extends Resource
             ->paginated([25, 50, 100, 'all'])
             ->defaultSort('order')
             ->columns([
-                Tables\Columns\TextColumn::make('order')
+                TextColumn::make('order')
                     ->label('Order')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('slug')
+                TextColumn::make('slug')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('name_en')
+                TextColumn::make('name_en')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('name_de')
+                TextColumn::make('name_de')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('name_fr')
+                TextColumn::make('name_fr')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('name_es')
+                TextColumn::make('name_es')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('name_pl')
+                TextColumn::make('name_pl')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
+                TextColumn::make('updated_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -80,12 +85,12 @@ class PdgallerycategoryResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -93,16 +98,16 @@ class PdgallerycategoryResource extends Resource
     public static function getRelations(): array
     {
         return [
-            RelationManagers\ImagesRelationManager::class,
+            ImagesRelationManager::class,
         ];
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListPdgallerycategories::route('/'),
-            'create' => Pages\CreatePdgallerycategory::route('/create'),
-            'edit' => Pages\EditPdgallerycategory::route('/{record}/edit'),
+            'index' => ListPdgallerycategories::route('/'),
+            'create' => CreatePdgallerycategory::route('/create'),
+            'edit' => EditPdgallerycategory::route('/{record}/edit'),
         ];
     }
     public static function getNavigationBadge(): ?string

@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\PdgalleryvotingResource\Pages;
 
+use Filament\Actions\CreateAction;
 use App\Filament\Resources\PdgalleryvotingResource;
-use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
 
 class ListPdgalleryvotings extends ListRecords
@@ -13,7 +13,7 @@ class ListPdgalleryvotings extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            CreateAction::make(),
         ];
     }
 }

@@ -2,47 +2,54 @@
 
 namespace App\Filament\Resources\CategorytypeResource\RelationManagers;
 
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Checkbox;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\FileUpload;
+use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\SelectColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\CreateAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Guava\FilamentModalRelationManagers\Concerns\CanBeEmbeddedInModals;
 
 class CategorieRelationManager extends RelationManager
 {
-    //use CanBeEmbeddedInModals;
     protected static string $relationship = 'categorie';
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\TextInput::make('name')
+        return $schema
+            ->components([
+                TextInput::make('name')
                 ->unique(ignoreRecord: true)
                 ->required() // cannot empty
                 ->maxLength(80), // max char 255
-            Forms\Components\TextInput::make('slug')
+            TextInput::make('slug')
                 ->unique(ignoreRecord: true)
                 ->required() // cannot empty
                 ->maxLength(80), // max char 255
 
-            Forms\Components\TextInput::make('name_de')
+            TextInput::make('name_de')
                 ->maxLength(80), // max char 255
 
-            Forms\Components\TextInput::make('name_fr')
+            TextInput::make('name_fr')
                 ->maxLength(80), // max char 255
 
-            Forms\Components\TextInput::make('name_es')
+            TextInput::make('name_es')
                 ->maxLength(80), // max char 255
 
-            Forms\Components\TextInput::make('name_pl')
+            TextInput::make('name_pl')
                 ->maxLength(80), // max char 255
 
-            Forms\Components\Checkbox::make('enabled'),
-            Forms\Components\Checkbox::make('public'),
-            Forms\Components\Select::make('type')
+            Checkbox::make('enabled'),
+            Checkbox::make('public'),
+            Select::make('type')
                 ->options([
                     'location' => 'Location',
                     'text' => 'Text',
@@ -50,7 +57,7 @@ class CategorieRelationManager extends RelationManager
                 ])
                 ->default('location')
                 ->required(),
-            Forms\Components\FileUpload::make('file')
+            FileUpload::make('file')
                 ->image()
                 ->panelLayout('compact')
                 ->imagePreviewHeight('64')
@@ -67,41 +74,43 @@ class CategorieRelationManager extends RelationManager
             ->paginated([25, 50, 100, 'all'])
             ->recordTitleAttribute('id')
             ->columns([
-                Tables\Columns\ImageColumn::make('file'),
-                Tables\Columns\BooleanColumn::make('enabled')
+                ImageColumn::make('file'),
+                IconColumn::make('enabled')
+                    ->boolean()
                     ->sortable(),
-                Tables\Columns\BooleanColumn::make('public')
+                IconColumn::make('public')
+                    ->boolean()
                     ->sortable(),
-                Tables\Columns\SelectColumn::make('type')
+                SelectColumn::make('type')
                 ->options([
                     'location' => 'Location',
                     'text' => 'Text',
                     'polygon' => 'Polygon',
                 ]),
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('name_de')
+                TextColumn::make('name_de')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('name_fr')
+                TextColumn::make('name_fr')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('name_es')
+                TextColumn::make('name_es')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('name_pl')
+                TextColumn::make('name_pl')
                     ->sortable(),
             ])
             ->filters([
                 //
             ])
             ->headerActions([
-                Tables\Actions\CreateAction::make(),
+                CreateAction::make(),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
