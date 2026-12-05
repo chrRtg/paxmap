@@ -107,6 +107,18 @@ Offen (niedrig): `GET /api/pdgallery` nennt weiterhin die User-ID zum Uploader.
 
 ### Phase 3 – Umstellung auf Sanctum-SPA-Cookie (beide Repos)
 
+Status: umgesetzt am 05.12.2026, noch nicht ausgerollt. Im Browser geprüft (lokal, Session über den Panel-Login erzeugt, da Discord nicht automatisierbar ist): CSRF wird erzwungen, das Session-Cookie ist für JavaScript nicht lesbar, ein veraltetes CSRF-Token wird erneuert, Logout beendet die Session. Der echte Discord-Login muss nach dem Deployment einmal von Hand getestet werden.
+
+Deployment (Backend und Frontend gleichzeitig):
+
+1. `.env` auf PROD: `SESSION_DOMAIN=.paxtools.info`, `SESSION_SECURE_COOKIE=true`, `SANCTUM_STATEFUL_DOMAINS=map.paxtools.info`, `FRONTEND_URL=https://map.paxtools.info`. Jede Variable darf nur einmal vorkommen, sonst gewinnt die letzte.
+2. Zusätzlich `SESSION_COOKIE` umbenennen (z. B. `paxmap_session`): Alte Cookies ohne Domain-Angabe kollidieren sonst mit den neuen.
+3. `php artisan migrate` (löscht alle API-Tokens), danach `php artisan optimize:clear`.
+4. Frontend neu bauen und ausrollen.
+5. Discord-Login, Anlegen einer Location, Bild-Upload und Logout testen.
+
+Folgen: Alle User melden sich neu an. Ein Login hält 30 Tage. Logout meldet auch im Admin-Panel ab und beendet das „angemeldet bleiben“ auf allen Geräten. Der Datenschutzhinweis im Frontend (`viewImprint.vue`) sollte die Session- und CSRF-Cookies nennen.
+
 Backend:
 
 - `bootstrap/app.php`: `$middleware->statefulApi()`.
