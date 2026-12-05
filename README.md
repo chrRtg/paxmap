@@ -24,6 +24,13 @@ artisan storage:link
 Full flush and clear any system component:
 php artisan permission:cache-reset; php artisan route:clear; php artisan cache:clear; php artisan config:clear; php artisan filament:clear-cached-components;  php artisan filament:cache-components
 
+## Use
+Backend is available:
+- dev: http://localhost:8008/admin/
+- prod: https://api.paxtools.info/admin
+
+
+
 ### Update 'locales'
 import po_fr.sql and po_de.sql
 php artisan migrate
