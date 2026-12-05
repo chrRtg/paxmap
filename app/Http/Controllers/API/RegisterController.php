@@ -12,11 +12,20 @@ class RegisterController extends BaseController
     public function logout(Request $request): JsonResponse
     {
         // also renews the remember token, so remember cookies stop working everywhere
-        Auth::guard('web')->logout();
+        Auth::guard('spa')->logout();
 
         if ($request->hasSession()) {
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+            // The guard leaves this behind. Sanctum would take it for a changed
+            // password and flush the whole session, backend login included.
+            $request->session()->forget('password_hash_spa');
+
+            if (Auth::guard('web')->check()) {
+                // the backend login in the same session stays, only the ID changes
+                $request->session()->migrate(true);
+            } else {
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+            }
         }
 
         return $this->sendResponse('Success', 'User logged out.');

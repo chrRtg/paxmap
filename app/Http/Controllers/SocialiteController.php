@@ -46,8 +46,9 @@ class SocialiteController extends Controller
         $user->assignRole('guest');
 
         // The session cookie is HttpOnly: the frontend never sees a credential, the
-        // browser just sends the cookie along with its API requests.
-        Auth::guard('web')->login($user, remember: true);
+        // browser just sends the cookie along with its API requests. This signs in to
+        // the map only, the backend has its own login with a password.
+        Auth::guard('spa')->login($user, remember: true);
         $request->session()->regenerate();
 
         return redirect(rtrim(config('app.frontend_url'), '/') . '/dclogin');

@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
@@ -15,13 +16,17 @@ use Tests\TestCase;
 
 /**
  * The way the map frontend authenticates: Discord login, then API requests which
- * carry nothing but cookies. CSRF checks are skipped by Laravel while testing.
+ * carry nothing but cookies. The backend has its own login within the same session.
+ * CSRF checks are skipped by Laravel while testing.
  */
 class SpaAuthTest extends TestCase
 {
     use RefreshDatabase;
 
     private const FRONTEND = 'http://localhost:5002';
+
+    /** @var array<string, string> the cookies of the simulated browser */
+    private array $jar = [];
 
     protected function setUp(): void
     {
@@ -35,107 +40,170 @@ class SpaAuthTest extends TestCase
         Role::findOrCreate('guest', 'web');
         Http::preventStrayRequests();
         Http::fake(['discord.com/*' => Http::response([])]);
+        $this->withoutVite();
+
+        // what the backend's login form does, which is a Livewire component
+        Route::middleware('web')->get('_test/backend-login/{id}', function (int $id) {
+            Auth::guard('web')->login(User::findOrFail($id));
+            session()->regenerate();
+        });
     }
 
-    private function login(): TestResponse
+    /**
+     * Send the next request the way a new browser request arrives: nothing is left
+     * in memory, only the cookies identify the user.
+     */
+    private function browser(): static
+    {
+        $this->app['auth']->forgetGuards();
+        $this->app['auth']->shouldUse('web');
+        $this->app['session']->forgetDrivers();
+        $this->app->forgetInstance('session.store');
+        $this->defaultCookies = $this->jar;
+
+        return $this->withCredentials();
+    }
+
+    private function keepCookies(TestResponse $response): TestResponse
+    {
+        foreach ($response->headers->getCookies() as $cookie) {
+            if ($cookie->getExpiresTime() !== 0 && $cookie->getExpiresTime() < time()) {
+                unset($this->jar[$cookie->getName()]);
+            } else {
+                $this->jar[$cookie->getName()] = $response->getCookie($cookie->getName())->getValue();
+            }
+        }
+
+        return $response;
+    }
+
+    private function discordLogin(): TestResponse
     {
         $discordUser = (new SocialiteUser)->map(['id' => '42', 'name' => 'player', 'avatar' => null]);
         $discordUser->token = 'discord-token';
         Socialite::shouldReceive('driver->user')->andReturn($discordUser);
 
-        return $this->get('/api/auth/discord/callback');
+        return $this->keepCookies($this->browser()->get('/api/auth/discord/callback'));
     }
 
-    /**
-     * Send the next request as a new browser request would arrive: nothing is left
-     * in memory, only the given cookies identify the user.
-     */
-    private function withOnlyCookies(TestResponse $from, string ...$names): static
+    private function backendLogin(string $name = 'boss'): User
     {
-        $cookies = [];
-        foreach ($names as $name) {
-            $cookies[$name] = $from->getCookie($name)->getValue();
-        }
+        $user = $this->userWithRole('super_admin');
+        $user->update(['name' => $name]);
+        $this->keepCookies($this->browser()->get("/_test/backend-login/{$user->id}"))->assertOk();
 
-        $this->app['auth']->forgetGuards();
-        $this->app['session']->forgetDrivers();
-        $this->app->forgetInstance('session.store');
-        $this->defaultCookies = $cookies;
+        return $user;
+    }
 
-        return $this->withCredentials();
+    private function profile(string $origin = self::FRONTEND): TestResponse
+    {
+        return $this->keepCookies($this->browser()->getJson('/api/profile', ['Origin' => $origin]));
+    }
+
+    private function backend(): TestResponse
+    {
+        return $this->keepCookies($this->browser()->get('/admin'));
+    }
+
+    private function mapLogout(): TestResponse
+    {
+        return $this->keepCookies($this->browser()->postJson('/api/logout', [], ['Origin' => self::FRONTEND]));
     }
 
     public function test_the_discord_login_starts_a_session_and_hands_out_no_token(): void
     {
-        $response = $this->login()->assertRedirect(self::FRONTEND . '/dclogin');
+        $response = $this->discordLogin()->assertRedirect(self::FRONTEND . '/dclogin');
 
-        $this->assertAuthenticatedAs(User::where('discord_id', '42')->sole(), 'web');
         $this->assertDatabaseCount('personal_access_tokens', 0);
         $session = $response->getCookie(config('session.cookie'), false);
         $this->assertTrue($session->isHttpOnly());
         $this->assertSame('lax', $session->getSameSite());
-        $remember = $response->getCookie(Auth::guard('web')->getRecallerName(), false);
+        $remember = $response->getCookie(Auth::guard('spa')->getRecallerName(), false);
         $this->assertTrue($remember->isHttpOnly());
         $this->assertEqualsWithDelta(now()->addDays(30)->timestamp, $remember->getExpiresTime(), 60);
     }
 
     public function test_the_session_cookie_identifies_requests_of_the_frontend(): void
     {
-        $login = $this->login();
+        $this->discordLogin();
 
-        $this->withOnlyCookies($login, config('session.cookie'))
-            ->getJson('/api/profile', ['Origin' => self::FRONTEND])
-            ->assertOk()->assertJsonPath('user.name', 'player');
+        $this->profile()->assertOk()->assertJsonPath('user.name', 'player');
     }
 
     public function test_the_session_cookie_is_ignored_for_other_origins(): void
     {
-        $login = $this->login();
+        $this->discordLogin();
 
-        $this->withOnlyCookies($login, config('session.cookie'))
-            ->getJson('/api/profile', ['Origin' => 'https://elsewhere.example'])
-            ->assertUnauthorized();
+        $this->profile('https://elsewhere.example')->assertUnauthorized();
     }
 
     public function test_the_remember_cookie_restores_an_expired_session(): void
     {
-        $login = $this->login();
+        $this->discordLogin();
         DB::table('sessions')->delete();
 
-        $this->withOnlyCookies($login, Auth::guard('web')->getRecallerName())
-            ->getJson('/api/profile', ['Origin' => self::FRONTEND])
-            ->assertOk()->assertJsonPath('user.name', 'player');
+        $this->profile()->assertOk()->assertJsonPath('user.name', 'player');
+    }
+
+    public function test_a_backend_login_does_not_sign_in_to_the_map(): void
+    {
+        $this->backendLogin();
+
+        $this->backend()->assertOk();
+        $this->profile()->assertUnauthorized();
+    }
+
+    public function test_a_discord_login_does_not_open_the_backend(): void
+    {
+        $this->discordLogin();
+        User::where('discord_id', '42')->sole()->assignRole(Role::findOrCreate('panel_user', 'web'));
+
+        $this->profile()->assertOk();
+        $this->backend()->assertRedirect('/admin/login');
+    }
+
+    public function test_both_logins_live_side_by_side(): void
+    {
+        $this->backendLogin();
+        $this->discordLogin();
+
+        $this->profile()->assertOk()->assertJsonPath('user.name', 'player');
+        $this->backend()->assertOk()->assertSee('boss');
+    }
+
+    public function test_logout_on_the_map_keeps_the_backend_login(): void
+    {
+        $this->backendLogin();
+        $this->discordLogin();
+
+        $this->mapLogout()->assertOk();
+
+        $this->profile()->assertUnauthorized();
+        $this->backend()->assertOk();
+    }
+
+    public function test_logout_in_the_backend_keeps_the_map_login(): void
+    {
+        $this->discordLogin();
+        $this->backendLogin();
+
+        $this->keepCookies($this->browser()->post('/admin/logout'))->assertRedirect();
+
+        $this->backend()->assertRedirect('/admin/login');
+        $this->profile()->assertOk()->assertJsonPath('user.name', 'player');
     }
 
     public function test_logout_ends_the_session_and_the_remember_cookie(): void
     {
-        $login = $this->login();
-        $names = [config('session.cookie'), Auth::guard('web')->getRecallerName()];
+        $this->discordLogin();
+        $before = $this->jar;
 
-        $this->withOnlyCookies($login, ...$names)
-            ->postJson('/api/logout', [], ['Origin' => self::FRONTEND])->assertOk();
+        $this->mapLogout()->assertOk();
+        $this->profile()->assertUnauthorized();
 
-        $this->withOnlyCookies($login, ...$names)
-            ->getJson('/api/profile', ['Origin' => self::FRONTEND])->assertUnauthorized();
-    }
-
-    /**
-     * The backend and the map share the session, so one account can follow another
-     * one in the same browser, e.g. a Discord login after an administrator's.
-     */
-    public function test_a_login_replaces_another_account_in_the_same_session(): void
-    {
-        $admin = User::factory()->create(['name' => 'boss']);
-        $before = $this->actingAs($admin, 'web')
-            ->getJson('/api/profile', ['Origin' => self::FRONTEND])
-            ->assertOk();
-
-        $this->withOnlyCookies($before, config('session.cookie'));
-        $login = $this->login();
-
-        $this->withOnlyCookies($login, config('session.cookie'))
-            ->getJson('/api/profile', ['Origin' => self::FRONTEND])
-            ->assertOk()->assertJsonPath('user.name', 'player');
+        // not even the cookies as they were before work again
+        $this->jar = $before;
+        $this->profile()->assertUnauthorized();
     }
 
     public function test_logout_is_not_a_get_request(): void

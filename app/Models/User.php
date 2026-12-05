@@ -17,6 +17,12 @@ class User extends Authenticatable implements MustVerifyEmail, FilamentUser
     use HasFactory, HasRoles, Notifiable, HasApiTokens;
 
     /**
+     * Roles and permissions are shared by the backend and the map, whichever guard
+     * a request was authenticated with.
+     */
+    protected string $guard_name = 'web';
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array<int, string>

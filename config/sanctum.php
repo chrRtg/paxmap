@@ -33,7 +33,8 @@ return [
     |
     */
 
-    'guard' => ['web'],
+    // Only the login of the map frontend counts for the API, a backend login does not.
+    'guard' => ['spa'],
 
     /*
     |--------------------------------------------------------------------------

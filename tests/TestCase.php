@@ -45,13 +45,15 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * Authenticate API requests as the frontend does, with the web session.
-     * SpaAuthTest covers the way from the cookie to the user.
+     * Authenticate API requests as a user of the map frontend. Unlike actingAs()
+     * this leaves the default guard alone, as in a real request. SpaAuthTest covers
+     * the way from the cookie to the user.
      */
     protected function asApiUser(User $user): static
     {
         $this->app['auth']->forgetGuards();
+        $this->app['auth']->guard('spa')->setUser($user);
 
-        return $this->actingAs($user, 'web');
+        return $this;
     }
 }

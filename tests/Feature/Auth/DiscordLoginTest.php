@@ -66,7 +66,8 @@ class DiscordLoginTest extends TestCase
         $this->discordCallback('newname')->assertRedirect();
 
         $this->assertSame(1, User::count());
-        $this->assertAuthenticatedAs($user, 'web');
+        $this->assertAuthenticatedAs($user, 'spa');
+        $this->assertGuest('web');
         $this->assertSame('oldname', $user->fresh()->name);
         $this->assertSame('newname', $user->fresh()->social_name);
     }
@@ -77,7 +78,7 @@ class DiscordLoginTest extends TestCase
 
         $this->discordCallback($admin->name)->assertRedirect();
 
-        $this->assertNotSame($admin->id, auth('web')->id());
+        $this->assertNotSame($admin->id, auth('spa')->id());
         $this->assertNull($admin->fresh()->discord_id);
         $created = User::where('discord_id', '42')->sole();
         $this->assertSame($admin->name . '-2', $created->name);
@@ -90,7 +91,7 @@ class DiscordLoginTest extends TestCase
 
         $this->discordCallback('player', '2000')->assertRedirect();
 
-        $this->assertNotSame($owner->id, auth('web')->id());
+        $this->assertNotSame($owner->id, auth('spa')->id());
         $this->assertSame('player-2', User::where('discord_id', '2000')->sole()->name);
     }
 
@@ -111,7 +112,7 @@ class DiscordLoginTest extends TestCase
 
         $this->discordCallback('editor')->assertRedirect();
 
-        $this->assertNotSame($editor->id, auth('web')->id());
+        $this->assertNotSame($editor->id, auth('spa')->id());
         $this->assertNull($editor->fresh()->discord_id);
     }
 

@@ -36,7 +36,14 @@ return [
     */
 
     'guards' => [
+        // the backend, signed in with name and password
         'web' => [
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
+
+        // the map frontend, signed in with Discord only
+        'spa' => [
             'driver' => 'session',
             'provider' => 'users',
             'remember' => 60 * 24 * 30, // minutes a login lasts without the session
