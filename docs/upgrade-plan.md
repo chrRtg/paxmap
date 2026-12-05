@@ -35,6 +35,9 @@ Stand: 05.12.2026, Branch `chore/dependency-update`
   - Die kopierte `RoleResource` ist entfallen, es gilt die des Pakets.
   - `config/filament.php` setzt die Upload-Disk auf `public`; eine `.env`-Änderung ist nicht nötig.
   - Tabellenfilter greifen in Filament 4 erst nach "Anwenden" (Standardverhalten beibehalten).
+- **Phase 3 abgenommen und in `main`** (05.12.2026).
+- **Phase 4 umgesetzt** (05.12.2026, Branch `chore/filament-5`), Abnahme von Hand steht aus: Filament 5.12.4, Livewire 4.4.11, guava 3.1.1. Das Upgrade-Skript hat keinen Code geändert.
+  - Livewire-Adressen heißen jetzt `/livewire-{hash}/…` (aus `APP_KEY` abgeleitet). Die nginx-Konfiguration im Repo braucht keine Änderung; Regeln auf dem Server (Firewall, Proxy, Cache) auf `/livewire/` prüfen.
 - Scheitert `composer update` am SSH-Zugriff auf den Discord-Fork, ist meist das anonyme GitHub-API-Limit erreicht. Abhilfe: im Composer-Home `config --global use-github-api false` (oder ein GitHub-Token hinterlegen).
 - Die Tabelle "Ausgangslage" beschreibt den Stand davor.
 
