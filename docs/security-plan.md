@@ -56,7 +56,7 @@ Die Annahme „Cookie müsste für Vue lesbar, also unsicher sein“ trifft nich
 | D: Reverse-Proxy, API unter `map.paxtools.info/api` | wie B, zusätzlich kein CORS, Host-only-Cookie | B + Serverumbau | Gute Ausbaustufe, jetzt nicht nötig |
 | E: JWT / Passport / Discord-PKCE im SPA | Token wieder im JS, Widerruf schwieriger | hoch | Ungeeignet |
 
-Restrisiken von B: Bei XSS kann weiterhin im Namen des Users gehandelt werden (daher zuerst XSS beheben). Das XSRF-Cookie gilt für `.paxtools.info` (vertretbar, da alle Subdomains eigene sind). Karte und `/admin` teilen die Session: Logout meldet in beiden ab.
+Restrisiken von B: Bei XSS kann weiterhin im Namen des Users gehandelt werden (daher zuerst XSS beheben). Das XSRF-Cookie gilt für `.paxtools.info` (vertretbar, da alle Subdomains eigene sind). Karte und `/admin` nutzen dasselbe Session-Cookie, aber getrennte Logins (siehe Phase 3).
 
 ## Umsetzung
 
@@ -117,13 +117,15 @@ Deployment (Backend und Frontend gleichzeitig):
 4. Frontend neu bauen und ausrollen.
 5. Discord-Login, Anlegen einer Location, Bild-Upload und Logout testen.
 
-Folgen: Alle User melden sich neu an. Ein Login hält 30 Tage. Logout meldet auch im Admin-Panel ab und beendet das „angemeldet bleiben“ auf allen Geräten. Der Datenschutzhinweis im Frontend (`viewImprint.vue`) sollte die Session- und CSRF-Cookies nennen.
+Folgen: Alle User melden sich neu an. Ein Login in der Karte hält 30 Tage; Logout beendet das „angemeldet bleiben“ auf allen Geräten.
+
+Getrennte Logins (Vorgabe): Das Backend kennt nur Name und Passwort (Guard `web`), die Karte nur Discord (Guard `spa`, nur dieser gilt für die API). Beide können im selben Browser nebeneinander bestehen, Login und Logout des einen berühren den anderen nicht. Ausnahme: Ist es dasselbe Konto, verfällt beim Logout auch das „angemeldet bleiben“ der anderen Seite. Der Datenschutzhinweis im Frontend (`viewImprint.vue`) sollte die Session- und CSRF-Cookies nennen.
 
 Backend:
 
 - `bootstrap/app.php`: `$middleware->statefulApi()`.
 - Discord-Routen nach `routes/web.php` mit unveränderten URLs `/api/auth/discord[/callback]` (nur `web`-Middleware, keine doppelte Session).
-- Callback: `Auth::guard('web')->login($user, true)`, Session regenerieren, Redirect auf `/dclogin` ohne Token; kein `createToken` mehr. Remember-Dauer in `config/auth.php` auf 30 Tage.
+- Callback: Login im eigenen Guard `spa`, Session regenerieren, Redirect auf `/dclogin` ohne Token; kein `createToken` mehr. Remember-Dauer in `config/auth.php` auf 30 Tage.
 - `POST /api/logout`: Guard-Logout, Session invalidieren, CSRF-Token erneuern (`currentAccessToken()->delete()` entfällt).
 - `config/cors.php`: `X-XSRF-TOKEN` erlauben, Origins nur aus env.
 - Migration: alle `personal_access_tokens` löschen.
