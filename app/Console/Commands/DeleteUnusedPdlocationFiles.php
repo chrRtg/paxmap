@@ -28,9 +28,10 @@ class DeleteUnusedPdlocationFiles extends Command
     public function handle(): void
     {
         $catfiles = Categorie::pluck('file')->toArray();
- 
-        collect(Storage::disk('public')->allFiles())
-            ->reject(fn (string $file) => $file === '.gitignore')
+
+        // icons are stored in the root of the disk, subdirectories such as "gallery" hold other files
+        collect(Storage::disk('public')->files())
+            ->reject(fn (string $file) => str_starts_with($file, '.'))
             ->reject(fn (string $file) => in_array($file, $catfiles))
             ->each(fn ($file) => Storage::disk('public')->delete($file));
     }
