@@ -35,19 +35,12 @@ class AuthApiTest extends TestCase
             ->assertJsonMissingPath('user.password');
     }
 
-    public function test_logout_revokes_the_token(): void
-    {
-        $this->asApiUser(User::factory()->create())->getJson('/api/logout')->assertOk();
-
-        $this->assertDatabaseCount('personal_access_tokens', 0);
-    }
-
     public function test_protected_routes_reject_clients_without_a_json_accept_header(): void
     {
         $this->get('/api/profile')->assertUnauthorized();
     }
 
-    public function test_protected_routes_require_a_token(): void
+    public function test_protected_routes_require_a_login(): void
     {
         $this->getJson('/api/profile')->assertUnauthorized();
         $this->postJson('/api/pdlocations')->assertUnauthorized();

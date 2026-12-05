@@ -6,10 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Laravel\Socialite\Facades\Socialite;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Exception;
 use Carbon\Carbon;
-use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -36,8 +36,6 @@ class SocialiteController extends Controller
         $dcGuilds = $this->getGuildsByToken($dcUser->token);
 
         $user = $this->findOrCreateUser((string) $dcUser->id, $dcUser->name);
-        $token = $user->createToken('MyApp')->plainTextToken;
-
 
         $user->lastlogin = Carbon::now();
         $user->guild_list = $this->reduceGuildsToIdName($dcGuilds);
@@ -47,9 +45,12 @@ class SocialiteController extends Controller
 
         $user->assignRole('guest');
 
-        // add the token as a rot13 encoded url param to avoid storing it in a cookie cause a cookie must be insecure in order to allow a VUE3 App to read it
-        return redirect(config('app.frontend_url') . '/dclogin?dcid=' . urlencode(str_rot13($token)));
-;
+        // The session cookie is HttpOnly: the frontend never sees a credential, the
+        // browser just sends the cookie along with its API requests.
+        Auth::guard('web')->login($user, remember: true);
+        $request->session()->regenerate();
+
+        return redirect(rtrim(config('app.frontend_url'), '/') . '/dclogin');
     }
 
     /**

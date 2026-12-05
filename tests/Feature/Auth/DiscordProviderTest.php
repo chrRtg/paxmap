@@ -45,7 +45,7 @@ class DiscordProviderTest extends TestCase
 
         $this->withSession(['state' => 'expected-state'])
             ->get('/api/auth/discord/callback?code=the-code&state=expected-state')
-            ->assertRedirectContains('/dclogin?dcid=');
+            ->assertRedirect(config('app.frontend_url') . '/dclogin');
 
         $this->assertStringContainsString('code=the-code', (string) $requests[0]['request']->getBody());
         $this->assertSame('Bearer discord-token', $requests[1]['request']->getHeaderLine('Authorization'));

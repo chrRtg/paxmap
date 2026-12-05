@@ -45,12 +45,13 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * Authenticate API requests with a real Sanctum token.
+     * Authenticate API requests as the frontend does, with the web session.
+     * SpaAuthTest covers the way from the cookie to the user.
      */
     protected function asApiUser(User $user): static
     {
         $this->app['auth']->forgetGuards();
 
-        return $this->withToken($user->createToken('test')->plainTextToken);
+        return $this->actingAs($user, 'web');
     }
 }

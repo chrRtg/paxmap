@@ -19,6 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         // The only login page is the one of the admin panel.
         $middleware->redirectGuestsTo('/admin/login');
+        // The map frontend signs in with the session cookie, requests from
+        // SANCTUM_STATEFUL_DOMAINS get sessions and CSRF protection.
+        $middleware->statefulApi();
         $middleware->throttleApi();
         //$middleware->statefulApi(); // for XSRF protection in API routes, only for PWA recommended
     })

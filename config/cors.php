@@ -18,14 +18,12 @@ return [
     'paths' => ['api/*', 'sanctum/csrf-cookie'],
     'allowed_methods' => ['*'],
     // 'allowed_origins' => ['*'],
-    'allowed_origins' => [
-        env('FRONTEND_URL', 'http://localhost'),
-        'http://localhost:5002', // Vue dev
-        'http://localhost:8008',
-        'http://localhost:5003',
-        'http://localhost:5001',
-    ],
-    // Allow any localhost/127.0.0.1 port (handy for dev servers)
+    // The frontend, plus further origins (comma separated) e.g. for local previews
+    'allowed_origins' => array_values(array_filter(array_map(
+        fn (string $origin) => rtrim(trim($origin), '/'),
+        explode(',', env('FRONTEND_URL', 'http://localhost:5002') . ',' . env('CORS_ALLOWED_ORIGINS', ''))
+    ))),
+
     'allowed_origins_patterns' => [],
     'allowed_headers' => [
         'Content-Type',
@@ -33,6 +31,7 @@ return [
         'Authorization',
         'Accept',
         'Origin',
+        'X-XSRF-TOKEN',
     ],
     'exposed_headers' => [],
     'max_age' => 0,

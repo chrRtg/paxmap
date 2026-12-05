@@ -50,7 +50,7 @@ class DiscordLoginTest extends TestCase
 
     public function test_callback_creates_a_guest_without_backend_access(): void
     {
-        $this->discordCallback('newplayer')->assertRedirectContains('/dclogin?dcid=');
+        $this->discordCallback('newplayer')->assertRedirect(config('app.frontend_url') . '/dclogin');
 
         $user = User::where('name', 'newplayer')->sole();
         $this->assertSame('42', $user->discord_id);
@@ -66,7 +66,7 @@ class DiscordLoginTest extends TestCase
         $this->discordCallback('newname')->assertRedirect();
 
         $this->assertSame(1, User::count());
-        $this->assertSame(1, $user->tokens()->count());
+        $this->assertAuthenticatedAs($user, 'web');
         $this->assertSame('oldname', $user->fresh()->name);
         $this->assertSame('newname', $user->fresh()->social_name);
     }
@@ -77,7 +77,7 @@ class DiscordLoginTest extends TestCase
 
         $this->discordCallback($admin->name)->assertRedirect();
 
-        $this->assertSame(0, $admin->tokens()->count());
+        $this->assertNotSame($admin->id, auth('web')->id());
         $this->assertNull($admin->fresh()->discord_id);
         $created = User::where('discord_id', '42')->sole();
         $this->assertSame($admin->name . '-2', $created->name);
@@ -90,7 +90,7 @@ class DiscordLoginTest extends TestCase
 
         $this->discordCallback('player', '2000')->assertRedirect();
 
-        $this->assertSame(0, $owner->tokens()->count());
+        $this->assertNotSame($owner->id, auth('web')->id());
         $this->assertSame('player-2', User::where('discord_id', '2000')->sole()->name);
     }
 
@@ -111,7 +111,7 @@ class DiscordLoginTest extends TestCase
 
         $this->discordCallback('editor')->assertRedirect();
 
-        $this->assertSame(0, $editor->tokens()->count());
+        $this->assertNotSame($editor->id, auth('web')->id());
         $this->assertNull($editor->fresh()->discord_id);
     }
 

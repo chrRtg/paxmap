@@ -261,15 +261,6 @@ class LocationApiTest extends TestCase
             ->getJson($url)->assertJsonPath('0.user_id', $location->user_id);
     }
 
-    public function test_an_expired_token_does_not_identify_the_user(): void
-    {
-        $location = Pdlocation::factory()->create();
-        $token = $location->user->createToken('old', ['*'], now()->subMinute())->plainTextToken;
-
-        $this->withToken($token)->getJson('/api/pdlocations?l=' . $location->id)
-            ->assertOk()->assertJsonPath('0.iamowner', 0);
-    }
-
     public function test_write_requests_are_rate_limited_per_user(): void
     {
         $this->asApiUser(User::factory()->create());
