@@ -1,18 +1,7 @@
 {
-  "resources/css/app.css": {
-    "file": "assets/app-DBK7k1BH.css",
-    "src": "resources/css/app.css",
-    "isEntry": true
-  },
   "resources/css/filament/admin/theme.css": {
-    "file": "assets/theme-DbNuOtRs.css",
+    "file": "assets/theme-C21VzTm6.css",
     "src": "resources/css/filament/admin/theme.css",
-    "isEntry": true
-  },
-  "resources/js/app.js": {
-    "file": "assets/app-CqflisoM.js",
-    "name": "app",
-    "src": "resources/js/app.js",
     "isEntry": true
   }
 }

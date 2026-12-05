@@ -78,6 +78,11 @@ class AuthApiTest extends TestCase
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }
 
+    public function test_protected_routes_reject_clients_without_a_json_accept_header(): void
+    {
+        $this->get('/api/profile')->assertUnauthorized();
+    }
+
     public function test_protected_routes_require_a_token(): void
     {
         $this->getJson('/api/profile')->assertUnauthorized();

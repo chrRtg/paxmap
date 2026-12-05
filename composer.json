@@ -18,8 +18,7 @@
         }        
     ],
     "require": {
-        "php": "^8.2",
-        "althinect/filament-spatie-roles-permissions": "^2.2",
+        "php": "^8.5",
         "bezhansalleh/filament-shield": "^3.3",
         "filament/filament": "^3.3",
         "flowframe/laravel-trend": "^0.4",
@@ -37,14 +36,10 @@
         "barryvdh/laravel-debugbar": "^3.7",
         "fakerphp/faker": "^1.23",
         "kitloong/laravel-migrations-generator": "^7.0",
-        "laravel/breeze": "^2.0",
-        "laravel/dusk": "^8.0",
         "laravel/pint": "^1.13",
-        "laravel/sail": "^1.26",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.1",
-        "phpunit/phpunit": "^11.0",
-        "spatie/laravel-ignition": "^2.4"
+        "phpunit/phpunit": "^11.0"
     },
     "autoload": {
         "psr-4": {
@@ -85,6 +80,9 @@
         "sort-packages": true,
         "allow-plugins": {
             "pestphp/pest-plugin": true
+        },
+        "platform": {
+            "php": "8.5.0"
         }
     },
     "minimum-stability": "stable",
