@@ -26,6 +26,12 @@ Stand: 05.12.2026, Branch `chore/dependency-update`
 | tailwindcss | 3.4 | 4.3 |
 | vite / laravel-vite-plugin | 6.4 / 1.2 | 8.4 / 3.2 |
 
+## Stand der Umsetzung
+
+- **Phase 0 und 1 erledigt** (05.12.2026): Laravel 12.75.0, Filament 3.3.60, Livewire 3.8.13. `composer audit` ohne Meldungen. `npm audit`: 2 mittlere Meldungen (`postcss-selector-parser` über `@tailwindcss/typography`), offen bis zum Tailwind-4-Schritt in Phase 3.
+- Scheitert `composer update` am SSH-Zugriff auf den Discord-Fork, ist meist das anonyme GitHub-API-Limit erreicht. Abhilfe: im Composer-Home `config --global use-github-api false` (oder ein GitHub-Token hinterlegen).
+- Die Tabelle "Ausgangslage" beschreibt den Stand davor.
+
 ## Abhängigkeiten, die die Reihenfolge bestimmen
 
 - `guava/filament-modal-relation-managers`: 1.4 läuft nur bis Laravel 12 (Filament 3), 2.0 ebenfalls (Filament 4). Erst 3.x erlaubt Laravel 13 und verlangt Filament 5. **Also: Filament 4, dann Filament 5, dann Laravel 13.**
