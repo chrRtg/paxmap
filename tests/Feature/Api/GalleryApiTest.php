@@ -157,7 +157,7 @@ class GalleryApiTest extends TestCase
     public function test_voting_creates_and_then_updates_one_vote_per_user(): void
     {
         $image = Pdgalleryimage::factory()->create();
-        $user = $this->userWithPermissions('create_pdgalleryimage');
+        $user = $this->userWithPermissions('create_pdgalleryvoting');
 
         $this->asApiUser($user)->postJson("/api/pdgalleryvote/vote/{$image->id}/1")
             ->assertCreated()->assertJsonPath('data.plusvotes', 1)->assertJsonPath('data.uservote', 1);
@@ -172,11 +172,34 @@ class GalleryApiTest extends TestCase
     {
         $image = Pdgalleryimage::factory()->create();
 
-        $this->asApiUser($this->userWithPermissions('create_pdgalleryimage'))
+        $this->asApiUser($this->userWithPermissions('create_pdgalleryvoting'))
             ->postJson("/api/pdgalleryvote/vote/{$image->id}/5")->assertUnprocessable();
-        $this->asApiUser(User::factory()->create())
+        // being allowed to upload does not include voting
+        $this->asApiUser($this->userWithPermissions('create_pdgalleryimage'))
             ->postJson("/api/pdgalleryvote/vote/{$image->id}/1")->assertNotFound();
 
         $this->assertDatabaseCount('pdgalleryvotings', 0);
+    }
+
+    public function test_upload_needs_an_existing_location_and_server(): void
+    {
+        $this->asApiUser($this->userWithPermissions('create_pdgalleryimage'))->post('/api/pdgallery', [
+            'file' => UploadedFile::fake()->image('photo.jpg'),
+            'pdlocation_id' => 999999,
+            'pdserver_id' => 999999,
+        ], ['Accept' => 'application/json'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['pdlocation_id', 'pdserver_id']);
+
+        $this->assertDatabaseCount('pdgalleryimages', 0);
+    }
+
+    public function test_index_includes_the_vote_of_the_logged_in_user(): void
+    {
+        $image = Pdgalleryimage::factory()->create();
+        $voter = User::factory()->create();
+        $image->votings()->create(['user_id' => $voter->id, 'vote' => -1]);
+
+        $this->getJson('/api/pdgallery')->assertJsonPath('data.0.uservote', null);
+        $this->asApiUser($voter)->getJson('/api/pdgallery')->assertJsonPath('data.0.uservote', -1);
     }
 }

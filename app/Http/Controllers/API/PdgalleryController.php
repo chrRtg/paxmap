@@ -14,7 +14,6 @@ use App\Models\Pdgalleryvoting;
 use Intervention\Image\Format;
 use Intervention\Image\Laravel\Facades\Image;
 use Illuminate\Http\Request;
-use Laravel\Sanctum\PersonalAccessToken;
 
 use Illuminate\Support\Facades\Log;
 
@@ -71,16 +70,8 @@ class PdgalleryController extends BaseController
         $limit = (self::IMAGES_PER_PAGE);
         $skip = $offset * $limit;
 
-        // resolve UserID from Sanctum token or Bearer token for vote info
-        $user_id = null;
-        $token = PersonalAccessToken::findToken($request->cookie('pdtok'));
-        if (!$token) {
-            $token = PersonalAccessToken::findToken($request->bearerToken());
-        }
-
-        if ($token) {
-            $user_id = $token->tokenable_id;
-        }
+        // the logged in user, if any, to include their own votes
+        $user_id = $request->user('sanctum')?->id;
 
 
         // total count before pagination
@@ -214,24 +205,11 @@ class PdgalleryController extends BaseController
             return $this->sendError('Failure', 'invalid vote value');
         }
 
-        if (!auth()->user()->can('create_pdgalleryimage')) {
+        if (!auth()->user()->can('create_pdgalleryvoting')) {
             return $this->sendError('Failure', 'you are not allowed to vote on images');
         }
 
-        // get the authenticated user ID from Sanctum token or Bearer token
-        $user_id = null;
-        $token = PersonalAccessToken::findToken($request->cookie('pdtok'));
-        if (!$token) {
-            $token = PersonalAccessToken::findToken($request->bearerToken());
-        }
-
-        if ($token) {
-            $user_id = $token->tokenable_id;
-        }
-
-        if (!$user_id) {
-            return $this->sendError('Failure', 'no userID for voting');
-        }
+        $user_id = $request->user()->id;
 
         $image = Pdgalleryimage::find($id);
         if (!$image) {

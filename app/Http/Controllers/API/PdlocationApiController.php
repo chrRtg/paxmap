@@ -4,13 +4,12 @@ namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\API\BaseController as BaseController;
 use App\Http\Requests\Admin\PdlocationStoreRequest;
+use App\Models\Categorie;
 use App\Models\Pdlocation;
 use App\Models\Pddiscoveredlocation;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
-use Laravel\Sanctum\PersonalAccessToken;
-
-use Illuminate\Support\Facades\Log;
 
 class PdlocationApiController extends BaseController
 {
@@ -33,24 +32,9 @@ class PdlocationApiController extends BaseController
         $scope = $request->query('scope');
         $clan_id = $request->query('clan_id');
 
-        // get the user ID if the user is authenticated
-        $user_id = null;
-        // get the authenticated user ID from Sanctum token
-        $token = PersonalAccessToken::findToken($request->cookie('pdtok'));
-        if(!$token) {
-            // try to get the token from the Bearer token as well
-            $token = PersonalAccessToken::findToken($request->bearerToken());
-        }
-
-        if($token) {
-            $user_id = $token->tokenable_id;
-        }
-
-        // Log::info('pdlocation fetch, was able to extract a user_id: ' . $user_id);
-
         // Return the locations as a JSON response
         return response()->json(
-            $this->getLocations($map_id, $loc_id, $user_id, $clan_id, $scope)
+            $this->getLocations($map_id, $loc_id, $request->user('sanctum'), $clan_id, $scope)
         );
     }
 
@@ -62,13 +46,14 @@ class PdlocationApiController extends BaseController
      *
      * @param mixed $map_id The ID of the map to filter by.
      * @param mixed $loc_id The ID of the location to filter by.
-     * @param mixed $user_id The ID of the user to filter by (for personal scope).
+     * @param User|null $viewer The logged in user, if any.
      * @param mixed $clan_id The ID of the clan to filter by (for clan scope).
      * @param string|null $scope The scope of the request ('me' for personal, 'clan' for clan).
      * @return \Illuminate\Database\Eloquent\Collection A collection of Pdlocations with their associated data.
      */
-    private function getLocations($map_id = null, $loc_id = null, $user_id = null, $clan_id = null, $scope = null)
+    private function getLocations($map_id = null, $loc_id = null, ?User $viewer = null, $clan_id = null, $scope = null)
     {
+        $user_id = $viewer?->id;
 
         // Build the query to fetch Pdlocations with their associated categories and category types
         $query = Pdlocation::join('categories', 'categories.id', '=', 'pdlocations.categorie_id')
@@ -155,6 +140,10 @@ class PdlocationApiController extends BaseController
         // Execute the query and retrieve the results
         $locations = $query->get();
 
+        if (!$this->maySeeCreators($viewer)) {
+            $locations->makeHidden('user_id');
+        }
+
         return $locations;
     }
 
@@ -177,6 +166,10 @@ class PdlocationApiController extends BaseController
             return $this->sendError('Failure', 'you are not allowed to create locations');
         }
 
+        if ($this->isTextCategory($request->validated('categorie_id')) && !$this->mayManageTextLocations()) {
+            return $this->sendError('Failure', 'you are not allowed to create text locations');
+        }
+
         $method = '';
 
         // check for duplicate location
@@ -187,16 +180,18 @@ class PdlocationApiController extends BaseController
             $method = 'discovered';
         } else {
             // store the location if never seen by anyone
-            $pdlocation = Pdlocation::create($request->validated());
+            $pdlocation = Pdlocation::create(
+                ['user_id' => auth()->id()] + $request->safe()->except('clan_id')
+            );
             $location_id = $pdlocation->id;
             $method = 'created';
         }
 
         // store location-discovered with clan and userid
-        $this->savePddiscoveredlocation($location_id, auth()->user()->id, $request->input('clan_id'));
+        $this->savePddiscoveredlocation($location_id, auth()->user()->id, $request->validated('clan_id'));
 
         // fetch the resulting location with all its relations
-        $pdlocation = $this->getLocations(null, $location_id);
+        $pdlocation = $this->getLocations(null, $location_id, $request->user());
 
         return response()->json([
             'location' => $pdlocation->first(),
@@ -223,17 +218,26 @@ class PdlocationApiController extends BaseController
     {
         $pdlocation = Pdlocation::findOrFail($id);
 
-        if (!auth()->user()->can('update_pdlocation') && auth()->user()->id !== $pdlocation->user_id) {
+        // text locations (e.g. region names) belong to the moderators, whoever created them
+        $allowed = $this->isTextCategory($pdlocation->categorie_id)
+            ? $this->mayManageTextLocations()
+            : auth()->user()->can('update_pdlocation') || auth()->user()->id === $pdlocation->user_id;
+
+        if (!$allowed) {
             return $this->sendError('Failure', 'you are not allowed to edit existing locations');
         }
 
         $validatedData = $request->validate([
-            'lon' => 'required',
-            'lat' => 'required',
-            'description' => 'nullable',
+            'lon' => ['required', 'numeric'],
+            'lat' => ['required', 'numeric'],
+            'description' => ['nullable', 'string', 'max:' . PdlocationStoreRequest::DESCRIPTION_MAX],
         ]);
 
         $pdlocation->update($validatedData);
+
+        if (!$this->maySeeCreators($request->user())) {
+            $pdlocation->makeHidden('user_id');
+        }
 
         return response()->json($pdlocation);
     }
@@ -241,7 +245,7 @@ class PdlocationApiController extends BaseController
 
     /**
      * delete a PdLocation
-     * access only if user role has permission 'pdlocation delete' or the user owns the entry
+     * access only if the user has permission 'delete_any_pdlocation' or owns the entry
      *
      * @param \Illuminate\Http\Request $request
      * @param mixed $id
@@ -251,7 +255,7 @@ class PdlocationApiController extends BaseController
     {
         $pdlocation = Pdlocation::findOrFail($request->id);
 
-        if (auth()->user()->can('delete_pdlocation') || auth()->user()->id === $pdlocation->user_id) {
+        if (auth()->user()->can('delete_any_pdlocation') || auth()->user()->id === $pdlocation->user_id) {
             // the model removes gallery images and "discovered" entries as well
             $pdlocation->delete();
         } else {
@@ -267,6 +271,25 @@ class PdlocationApiController extends BaseController
 
 
 
+    private function isTextCategory($categorie_id): bool
+    {
+        return Categorie::whereKey($categorie_id)->where('type', 'text')->exists();
+    }
+
+    private function mayManageTextLocations(): bool
+    {
+        return auth()->user()->can('delete_any_pdlocation');
+    }
+
+    /**
+     * Only moderators get to know who created a location, everybody else just
+     * learns whether it is their own ("iamowner").
+     */
+    private function maySeeCreators(?User $viewer): bool
+    {
+        return (bool) $viewer?->can('delete_any_pdlocation');
+    }
+
     /**
      * Check for duplicate locations based on latitude, longitude, category, and map ID.
      *
@@ -279,8 +302,8 @@ class PdlocationApiController extends BaseController
     private function checkDuplicate($request)
     {
 
-        $input_lat = filter_var($request->input('lat'), FILTER_SANITIZE_STRING);
-        $input_lon = filter_var($request->input('lon'), FILTER_SANITIZE_STRING);
+        $input_lat = (float) $request->input('lat');
+        $input_lon = (float) $request->input('lon');
 
         $query = Pdlocation::selectRaw(
             'id, SQRT((? - pdlocations.lat) * (? - pdlocations.lat) + (? - pdlocations.lon) * (? - pdlocations.lon)) AS distance',

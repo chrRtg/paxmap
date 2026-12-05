@@ -45,8 +45,7 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * Authenticate API requests with a real Sanctum token. Some controllers read
-     * the token from the request themselves, so Sanctum::actingAs() is not enough.
+     * Authenticate API requests with a real Sanctum token.
      */
     protected function asApiUser(User $user): static
     {

@@ -12,7 +12,7 @@ use App\Http\Controllers\API\PdgalleryController;
 //     return $request->user();
 // })->middleware('auth:api');
 
-Route::group(['middleware' => ['web']], function () {
+Route::group(['middleware' => ['web', 'throttle:discord-login']], function () {
     Route::get('/auth/discord', [SocialiteController::class, 'redirectToDiscord']);
     Route::get('/auth/discord/callback', [SocialiteController::class, 'handleProviderCallback']);
 });
@@ -25,11 +25,13 @@ Route::get('pdgallery/{id?}', [PdgalleryController::class, 'index']);
 Route::get('pdgallery_categories', [PdgalleryController::class, 'PdimageCategories']);
 
 Route::middleware('auth:sanctum')->group(function () {
-    Route::post('pdlocations', [PdlocationApiController::class, 'create']);
-    Route::post('pdgallery', [PdgalleryController::class, 'store']);
-    Route::post('pdgalleryvote/vote/{id}/{vote}', [PdgalleryController::class, 'vote']);
-    Route::put('pdlocations/{id}', [PdlocationApiController::class, 'update']);
-    Route::delete('pdlocations/{id}', [PdlocationApiController::class, 'delete']);
+    Route::middleware('throttle:api-write')->group(function () {
+        Route::post('pdlocations', [PdlocationApiController::class, 'create']);
+        Route::post('pdgallery', [PdgalleryController::class, 'store']);
+        Route::post('pdgalleryvote/vote/{id}/{vote}', [PdgalleryController::class, 'vote']);
+        Route::put('pdlocations/{id}', [PdlocationApiController::class, 'update']);
+        Route::delete('pdlocations/{id}', [PdlocationApiController::class, 'delete']);
+    });
     Route::get('logout', [RegisterController::class, 'logout']);
     Route::get('profile', [RegisterController::class, 'profile']);
 });

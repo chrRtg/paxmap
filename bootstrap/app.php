@@ -19,7 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         // The only login page is the one of the admin panel.
         $middleware->redirectGuestsTo('/admin/login');
-
+        $middleware->throttleApi();
         //$middleware->statefulApi(); // for XSRF protection in API routes, only for PWA recommended
     })
     ->withExceptions(function (Exceptions $exceptions) {
