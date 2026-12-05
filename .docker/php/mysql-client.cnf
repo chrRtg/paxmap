@@ -1,0 +1,3 @@
+# Dev only: the MySQL container uses a self-signed certificate.
+[client]
+disable-ssl-verify-server-cert
