@@ -89,6 +89,16 @@ Frontend:
 
 ### Phase 2 – API härten (Backend)
 
+Status: umgesetzt am 05.12.2026, noch nicht ausgerollt. Limits pro Minute und User (Besucher: pro IP): API gesamt 120, Schreibzugriffe zusätzlich 30, Discord-Login 10 pro IP. Beschreibungen von Locations sind auf 255 Zeichen begrenzt (Spaltengröße), auch in den Eingabefeldern des Frontends.
+
+Vor dem Ausrollen auf PROD prüfen:
+
+- Rollen mit `delete_pdlocation` ohne `delete_any_pdlocation` können keine fremden Locations mehr löschen.
+- Abstimmen braucht `create_pdgalleryvoting` statt `create_pdgalleryimage`.
+- Steht ein Reverse-Proxy oder CDN vor der API, müssen Trusted Proxies konfiguriert sein, sonst teilen sich alle Besucher ein Limit.
+
+Offen (niedrig): `GET /api/pdgallery` nennt weiterhin die User-ID zum Uploader.
+
 - `PdlocationStoreRequest` + neue Update-Request: `lon`/`lat` numeric, `categorie_id` exists+enabled, `map_id`/`pdserver_id` exists, `description` string max 4000; Text-Kategorien (Anlegen und Ändern) nur mit `delete_any_pdlocation`. Upload: `pdlocation_id` exists.
 - Fremde Locations löschen: `delete_any_pdlocation`. Voting: `create_pdgalleryvoting`. Beides vorher gegen die Rollen auf PROD abgleichen.
 - `RateLimiter::for('api')` + `throttleApi()`; engeres Limit für Schreibrouten und Discord-Login.
