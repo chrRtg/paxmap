@@ -143,14 +143,12 @@ Frontend:
 
 Status: umgesetzt am 05.12.2026, noch nicht ausgerollt. PROD läuft auf Apache 2. Lokal in einem Apache-2.4-Container geprüft: Die Regeln der API sperren fremde PHP-Dateien, und die Karte lief mit scharf geschalteter vollständiger CSP ohne Verstöße (Discord-Avatare ausgenommen, der Testuser hatte keinen).
 
-Auf PROD:
+Auf PROD (Webspace ohne VirtualHost-Zugriff, mit SSH; alles läuft über `.htaccess`):
 
-1. `a2enmod headers rewrite`, falls noch nicht aktiv.
-2. API (`api.paxtools.info`): Die Regeln stehen in `public/.htaccess` und wirken mit dem Deployment, sofern der VirtualHost `AllowOverride All` (mindestens `FileInfo Options`) hat. Prüfen, ob unter `public/` noch eigene PHP-Skripte liegen, die erreichbar bleiben sollen; sie liefern jetzt 403.
-3. Karte (`map.paxtools.info`): im VirtualHost `Include /pfad/zu/paxmap-frontend/deploy/apache/map-headers.conf`. Liegt auf dem Webserver nur der Build, die Datei dorthin kopieren (nicht in das DocumentRoot).
-4. `apachectl configtest`, danach `systemctl reload apache2`.
-5. Kontrolle: `curl -sI https://map.paxtools.info/` zeigt die Header; `https://api.paxtools.info/irgendwas.php` liefert 403.
-6. Nach einigen Tagen Nutzung ohne CSP-Meldungen in der Browser-Konsole die vollständige Richtlinie von `Content-Security-Policy-Report-Only` nach `Content-Security-Policy` übernehmen.
+1. API (`api.paxtools.info`): Die Regeln stehen in `public/.htaccess` und wirken mit dem Deployment. Prüfen, ob unter `public/` noch eigene PHP-Skripte liegen, die erreichbar bleiben sollen; sie liefern jetzt 403.
+2. Karte (`map.paxtools.info`): Die Header stehen in `public/.htaccess` des Frontends, jeder Build bringt die Datei mit. Vorher die vorhandene Datei auf PROD sichern.
+3. Kontrolle: `curl -sI https://map.paxtools.info/` zeigt die Header; `https://api.paxtools.info/irgendwas.php` liefert 403. Fehlen die Header, ist `mod_headers` auf dem Webspace nicht aktiv.
+4. Nach einigen Tagen Nutzung ohne CSP-Meldungen in der Browser-Konsole die vollständige Richtlinie von `Content-Security-Policy-Report-Only` nach `Content-Security-Policy` übernehmen.
 
 HSTS wird nur bei HTTPS-Anfragen gesendet, die Apache selbst terminiert, und gilt ohne `includeSubDomains`.
 
