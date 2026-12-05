@@ -11,6 +11,7 @@ use App\Models\Pdgalleryimage;
 use App\Models\Pdlocation;
 use App\Models\Pdgallerycategory;
 use App\Models\Pdgalleryvoting;
+use Intervention\Image\Format;
 use Intervention\Image\Laravel\Facades\Image;
 use Illuminate\Http\Request;
 use Laravel\Sanctum\PersonalAccessToken;
@@ -137,7 +138,7 @@ class PdgalleryController extends BaseController
         $filename = $userId . '_' . Str::uuid()->toString() . '.webp';
 
         // Resize image if necessary (max 2048px width/height, maintain aspect ratio)
-        $image = Image::read($file->path());
+        $image = Image::decodePath($file->path());
         $image->scaleDown(width: 2048, height: 2048);
 
         // Create directory if it doesn't exist
@@ -146,7 +147,7 @@ class PdgalleryController extends BaseController
 
         // Store the resized image as WebP
         $fullPath = storage_path('app/public/' . $directory . '/' . $filename);
-        $image->toWebp(quality: 80)->save($fullPath);
+        $image->encodeUsingFormat(Format::WEBP, quality: 80)->save($fullPath);
 
         if (!file_exists($fullPath)) {
             return response()->json([
