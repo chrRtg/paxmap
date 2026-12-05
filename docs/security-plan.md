@@ -70,6 +70,10 @@ Alle Phasen laufen in beiden Repos auf dem Branch `security-hardening`, je Phase
 
 ### Phase 1 – Kritisches schließen (beide Repos)
 
+Status: umgesetzt am 05.12.2026, noch nicht ausgerollt. Zusätzlich behoben: lightGallery übernimmt auch den `alt`-Text unescaped ins eigene Markup (`ShowLocationImagesModalView.vue`). Die XSS-Fälle wurden im Browser geprüft; mit dem alten Frontend lösen sie aus, mit dem neuen nicht.
+
+Offen (niedrig): `vue3-simple-typeahead` rendert Kategorienamen als HTML; diese kann nur das Backend ändern.
+
 Backend:
 
 - `public/xx.php` entfernen.
