@@ -70,7 +70,7 @@ Alle Phasen laufen in beiden Repos auf dem Branch `security-hardening`, je Phase
 
 ### Phase 1 – Kritisches schließen (beide Repos)
 
-Status: umgesetzt am 05.12.2026, noch nicht ausgerollt. Zusätzlich behoben: lightGallery übernimmt auch den `alt`-Text unescaped ins eigene Markup (`ShowLocationImagesModalView.vue`). Die XSS-Fälle wurden im Browser geprüft; mit dem alten Frontend lösen sie aus, mit dem neuen nicht.
+Status: umgesetzt am 05.12.2026, ausgerollt und getestet am 06.12.2026. Zusätzlich behoben: lightGallery übernimmt auch den `alt`-Text unescaped ins eigene Markup (`ShowLocationImagesModalView.vue`). Die XSS-Fälle wurden im Browser geprüft; mit dem alten Frontend lösen sie aus, mit dem neuen nicht.
 
 Offen (niedrig): `vue3-simple-typeahead` rendert Kategorienamen als HTML; diese kann nur das Backend ändern.
 
@@ -89,7 +89,7 @@ Frontend:
 
 ### Phase 2 – API härten (Backend)
 
-Status: umgesetzt am 05.12.2026, noch nicht ausgerollt. Limits pro Minute und User (Besucher: pro IP): API gesamt 120, Schreibzugriffe zusätzlich 30, Discord-Login 10 pro IP. Beschreibungen von Locations sind auf 255 Zeichen begrenzt (Spaltengröße), auch in den Eingabefeldern des Frontends.
+Status: umgesetzt am 05.12.2026, ausgerollt und getestet am 06.12.2026. Limits pro Minute und User (Besucher: pro IP): API gesamt 120, Schreibzugriffe zusätzlich 30, Discord-Login 10 pro IP. Beschreibungen von Locations sind auf 255 Zeichen begrenzt (Spaltengröße), auch in den Eingabefeldern des Frontends.
 
 Vor dem Ausrollen auf PROD prüfen:
 
@@ -107,7 +107,7 @@ Offen (niedrig): `GET /api/pdgallery` nennt weiterhin die User-ID zum Uploader.
 
 ### Phase 3 – Umstellung auf Sanctum-SPA-Cookie (beide Repos)
 
-Status: umgesetzt am 05.12.2026, noch nicht ausgerollt. Im Browser geprüft (lokal, Session über den Panel-Login erzeugt, da Discord nicht automatisierbar ist): CSRF wird erzwungen, das Session-Cookie ist für JavaScript nicht lesbar, ein veraltetes CSRF-Token wird erneuert, Logout beendet die Session. Der echte Discord-Login muss nach dem Deployment einmal von Hand getestet werden.
+Status: umgesetzt am 05.12.2026, ausgerollt und getestet am 06.12.2026. Im Browser geprüft (lokal, Session über den Panel-Login erzeugt, da Discord nicht automatisierbar ist): CSRF wird erzwungen, das Session-Cookie ist für JavaScript nicht lesbar, ein veraltetes CSRF-Token wird erneuert, Logout beendet die Session. Der echte Discord-Login wurde nach dem Deployment von Hand getestet.
 
 Deployment (Backend und Frontend gleichzeitig):
 
@@ -141,7 +141,7 @@ Frontend:
 
 ### Phase 4 – Header
 
-Status: umgesetzt am 05.12.2026, noch nicht ausgerollt. PROD läuft auf Apache 2. Lokal in einem Apache-2.4-Container geprüft: Die Regeln der API sperren fremde PHP-Dateien, und die Karte lief mit scharf geschalteter vollständiger CSP ohne Verstöße (Discord-Avatare ausgenommen, der Testuser hatte keinen).
+Status: umgesetzt am 05.12.2026, ausgerollt und getestet am 06.12.2026. PROD läuft auf Apache 2. Lokal in einem Apache-2.4-Container geprüft: Die Regeln der API sperren fremde PHP-Dateien, und die Karte lief mit scharf geschalteter vollständiger CSP ohne Verstöße (Discord-Avatare ausgenommen, der Testuser hatte keinen).
 
 Auf PROD (Webspace ohne VirtualHost-Zugriff, mit SSH; alles läuft über `.htaccess`):
 
