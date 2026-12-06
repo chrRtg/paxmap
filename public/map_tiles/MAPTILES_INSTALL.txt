@@ -1,2 +1,10 @@
-Download tiles from https:...
-unpack here with 7z x pax_tiles.7z
+Map tiles are not part of the repository.
+
+Download paxmap-maptiles.tgz (about 190 MB) and sha256sums.txt from
+https://github.com/chrRtg/paxmap/releases/tag/assets-v1
+and unpack it into this directory:
+
+    sha256sum -c sha256sums.txt
+    tar -xzf paxmap-maptiles.tgz -C public/map_tiles/
+
+The category icons (paxmap-icons.tgz) go to storage/app/public/, see the README.

@@ -106,7 +106,17 @@ Both are served from the web root of the API (`storage:link` makes `storage/app/
 - **Map tiles** go to `public/map_tiles/<map>/{z}/{x}/{y}.webp`. See also `public/map_tiles/MAPTILES_INSTALL.txt`.
 - **Category icons** go to `storage/app/public/` (the file names are in the column `categories.file`).
 
-Download: *URL follows.* Unpack the archives into the directories above. The frontend reads tiles, icons and gallery images from `VITE_MAPTILES_URL` (see the frontend `.env.*`), which normally is the URL of the API.
+Both are attached to the release [`assets-v1`](https://github.com/chrRtg/paxmap/releases/tag/assets-v1) (the tiles are about 190 MB). From the backend directory:
+
+```bash
+BASE=https://github.com/chrRtg/paxmap/releases/download/assets-v1
+curl -LO $BASE/paxmap-maptiles.tgz -O $BASE/paxmap-icons.tgz -O $BASE/sha256sums.txt
+sha256sum -c sha256sums.txt                          # both files must say OK
+tar -xzf paxmap-maptiles.tgz -C public/map_tiles/    # the archive has no top-level folder
+tar -xzf paxmap-icons.tgz -C storage/app/public/
+```
+
+The frontend reads tiles, icons and gallery images from `VITE_MAPTILES_URL` (see the frontend `.env.*`), which normally is the URL of the API.
 
 ### What a demo instance still needs
 
