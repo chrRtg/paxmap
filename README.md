@@ -99,10 +99,21 @@ All settings live in `.env`. The file `.env.example` marks every line you have t
 | `SESSION_DOMAIN` | Local `null`. Live the shared parent domain, e.g. `.example.org` |
 | `SESSION_SECURE_COOKIE` | Live `true` (HTTPS only) |
 | `SESSION_COOKIE` | Own cookie name, e.g. `paxmap_session` |
-| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | From your Discord application |
+| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | From your Discord application, see [Discord application](#discord-application) |
 | `DISCORD_REDIRECT_URI` | `<APP_URL>/api/auth/discord/callback`, registered in the Discord application |
 
 Never commit `.env` or real secrets.
+
+### Discord application
+
+The map signs users in with Discord (OAuth2). You need your own Discord application:
+
+1. Open the [Discord Developer Portal](https://discord.com/developers/applications) and click **New Application**.
+2. **`DISCORD_CLIENT_ID`:** on the page **OAuth2** the field **Client ID** (also shown as *Application ID* on *General Information*). It is public.
+3. **`DISCORD_CLIENT_SECRET`:** on the same page **Client Secret** → *Reset Secret*. Discord shows it only once. Keep it out of git.
+4. **`DISCORD_REDIRECT_URI`:** under **OAuth2 → Redirects** add exactly `<APP_URL>/api/auth/discord/callback` (locally `http://localhost:8008/api/auth/discord/callback`) and use the same value in `.env`. Discord rejects the login if the two differ by even a character.
+
+The login asks for the scopes `identify` and `guilds`. Background: [Discord documentation on OAuth2](https://discord.com/developers/docs/topics/oauth2) and on [applications](https://discord.com/developers/docs/resources/application). Use a separate application for local development and for production.
 
 ### Logins
 
