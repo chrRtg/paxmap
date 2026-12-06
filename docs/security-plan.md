@@ -148,11 +148,11 @@ Auf PROD (Webspace ohne VirtualHost-Zugriff, mit SSH; alles läuft über `.htacc
 1. API (`api.paxtools.info`): Die Regeln stehen in `public/.htaccess` und wirken mit dem Deployment. Prüfen, ob unter `public/` noch eigene PHP-Skripte liegen, die erreichbar bleiben sollen; sie liefern jetzt 403.
 2. Karte (`map.paxtools.info`): Die Header stehen in `public/.htaccess` des Frontends, jeder Build bringt die Datei mit. Vorher die vorhandene Datei auf PROD sichern.
 3. Kontrolle: `curl -sI https://map.paxtools.info/` zeigt die Header; `https://api.paxtools.info/irgendwas.php` liefert 403. Fehlen die Header, ist `mod_headers` auf dem Webspace nicht aktiv.
-4. Nach einigen Tagen Nutzung ohne CSP-Meldungen in der Browser-Konsole die vollständige Richtlinie von `Content-Security-Policy-Report-Only` nach `Content-Security-Policy` übernehmen.
+4. Erledigt (06.12.2026): Nach der Beobachtung ohne CSP-Meldungen ist die vollständige Richtlinie als `Content-Security-Policy` scharf geschaltet, der Report-Only-Header entfällt. Nach dem Ausrollen einmal alle Bereiche prüfen (inklusive Discord-Avatare).
 
 HSTS wird nur bei HTTPS-Anfragen gesendet, die Apache selbst terminiert, und gilt ohne `includeSubDomains`.
 
-- map.paxtools.info: CSP zuerst als Report-Only (`default-src 'self'`; `connect-src` api.paxtools.info und Iconify; `img-src` zusätzlich `data:`, `blob:`, cdn.discordapp.com; `frame-ancestors 'none'`), `nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, HSTS.
+- map.paxtools.info: CSP, zunächst als Report-Only, seit 06.12.2026 scharf (`default-src 'self'`; `connect-src` api.paxtools.info und Iconify; `img-src` zusätzlich `data:`, `blob:`, cdn.discordapp.com; `frame-ancestors 'none'`), `nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, HSTS.
 - PHP-Ausführung nur für `index.php` (`.docker/nginx/default.conf`; PROD-Webserver entsprechend).
 
 ## Verifikation
