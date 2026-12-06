@@ -238,8 +238,6 @@ Check afterwards:
 - `https://api.paxtools.info/anything.php` answers 403.
 - By hand: Discord login, create a location, upload an image, vote, log out, backend login.
 
-More details: [docs/security-plan.md](docs/security-plan.md) and [docs/upgrade-plan.md](docs/upgrade-plan.md).
-
 ## Project structure
 
 ```
@@ -248,7 +246,7 @@ routes/api.php      API routes (routes/web.php: Discord login)
 database/           migrations and seeders
 public/build/       compiled admin theme (committed)
 public/map_tiles/   map tiles, not part of the repository
-docs/               security and upgrade plans
+docs/img/           screenshots for this README
 .docker/            Docker setup (nginx, PHP, MySQL)
 ```
 

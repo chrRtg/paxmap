@@ -5,13 +5,13 @@ Zwei Repos, ein Projekt:
 - **Backend** (dieses Repo, `paxmap`): Laravel 13, Filament 5 (Admin-Panel), Livewire 4, API für die Karte. Läuft auf `api.paxtools.info`.
 - **Frontend** (`../paxmap-frontend`): Vue 3, Vite, Pinia, Tailwind 4, shadcn-vue, Leaflet. Läuft auf `map.paxtools.info`.
 
-Weiterführende Pläne und der Stand der Umsetzung stehen in `docs/security-plan.md` und `docs/upgrade-plan.md`. Dort nachlesen, bevor Auth, Berechtigungen oder Abhängigkeiten angefasst werden.
+Einrichtung, Konfiguration, API und Deployment stehen in der `README.md`. Diese Datei hält fest, was nicht aus dem Code hervorgeht. Die früheren Pläne zu Upgrade und Security (`docs/`) wurden gelöscht, ihre bleibenden Erkenntnisse stehen im Abschnitt „Technische Entscheidungen“.
 
 ## Konventionen
 
 - Commit-Nachrichten als Conventional Commits (`type(scope): description`, Breaking Changes mit `!`). Das gilt in beiden Repos.
-- Dokumentation in `docs/` ist deutsch, Code und Commit-Nachrichten englisch.
-- Bekannte Fehler wurden bewusst erst nach den Upgrades behoben (Entscheidung vom 05.12.2026).
+- `README.md` ist englisch, diese Datei deutsch. Code und Commit-Nachrichten sind englisch.
+- Branches heißen `feature/…`, `fix/…`, `chore/…` oder `docs/…`.
 
 ## Backend
 
@@ -86,6 +86,21 @@ Kontrolle nach dem Rollout:
 - `curl -sI https://map.paxtools.info/` zeigt `Content-Security-Policy` (genau ein Header), `nosniff`, HSTS und `Referrer-Policy`.
 - `https://api.paxtools.info/irgendwas.php` liefert 403.
 - Von Hand: Discord-Login, Location anlegen, Bild-Upload, Abstimmen, Logout, Backend-Login, Discord-Avatare.
+
+## Technische Entscheidungen
+
+Stand der Upgrades: Laravel 13, Filament 5, Livewire 4, Shield 4, Tailwind 4, Vite 8, PHPUnit 12, PHP 8.5 (`composer.json` verlangt `^8.5`, `config.platform.php` = `8.5.0`). `composer audit` und `npm audit` waren zuletzt ohne Meldungen.
+
+- **Reihenfolge bei Major-Updates:** `guava/filament-modal-relation-managers` 1.x/2.x läuft nur bis Laravel 12; erst 3.x erlaubt Laravel 13 und verlangt Filament 5. `spatie/laravel-permission` 7/8 braucht Shield 4. PHPUnit 13 braucht PHP 8.4.1+, daher bleibt es bei 12.
+- **Shield:** Die Berechtigungsnamen bleiben im alten Format (siehe Fallen oben). Ein Test prüft die echten Namen, damit eine Umbenennung auffällt.
+- **Laravel 13:** `session.serialization` = `php` (bestehende Sitzungen bleiben gültig), `cache.serializable_classes` = `false`. `VerifyCsrfToken` wurde durch `PreventRequestForgery` ersetzt (`AdminPanelProvider`, `config/sanctum.php`). Session-Cookie und Cache-Präfix stammen aus den veröffentlichten Konfigurationsdateien.
+- **Uploads:** `config/filament.php` setzt die Upload-Disk auf `public` (Kategorie-Icons), unabhängig von `FILESYSTEM_DISK`.
+- **Berechtigungen der API:** Eigene Locations ändern oder löschen darf, wer `update_pdlocation` bzw. `delete_pdlocation` hat; fremde Locations löschen nur mit `delete_any_pdlocation`. Text-Kategorien (z. B. Regionsnamen) dürfen nur Moderatoren mit `delete_any_pdlocation` anlegen und ändern. Abstimmen braucht `create_pdgalleryvoting`.
+- **Locations:** Beschreibungen sind auf 255 Zeichen begrenzt (Spaltengröße), auch im Frontend. Locations werden nur im Frontend angelegt, nicht im Backend. Beim Löschen einer Location werden Galeriebilder, Bewertungen, Dateien und „Discovered“-Einträge mitgelöscht. `paxmap:delete-pdlocation-orphans` entfernt nur nicht mehr verwendete Kategorie-Icons.
+- **Discord-Login:** Zuordnung über `users.discord_id`; Konten mit weiteren Rechten werden nie über den Namen verknüpft. Die Migration übernimmt die ID aus der Avatar-URL.
+- **Nginx und PHP:** In `.docker/nginx/default.conf` darf nur `index.php` ausgeführt werden.
+- **Offene Kleinigkeiten:** `vue3-simple-typeahead` rendert Kategorienamen als HTML (nur das Backend kann sie ändern, also keine unvertrauenswürdigen Namen vergeben). `GET /api/pdgallery` nennt weiterhin die User-ID des Uploaders. Nach dem Umbau auf CSP bei neuen externen Hosts die Richtlinie in `public/.htaccess` des Frontends erweitern.
+- **Demo-Seeder:** `php artisan db:seed` (siehe README, „Demo data“). Die Daten in `database/seeders/data/*.json` stammen aus der Dev-DB; die Beschreibungstexte der Locations sind redaktionell und verbinden Locations miteinander, sie bleiben bewusst erhalten.
 
 ## Geheimnisse
 
