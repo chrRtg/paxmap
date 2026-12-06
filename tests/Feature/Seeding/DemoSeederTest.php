@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Seeding;
 
+use App\Models\Categorie;
+use App\Models\Categorytype;
 use App\Models\Pdgalleryimage;
 use App\Models\Pdlocation;
 use App\Models\User;
@@ -63,6 +65,12 @@ class DemoSeederTest extends TestCase
             ->all();
 
         $this->assertSame([3, 4], $types);
+    }
+
+    public function test_all_category_types_and_categories_are_seeded(): void
+    {
+        $this->assertSame(12, Categorytype::count());
+        $this->assertSame(187, Categorie::count());
     }
 
     public function test_seeding_twice_changes_nothing(): void

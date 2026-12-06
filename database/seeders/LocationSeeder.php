@@ -6,8 +6,9 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 
 /**
- * Locations of the category types 3 and 4 (about 2,500 structures, sites and
- * dungeons). All of them belong to the admin user.
+ * Locations of the category types 3 (Structures) and 4 (Sites / Dungeons),
+ * about 2,500 in total. Locations of all other types are left out on purpose.
+ * All of them belong to the admin user.
  */
 class LocationSeeder extends Seeder
 {

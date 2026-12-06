@@ -1,5 +1,18 @@
 [
     {
+        "id": 1,
+        "name": "Minables",
+        "description": "minables",
+        "machine_name": "minables",
+        "is_flat": 0,
+        "mapspecific": 0,
+        "name_de": "Bergbau",
+        "name_fr": "Mines",
+        "name_es": "Minería",
+        "name_pl": "Górnictwo",
+        "order": 5
+    },
+    {
         "id": 3,
         "name": "Structures",
         "description": "PaxMap-Category",
@@ -26,6 +39,97 @@
         "order": 3
     },
     {
+        "id": 6,
+        "name": "Cereals",
+        "description": null,
+        "machine_name": "cereals",
+        "is_flat": 0,
+        "mapspecific": 0,
+        "name_de": "Getreide",
+        "name_fr": "Céréales",
+        "name_es": "Cereales",
+        "name_pl": "Zboża",
+        "order": 6
+    },
+    {
+        "id": 7,
+        "name": "Grass / Grains",
+        "description": null,
+        "machine_name": "grass",
+        "is_flat": 0,
+        "mapspecific": 0,
+        "name_de": "Gräser",
+        "name_fr": "Graminées",
+        "name_es": "Hierbas",
+        "name_pl": "Trawy",
+        "order": 7
+    },
+    {
+        "id": 8,
+        "name": "Flowers",
+        "description": null,
+        "machine_name": "flowers",
+        "is_flat": 0,
+        "mapspecific": 0,
+        "name_de": "Blumen",
+        "name_fr": "Fleurs",
+        "name_es": "Flores",
+        "name_pl": "Kwiaty",
+        "order": 10
+    },
+    {
+        "id": 9,
+        "name": "Herbs",
+        "description": null,
+        "machine_name": "herbs",
+        "is_flat": 0,
+        "mapspecific": 0,
+        "name_de": "Kräuter",
+        "name_fr": "Herbes",
+        "name_es": "Hierbas aromáticas",
+        "name_pl": "Zioła",
+        "order": 9
+    },
+    {
+        "id": 10,
+        "name": "Mushrooms",
+        "description": null,
+        "machine_name": "mushrooms",
+        "is_flat": 0,
+        "mapspecific": 0,
+        "name_de": "Pilze",
+        "name_fr": "Champignons",
+        "name_es": "Setas",
+        "name_pl": "Grzyby",
+        "order": 11
+    },
+    {
+        "id": 11,
+        "name": "Fruit / Vegetables",
+        "description": null,
+        "machine_name": "fruit-vegetables",
+        "is_flat": 0,
+        "mapspecific": 0,
+        "name_de": "Früchte / Gemüse",
+        "name_fr": "Fruits / Légumes",
+        "name_es": "Frutas / Verduras",
+        "name_pl": "Owoce / warzywa",
+        "order": 8
+    },
+    {
+        "id": 12,
+        "name": "Points Of Interest",
+        "description": "desc",
+        "machine_name": "poi",
+        "is_flat": 0,
+        "mapspecific": 1,
+        "name_de": "Interessante Orte",
+        "name_fr": "Points d'intérêt",
+        "name_es": "Lugares interesantes",
+        "name_pl": "Ciekawe miejsca",
+        "order": 2
+    },
+    {
         "id": 13,
         "name": "Animals",
         "description": null,
@@ -37,5 +141,18 @@
         "name_es": "Animales",
         "name_pl": "Zwierzęta",
         "order": 12
+    },
+    {
+        "id": 14,
+        "name": "Players / RP",
+        "description": "Locations for Role Play",
+        "machine_name": "roleplay",
+        "is_flat": 0,
+        "mapspecific": 1,
+        "name_de": "Spieler / RP",
+        "name_fr": "Jeu de rôle",
+        "name_es": "Jugadores / RP",
+        "name_pl": "Gracze / RP",
+        "order": 1
     }
 ]

@@ -5,10 +5,8 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 
 /**
- * Maps, servers, gallery categories and the categories of the demo:
- * the category types 3 (Structures) and 4 (Sites / Dungeons) with all their
- * categories, plus type 13 (Animals) with the one category "Radiant Hart" (202)
- * that the demo locations use.
+ * Maps, servers, gallery categories and ALL category types with ALL their
+ * categories (only the locations of the demo are limited, see LocationSeeder).
  *
  * The icons of the categories (column `file`) are not part of the repository,
  * see the README.

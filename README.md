@@ -93,11 +93,11 @@ Then:
 | Users | `admin` / `super-secret` (roles `super_admin` and `panel_user`, **log in to the backend and change the password right away**) and `guest` (the role new Discord users get; its password is random, it cannot log in to the backend) |
 | Roles and permissions | the three roles above and all permissions the API checks |
 | Maps, servers, gallery categories | the five maps, the Pax Dei servers and the gallery categories |
-| Categories | the category types *Structures* (3) and *Sites / Dungeons* (4) with all their categories, and the category *Radiant Hart* (202) |
-| Locations | about 2,500 structures, sites and dungeons (all owned by `admin`), and **one demo location in the middle of every map** (category *Radiant Hart*) |
+| Categories | **all** category types and categories (resources, plants, animals, …) |
+| Locations | only those of the category types *Structures* (3) and *Sites / Dungeons* (4), about 2,500 (all owned by `admin`), and **one demo location in the middle of every map** (category *Radiant Hart*) |
 | Images | two generated demo images per demo location (`database/seeders/demo/`, copied to `storage/app/public/gallery/demo/`) |
 
-The data lives in `database/seeders/data/*.json`, one seeder per topic in `database/seeders/`. Locations of other category types (resources, plants, animals, …) are not included; add them in the admin panel or in the map.
+The data lives in `database/seeders/data/*.json`, one seeder per topic in `database/seeders/`. Locations of the other category types are not included; add them in the admin panel or in the map.
 
 ### Map tiles and icons
 
