@@ -1,0 +1,41 @@
+[
+    {
+        "id": 3,
+        "name": "Structures",
+        "description": "PaxMap-Category",
+        "machine_name": "structures",
+        "is_flat": 0,
+        "mapspecific": 0,
+        "name_de": "Strukturen",
+        "name_fr": "Structures",
+        "name_es": "Estructuras",
+        "name_pl": "Struktury",
+        "order": 4
+    },
+    {
+        "id": 4,
+        "name": "Sites / Dungeons",
+        "description": "PaxMap-Category",
+        "machine_name": "sites-dungeons",
+        "is_flat": 0,
+        "mapspecific": 0,
+        "name_de": "NPC-Sites",
+        "name_fr": "Sites PNJ",
+        "name_es": "Sitios NPC",
+        "name_pl": "Miejsca NPC",
+        "order": 3
+    },
+    {
+        "id": 13,
+        "name": "Animals",
+        "description": null,
+        "machine_name": "animals",
+        "is_flat": 0,
+        "mapspecific": 0,
+        "name_de": "Tiere",
+        "name_fr": "Animaux",
+        "name_es": "Animales",
+        "name_pl": "Zwierzęta",
+        "order": 12
+    }
+]

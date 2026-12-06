@@ -1,0 +1,44 @@
+[
+    {
+        "id": 1,
+        "region": "EU Central",
+        "name": "Tyr",
+        "position": 1
+    },
+    {
+        "id": 4,
+        "region": "US East",
+        "name": "Selene",
+        "position": 5
+    },
+    {
+        "id": 7,
+        "region": "AP Southeast",
+        "name": "Balder",
+        "position": 8
+    },
+    {
+        "id": 9,
+        "region": "US East",
+        "name": "Sif [RP]",
+        "position": null
+    },
+    {
+        "id": 10,
+        "region": "EU Central",
+        "name": "Demeter [RP]",
+        "position": null
+    },
+    {
+        "id": 11,
+        "region": "EU Central",
+        "name": "Arcadia - Public Test",
+        "position": null
+    },
+    {
+        "id": 12,
+        "region": "EU Central",
+        "name": "Fenrir",
+        "position": null
+    }
+]

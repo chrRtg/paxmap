@@ -1,0 +1,24 @@
+{
+    "guest": [
+        "create_pdgalleryimage",
+        "create_pdgalleryvoting",
+        "create_pdlocation",
+        "delete_pdgalleryimage",
+        "delete_pdgalleryvoting",
+        "update_pdgalleryimage",
+        "update_pdgalleryvoting",
+        "view_any_categorytype",
+        "view_any_map",
+        "view_any_pdgallerycategory",
+        "view_any_pdgalleryimage",
+        "view_any_pdgalleryvoting",
+        "view_any_pdlocation",
+        "view_categorytype",
+        "view_map",
+        "view_pdgallerycategory",
+        "view_pdgalleryimage",
+        "view_pdgalleryvoting",
+        "view_pdlocation"
+    ],
+    "panel_user": []
+}

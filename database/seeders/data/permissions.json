@@ -1,0 +1,530 @@
+[
+    {
+        "name": "view_categorytype",
+        "guard_name": "web"
+    },
+    {
+        "name": "view_any_categorytype",
+        "guard_name": "web"
+    },
+    {
+        "name": "view_pdlocation",
+        "guard_name": "web"
+    },
+    {
+        "name": "view_any_pdlocation",
+        "guard_name": "web"
+    },
+    {
+        "name": "view_pdserver",
+        "guard_name": "web"
+    },
+    {
+        "name": "view_any_pdserver",
+        "guard_name": "web"
+    },
+    {
+        "name": "view_any_role",
+        "guard_name": "web"
+    },
+    {
+        "name": "view_role",
+        "guard_name": "web"
+    },
+    {
+        "name": "view_user",
+        "guard_name": "web"
+    },
+    {
+        "name": "view_any_user",
+        "guard_name": "web"
+    },
+    {
+        "name": "update_categorytype",
+        "guard_name": "web"
+    },
+    {
+        "name": "create_categorytype",
+        "guard_name": "web"
+    },
+    {
+        "name": "delete_categorytype",
+        "guard_name": "web"
+    },
+    {
+        "name": "create_pdlocation",
+        "guard_name": "web"
+    },
+    {
+        "name": "update_pdlocation",
+        "guard_name": "web"
+    },
+    {
+        "name": "delete_pdlocation",
+        "guard_name": "web"
+    },
+    {
+        "name": "delete_any_pdlocation",
+        "guard_name": "web"
+    },
+    {
+        "name": "view_any_categorie",
+        "guard_name": "web"
+    },
+    {
+        "name": "view_categorie",
+        "guard_name": "web"
+    },
+    {
+        "name": "create_categorie",
+        "guard_name": "web"
+    },
+    {
+        "name": "update_categorie",
+        "guard_name": "web"
+    },
+    {
+        "name": "delete_categorie",
+        "guard_name": "web"
+    },
+    {
+        "name": "delete_any_categorie",
+        "guard_name": "web"
+    },
+    {
+        "name": "replicate_categorie",
+        "guard_name": "web"
+    },
+    {
+        "name": "restore_categorie",
+        "guard_name": "web"
+    },
+    {
+        "name": "restore_any_categorie",
+        "guard_name": "web"
+    },
+    {
+        "name": "reorder_categorie",
+        "guard_name": "web"
+    },
+    {
+        "name": "delete_any_categorytype",
+        "guard_name": "web"
+    },
+    {
+        "name": "replicate_categorytype",
+        "guard_name": "web"
+    },
+    {
+        "name": "restore_categorytype",
+        "guard_name": "web"
+    },
+    {
+        "name": "restore_any_categorytype",
+        "guard_name": "web"
+    },
+    {
+        "name": "reorder_categorytype",
+        "guard_name": "web"
+    },
+    {
+        "name": "view_any_map",
+        "guard_name": "web"
+    },
+    {
+        "name": "view_map",
+        "guard_name": "web"
+    },
+    {
+        "name": "create_map",
+        "guard_name": "web"
+    },
+    {
+        "name": "update_map",
+        "guard_name": "web"
+    },
+    {
+        "name": "delete_map",
+        "guard_name": "web"
+    },
+    {
+        "name": "delete_any_map",
+        "guard_name": "web"
+    },
+    {
+        "name": "replicate_map",
+        "guard_name": "web"
+    },
+    {
+        "name": "restore_map",
+        "guard_name": "web"
+    },
+    {
+        "name": "restore_any_map",
+        "guard_name": "web"
+    },
+    {
+        "name": "reorder_map",
+        "guard_name": "web"
+    },
+    {
+        "name": "replicate_pdlocation",
+        "guard_name": "web"
+    },
+    {
+        "name": "restore_pdlocation",
+        "guard_name": "web"
+    },
+    {
+        "name": "restore_any_pdlocation",
+        "guard_name": "web"
+    },
+    {
+        "name": "reorder_pdlocation",
+        "guard_name": "web"
+    },
+    {
+        "name": "create_pdserver",
+        "guard_name": "web"
+    },
+    {
+        "name": "update_pdserver",
+        "guard_name": "web"
+    },
+    {
+        "name": "delete_pdserver",
+        "guard_name": "web"
+    },
+    {
+        "name": "delete_any_pdserver",
+        "guard_name": "web"
+    },
+    {
+        "name": "replicate_pdserver",
+        "guard_name": "web"
+    },
+    {
+        "name": "restore_pdserver",
+        "guard_name": "web"
+    },
+    {
+        "name": "restore_any_pdserver",
+        "guard_name": "web"
+    },
+    {
+        "name": "reorder_pdserver",
+        "guard_name": "web"
+    },
+    {
+        "name": "view_any_permission",
+        "guard_name": "web"
+    },
+    {
+        "name": "view_permission",
+        "guard_name": "web"
+    },
+    {
+        "name": "create_permission",
+        "guard_name": "web"
+    },
+    {
+        "name": "update_permission",
+        "guard_name": "web"
+    },
+    {
+        "name": "delete_permission",
+        "guard_name": "web"
+    },
+    {
+        "name": "delete_any_permission",
+        "guard_name": "web"
+    },
+    {
+        "name": "replicate_permission",
+        "guard_name": "web"
+    },
+    {
+        "name": "restore_permission",
+        "guard_name": "web"
+    },
+    {
+        "name": "restore_any_permission",
+        "guard_name": "web"
+    },
+    {
+        "name": "reorder_permission",
+        "guard_name": "web"
+    },
+    {
+        "name": "create_role",
+        "guard_name": "web"
+    },
+    {
+        "name": "update_role",
+        "guard_name": "web"
+    },
+    {
+        "name": "delete_role",
+        "guard_name": "web"
+    },
+    {
+        "name": "delete_any_role",
+        "guard_name": "web"
+    },
+    {
+        "name": "replicate_role",
+        "guard_name": "web"
+    },
+    {
+        "name": "restore_role",
+        "guard_name": "web"
+    },
+    {
+        "name": "restore_any_role",
+        "guard_name": "web"
+    },
+    {
+        "name": "reorder_role",
+        "guard_name": "web"
+    },
+    {
+        "name": "create_user",
+        "guard_name": "web"
+    },
+    {
+        "name": "update_user",
+        "guard_name": "web"
+    },
+    {
+        "name": "delete_user",
+        "guard_name": "web"
+    },
+    {
+        "name": "delete_any_user",
+        "guard_name": "web"
+    },
+    {
+        "name": "replicate_user",
+        "guard_name": "web"
+    },
+    {
+        "name": "restore_user",
+        "guard_name": "web"
+    },
+    {
+        "name": "restore_any_user",
+        "guard_name": "web"
+    },
+    {
+        "name": "reorder_user",
+        "guard_name": "web"
+    },
+    {
+        "name": "force_delete_map",
+        "guard_name": "web"
+    },
+    {
+        "name": "force_delete_any_map",
+        "guard_name": "web"
+    },
+    {
+        "name": "force_delete_pdserver",
+        "guard_name": "web"
+    },
+    {
+        "name": "force_delete_any_pdserver",
+        "guard_name": "web"
+    },
+    {
+        "name": "force_delete_any_pdlocation",
+        "guard_name": "web"
+    },
+    {
+        "name": "view_pdgallerycategory",
+        "guard_name": "web"
+    },
+    {
+        "name": "view_any_pdgallerycategory",
+        "guard_name": "web"
+    },
+    {
+        "name": "view_pdgalleryimage",
+        "guard_name": "web"
+    },
+    {
+        "name": "view_any_pdgalleryimage",
+        "guard_name": "web"
+    },
+    {
+        "name": "create_pdgalleryimage",
+        "guard_name": "web"
+    },
+    {
+        "name": "update_pdgalleryimage",
+        "guard_name": "web"
+    },
+    {
+        "name": "view_pdgalleryvoting",
+        "guard_name": "web"
+    },
+    {
+        "name": "view_any_pdgalleryvoting",
+        "guard_name": "web"
+    },
+    {
+        "name": "create_pdgalleryvoting",
+        "guard_name": "web"
+    },
+    {
+        "name": "update_pdgalleryvoting",
+        "guard_name": "web"
+    },
+    {
+        "name": "force_delete_categorie",
+        "guard_name": "web"
+    },
+    {
+        "name": "force_delete_any_categorie",
+        "guard_name": "web"
+    },
+    {
+        "name": "force_delete_categorytype",
+        "guard_name": "web"
+    },
+    {
+        "name": "force_delete_any_categorytype",
+        "guard_name": "web"
+    },
+    {
+        "name": "force_delete_pdlocation",
+        "guard_name": "web"
+    },
+    {
+        "name": "force_delete_permission",
+        "guard_name": "web"
+    },
+    {
+        "name": "force_delete_any_permission",
+        "guard_name": "web"
+    },
+    {
+        "name": "force_delete_role",
+        "guard_name": "web"
+    },
+    {
+        "name": "force_delete_any_role",
+        "guard_name": "web"
+    },
+    {
+        "name": "force_delete_user",
+        "guard_name": "web"
+    },
+    {
+        "name": "force_delete_any_user",
+        "guard_name": "web"
+    },
+    {
+        "name": "create_pdgallerycategory",
+        "guard_name": "web"
+    },
+    {
+        "name": "update_pdgallerycategory",
+        "guard_name": "web"
+    },
+    {
+        "name": "delete_pdgallerycategory",
+        "guard_name": "web"
+    },
+    {
+        "name": "delete_any_pdgallerycategory",
+        "guard_name": "web"
+    },
+    {
+        "name": "restore_pdgallerycategory",
+        "guard_name": "web"
+    },
+    {
+        "name": "restore_any_pdgallerycategory",
+        "guard_name": "web"
+    },
+    {
+        "name": "replicate_pdgallerycategory",
+        "guard_name": "web"
+    },
+    {
+        "name": "reorder_pdgallerycategory",
+        "guard_name": "web"
+    },
+    {
+        "name": "force_delete_pdgallerycategory",
+        "guard_name": "web"
+    },
+    {
+        "name": "force_delete_any_pdgallerycategory",
+        "guard_name": "web"
+    },
+    {
+        "name": "delete_pdgalleryimage",
+        "guard_name": "web"
+    },
+    {
+        "name": "delete_any_pdgalleryimage",
+        "guard_name": "web"
+    },
+    {
+        "name": "restore_pdgalleryimage",
+        "guard_name": "web"
+    },
+    {
+        "name": "restore_any_pdgalleryimage",
+        "guard_name": "web"
+    },
+    {
+        "name": "replicate_pdgalleryimage",
+        "guard_name": "web"
+    },
+    {
+        "name": "reorder_pdgalleryimage",
+        "guard_name": "web"
+    },
+    {
+        "name": "force_delete_pdgalleryimage",
+        "guard_name": "web"
+    },
+    {
+        "name": "force_delete_any_pdgalleryimage",
+        "guard_name": "web"
+    },
+    {
+        "name": "delete_pdgalleryvoting",
+        "guard_name": "web"
+    },
+    {
+        "name": "delete_any_pdgalleryvoting",
+        "guard_name": "web"
+    },
+    {
+        "name": "restore_pdgalleryvoting",
+        "guard_name": "web"
+    },
+    {
+        "name": "restore_any_pdgalleryvoting",
+        "guard_name": "web"
+    },
+    {
+        "name": "replicate_pdgalleryvoting",
+        "guard_name": "web"
+    },
+    {
+        "name": "reorder_pdgalleryvoting",
+        "guard_name": "web"
+    },
+    {
+        "name": "force_delete_pdgalleryvoting",
+        "guard_name": "web"
+    },
+    {
+        "name": "force_delete_any_pdgalleryvoting",
+        "guard_name": "web"
+    }
+]

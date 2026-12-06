@@ -1,0 +1,62 @@
+[
+    {
+        "id": 1,
+        "slug": "architecture",
+        "name_en": "Architecture",
+        "name_de": "Architektur",
+        "name_fr": "Architecture",
+        "name_es": "Arquitectura",
+        "name_pl": "Architektura",
+        "order": 1
+    },
+    {
+        "id": 2,
+        "slug": "clan",
+        "name_en": "Clan & Community",
+        "name_de": "Clan & Gemeinschaft",
+        "name_fr": "Clan et communauté",
+        "name_es": "Clan y comunidad",
+        "name_pl": "Klan i społeczność",
+        "order": 2
+    },
+    {
+        "id": 3,
+        "slug": "combat",
+        "name_en": "Combat",
+        "name_de": "Kampf",
+        "name_fr": "Combat",
+        "name_es": "Combate",
+        "name_pl": "Walka",
+        "order": 3
+    },
+    {
+        "id": 4,
+        "slug": "nature",
+        "name_en": "Nature & Landscape",
+        "name_de": "Natur & Landschaft",
+        "name_fr": "Nature et paysage",
+        "name_es": "Naturaleza y paisaje",
+        "name_pl": "Natura i krajobraz",
+        "order": 4
+    },
+    {
+        "id": 99,
+        "slug": "other",
+        "name_en": "Other",
+        "name_de": "Sonstiges",
+        "name_fr": "Divers",
+        "name_es": "Otros",
+        "name_pl": "Inne",
+        "order": 6
+    },
+    {
+        "id": 100,
+        "slug": "gathering",
+        "name_en": "Gathering",
+        "name_de": "Sammeln",
+        "name_fr": "Récolte",
+        "name_es": "Recolección",
+        "name_pl": "Zbieractwo",
+        "order": 5
+    }
+]

@@ -63,6 +63,7 @@ docker compose exec --user 1000:33 -e HOME=/tmp -e COMPOSER_HOME=/tmp/composer p
 
 docker compose exec php php artisan key:generate
 docker compose exec php php artisan migrate
+docker compose exec php php artisan db:seed      # demo data, see "Demo data"
 docker compose exec php php artisan storage:link
 
 npm install && npm run build      # assets of the admin panel (public/build)
@@ -71,10 +72,9 @@ npm install && npm run build      # assets of the admin panel (public/build)
 Then:
 
 1. Edit `.env` (see [Configuration](#configuration)), at least the three `DISCORD_*` values.
-2. **Map tiles:** download the tiles and unpack them into `public/map_tiles/` (see `public/map_tiles/MAPTILES_INSTALL.txt`). Without them the map stays empty.
-3. Create a backend user (for example with `php artisan make:filament-user`) and give it the role `super_admin`, so it may open the panel.
-4. The admin panel is at <http://localhost:8008/admin>.
-5. Start the frontend, see [paxmap-frontend](https://github.com/chrRtg/paxmap-frontend#readme):
+2. **Map tiles and icons:** the map stays empty without the tiles, and the categories have no icons. Both are not part of the repository, see [Demo data](#demo-data).
+3. Log in to the admin panel at <http://localhost:8008/admin> with the demo user `admin` (see [Demo data](#demo-data)) and **change its password**.
+4. Start the frontend, see [paxmap-frontend](https://github.com/chrRtg/paxmap-frontend#readme):
 
    ```bash
    cd ../paxmap-frontend
@@ -83,6 +83,35 @@ Then:
    ```
 
 > Permissions: do **not** run `shield:generate` or `shield:setup`. The permission names (`create_pdlocation`, …) are fixed in `AppServiceProvider` and used by the API.
+
+## Demo data
+
+`php artisan db:seed` fills a freshly migrated database with a small, ready-to-use demo. It can be run again without creating duplicates.
+
+| What | Content |
+|---|---|
+| Users | `admin` / `super-secret` (roles `super_admin` and `panel_user`, **log in to the backend and change the password right away**) and `guest` (the role new Discord users get; its password is random, it cannot log in to the backend) |
+| Roles and permissions | the three roles above and all permissions the API checks |
+| Maps, servers, gallery categories | the five maps, the Pax Dei servers and the gallery categories |
+| Categories | the category types *Structures* (3) and *Sites / Dungeons* (4) with all their categories, and the category *Radiant Hart* (202) |
+| Locations | about 2,500 structures, sites and dungeons (all owned by `admin`), and **one demo location in the middle of every map** (category *Radiant Hart*) |
+| Images | two generated demo images per demo location (`database/seeders/demo/`, copied to `storage/app/public/gallery/demo/`) |
+
+The data lives in `database/seeders/data/*.json`, one seeder per topic in `database/seeders/`. Locations of other category types (resources, plants, animals, …) are not included; add them in the admin panel or in the map.
+
+### Map tiles and icons
+
+Both are served from the web root of the API (`storage:link` makes `storage/app/public` reachable as `/storage`) and are **not** in the repository:
+
+- **Map tiles** go to `public/map_tiles/<map>/{z}/{x}/{y}.webp`. See also `public/map_tiles/MAPTILES_INSTALL.txt`.
+- **Category icons** go to `storage/app/public/` (the file names are in the column `categories.file`).
+
+Download: *URL follows.* Unpack the archives into the directories above. The frontend reads tiles, icons and gallery images from `VITE_MAPTILES_URL` (see the frontend `.env.*`), which normally is the URL of the API.
+
+### What a demo instance still needs
+
+- The map login works with **Discord only**, so create your own Discord application, see [Discord application](#discord-application). The seeded `admin` user logs in to the backend only. Adding locations in the map needs a Discord login.
+- Put the URLs of your installation into the `.env` files of both repositories (backend `APP_URL`, `FRONTEND_URL`, `SANCTUM_STATEFUL_DOMAINS`, `SESSION_DOMAIN`; frontend `VITE_*`) and into the content security policy in the frontend `public/.htaccess`.
 
 ## Configuration
 
